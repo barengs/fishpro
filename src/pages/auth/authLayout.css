@@ -303,6 +303,41 @@
   .auth-layout.page[data-view="lupa"] .hdr {
     transform: translateX(100%);
   }
+
+  /* Pemisah tengah menyatu halus mengikuti posisi panel saat switching */
+  .auth-layout .panel::before,
+  .auth-layout .panel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 110px;
+    z-index: 4;
+    pointer-events: none;
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .auth-layout .panel::before {
+    left: 0;
+    background: linear-gradient(to right, var(--bg) 0%, transparent 100%);
+    opacity: 1;
+  }
+
+  .auth-layout .panel::after {
+    right: 0;
+    background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
+    opacity: 0;
+  }
+
+  .auth-layout.page[data-view="daftar"] .panel::before,
+  .auth-layout.page[data-view="lupa"] .panel::before {
+    opacity: 0;
+  }
+
+  .auth-layout.page[data-view="daftar"] .panel::after,
+  .auth-layout.page[data-view="lupa"] .panel::after {
+    opacity: 1;
+  }
 }
 
 /* ===== Form ===== */
