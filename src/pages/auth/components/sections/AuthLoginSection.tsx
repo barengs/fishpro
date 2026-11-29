@@ -255,7 +255,7 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
                 />{" "}
-                Ingat saya selama 30 hari
+                Ingat saya di perangkat ini
               </label>
               <button
                 type="button"
