@@ -1,10 +1,14 @@
-import { Home } from "lucide-react";
+import { Home, Moon, Sun } from "lucide-react";
+import { useTheme } from "../../../../components/theme/useTheme";
 
 interface AuthHeaderProps {
   onNavigateHome: () => void;
 }
 
 export function AuthHeader({ onNavigateHome }: AuthHeaderProps) {
+  const { theme, toggle } = useTheme();
+  const isDark = theme === "dark";
+
   return (
     <header className="auth-hdr">
       <button
@@ -24,14 +28,30 @@ export function AuthHeader({ onNavigateHome }: AuthHeaderProps) {
         <span>FISHPRO</span>
       </button>
 
-      <button
-        type="button"
-        className="auth-home-btn"
-        onClick={onNavigateHome}
-      >
-        <Home size={16} strokeWidth={1.9} aria-hidden="true" />
-        <span>Beranda</span>
-      </button>
+      <div className="auth-hdr-actions">
+        <button
+          type="button"
+          onClick={(e) => toggle(e)}
+          className="auth-theme-btn"
+          aria-label={isDark ? "Beralih ke mode siang" : "Beralih ke mode malam"}
+          title={isDark ? "Mode siang" : "Mode malam"}
+        >
+          {isDark ? (
+            <Sun size={17} strokeWidth={1.9} aria-hidden="true" />
+          ) : (
+            <Moon size={17} strokeWidth={1.9} aria-hidden="true" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          className="auth-home-btn"
+          onClick={onNavigateHome}
+        >
+          <Home size={16} strokeWidth={1.9} aria-hidden="true" />
+          <span>Beranda</span>
+        </button>
+      </div>
     </header>
   );
 }

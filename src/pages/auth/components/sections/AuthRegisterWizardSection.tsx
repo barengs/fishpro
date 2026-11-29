@@ -24,7 +24,7 @@ interface AuthRegisterWizardSectionProps {
   captain?: ReturnType<typeof useCaptainState>;
 }
 
-type RegisterRole = "captain" | "owner" | "regulator";
+type RegisterRole = "captain" | "owner";
 
 const WIZARD_STEPS = [
   { id: 1, label: "Peran" },
@@ -83,13 +83,6 @@ export function AuthRegisterWizardSection({
     setFormError(null);
 
     if (step === 1) {
-      if (role === "regulator") {
-        setFormError(
-          "Akun Pengawas perikanan disiapkan oleh administrator dinas. Pilih Nahkoda atau Pemilik kapal untuk mendaftar.",
-        );
-        captain?.triggerError();
-        return false;
-      }
       if (!fullName.trim()) {
         setFormError("Lengkapi nama lengkap Anda.");
         captain?.triggerError();
@@ -178,7 +171,6 @@ export function AuthRegisterWizardSection({
     }
 
     if (!validateCurrentStep(4)) return;
-    if (role === "regulator") return;
 
     setRegisterLoading(true);
     captain?.triggerLoad();
@@ -222,12 +214,7 @@ export function AuthRegisterWizardSection({
     }
   };
 
-  const roleLabel =
-    role === "captain"
-      ? "Nahkoda"
-      : role === "owner"
-        ? "Pemilik kapal"
-        : "Pengawas perikanan";
+  const roleLabel = role === "captain" ? "Nahkoda" : "Pemilik kapal";
 
   return (
     <section aria-labelledby="h-daftar">
@@ -282,7 +269,6 @@ export function AuthRegisterWizardSection({
                   [
                     { value: "captain", label: "Nahkoda" },
                     { value: "owner", label: "Pemilik kapal" },
-                    { value: "regulator", label: "Pengawas perikanan" },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -303,11 +289,6 @@ export function AuthRegisterWizardSection({
                   </button>
                 ))}
               </div>
-              {role === "regulator" && (
-                <p className="m-0 text-xs text-amber-200/90 leading-snug">
-                  Akun pengawas perikanan dibuat oleh administrator dinas.
-                </p>
-              )}
             </div>
 
             <div className="auth-field">

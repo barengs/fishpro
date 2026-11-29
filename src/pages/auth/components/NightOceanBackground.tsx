@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { useTheme } from "../../../components/theme/useTheme";
 import { detectWebGLSupport } from "./onboarding/scene/types";
 
 interface NightOceanBackgroundProps {
@@ -7,8 +8,11 @@ interface NightOceanBackgroundProps {
 }
 
 export function NightOceanBackground({ diving = false }: NightOceanBackgroundProps) {
+  const { theme } = useTheme();
+  const isNight = theme === "dark";
   const containerRef = useRef<HTMLDivElement>(null);
   const divingRef = useRef(diving);
+  const targetNightRef = useRef(isNight ? 1 : 0);
   const [webglFailed] = useState(
     () => typeof window !== "undefined" && !detectWebGLSupport(),
   );
@@ -16,6 +20,10 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
   useEffect(() => {
     divingRef.current = diving;
   }, [diving]);
+
+  useEffect(() => {
+    targetNightRef.current = isNight ? 1 : 0;
+  }, [isNight]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -50,13 +58,17 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
     renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    const skyColor = new THREE.Color("#0a1640");
+    const nightSkyColor = new THREE.Color("#0a1640");
+    const daySkyColor = new THREE.Color("#4f87d8");
+    const nightOceanColor = new THREE.Color("#123a86");
+    const dayOceanColor = new THREE.Color("#1d64c8");
     const underwaterColor = new THREE.Color("#02081a");
-    const currentBgColor = skyColor.clone();
+    const surfaceSkyColor = new THREE.Color();
+    const currentBgColor = nightSkyColor.clone();
 
     const scene = new THREE.Scene();
     scene.background = currentBgColor;
-    const fog = new THREE.FogExp2(skyColor.getHex(), 0.014);
+    const fog = new THREE.FogExp2(nightSkyColor.getHex(), 0.014);
     scene.fog = fog;
 
     const camera = new THREE.PerspectiveCamera(48, width / height, 0.5, 400);
@@ -65,27 +77,34 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
     const lookTarget = new THREE.Vector3(0, 1.0, -30);
     camera.lookAt(lookTarget);
 
-    // Pencahayaan cahaya bulan
+    // Pencahayaan siang & malam
     const hemiLight = new THREE.HemisphereLight("#284c9e", "#02081a", 0.55);
     scene.add(hemiLight);
 
-    const moonLight = new THREE.DirectionalLight("#a8cbff", 2.2);
-    moonLight.position.set(18, 28, -55);
-    scene.add(moonLight);
+    const mainLight = new THREE.DirectionalLight("#a8cbff", 2.2);
+    mainLight.position.set(18, 28, -55);
+    scene.add(mainLight);
 
     const rimLight = new THREE.DirectionalLight("#3b82f6", 0.75);
     rimLight.position.set(-22, 10, -25);
     scene.add(rimLight);
 
-    // Bulan emisif di kejauhan
-    const moonGeometry = new THREE.SphereGeometry(5.5, 24, 24);
-    const moonMaterial = new THREE.MeshBasicMaterial({
+    // Bola langit (bulan saat malam / matahari saat siang)
+    const celestialGeometry = new THREE.SphereGeometry(5.5, 24, 24);
+    const celestialMaterial = new THREE.MeshBasicMaterial({
       color: "#eaf2ff",
       fog: false,
     });
-    const moonMesh = new THREE.Mesh(moonGeometry, moonMaterial);
-    moonMesh.position.set(28, 34, -145);
-    scene.add(moonMesh);
+    const celestialMesh = new THREE.Mesh(celestialGeometry, celestialMaterial);
+    celestialMesh.position.set(28, 34, -145);
+    scene.add(celestialMesh);
+
+    const nightLightColor = new THREE.Color("#a8cbff");
+    const dayLightColor = new THREE.Color("#fff3d6");
+    const nightHemiSky = new THREE.Color("#284c9e");
+    const dayHemiSky = new THREE.Color("#9bc7ff");
+    const nightCelestialColor = new THREE.Color("#eaf2ff");
+    const dayCelestialColor = new THREE.Color("#fff2c2");
 
     // Permukaan laut: plane 300x300 dengan 90x90 segmen
     const oceanGeometry = new THREE.PlaneGeometry(300, 300, 90, 90);
@@ -151,6 +170,28 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
     let lastTime = performance.now();
     let elapsed = 0;
     let diveProgress = 0;
+    let nightFactor = targetNightRef.current;
+
+    const applyEnvironment = (nf: number, easedDive: number) => {
+      // nf: 1 = malam, 0 = siang
+      surfaceSkyColor.copy(daySkyColor).lerp(nightSkyColor, nf);
+      currentBgColor.copy(surfaceSkyColor).lerp(underwaterColor, easedDive);
+      scene.background = currentBgColor;
+      fog.color.copy(currentBgColor);
+      fog.density = 0.011 + nf * 0.003 + easedDive * 0.032;
+
+      oceanMaterial.color.copy(dayOceanColor).lerp(nightOceanColor, nf);
+      hemiLight.color.copy(dayHemiSky).lerp(nightHemiSky, nf);
+      hemiLight.intensity = 1.05 - nf * 0.5;
+      mainLight.color.copy(dayLightColor).lerp(nightLightColor, nf);
+      mainLight.intensity = 2.7 - nf * 0.5;
+      celestialMaterial.color.copy(dayCelestialColor).lerp(nightCelestialColor, nf);
+      celestialMesh.position.set(
+        28 - (1 - nf) * 44,
+        34 + (1 - nf) * 10,
+        -145,
+      );
+    };
 
     const renderFrame = (now: number) => {
       if (document.hidden) {
@@ -166,9 +207,11 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
         updateWaves(elapsed);
         pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.05;
         pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.05;
+        nightFactor += (targetNightRef.current - nightFactor) * Math.min(1, dt * 4.5);
       } else {
         pointerCurrent.x = 0;
         pointerCurrent.y = 0;
+        nightFactor = targetNightRef.current;
       }
 
       if (divingRef.current) {
@@ -178,12 +221,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
       }
 
       const easedDive = diveProgress * diveProgress * (3 - 2 * diveProgress);
-
-      // Warna langit & kabut menggelap ke bawah air saat menyelam
-      currentBgColor.copy(skyColor).lerp(underwaterColor, easedDive);
-      scene.background = currentBgColor;
-      fog.color.copy(currentBgColor);
-      fog.density = 0.014 + easedDive * 0.032;
+      applyEnvironment(nightFactor, easedDive);
 
       const camX = baseCameraPos.x + pointerCurrent.x * 1.8;
       const camY = baseCameraPos.y - pointerCurrent.y * 0.7 - easedDive * 8.6;
@@ -222,6 +260,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
         if (!prefersReduced) {
           startLoop();
         } else {
+          applyEnvironment(targetNightRef.current, divingRef.current ? 1 : 0);
           renderer.render(scene, camera);
         }
       }
@@ -235,6 +274,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
+        applyEnvironment(targetNightRef.current, divingRef.current ? 1 : 0);
         renderer.render(scene, camera);
       } else {
         startLoop();
@@ -243,6 +283,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
     reducedMotionMq.addEventListener("change", handleReducedChange);
 
     // Render frame pertama segera
+    applyEnvironment(nightFactor, 0);
     renderer.render(scene, camera);
     if (!prefersReduced) {
       startLoop();
@@ -257,8 +298,8 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
 
       oceanGeometry.dispose();
       oceanMaterial.dispose();
-      moonGeometry.dispose();
-      moonMaterial.dispose();
+      celestialGeometry.dispose();
+      celestialMaterial.dispose();
       renderer.dispose();
       if (canvas.parentNode === container) {
         container.removeChild(canvas);
@@ -267,10 +308,10 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
   }, [webglFailed]);
 
   return (
-    <div className="night-ocean-bg" aria-hidden="true">
+    <div className={`night-ocean-bg ${isNight ? "" : "is-day"}`} aria-hidden="true">
       <div
         ref={containerRef}
-        className={`night-ocean-canvas ${webglFailed ? "fallback" : ""}`}
+        className={`night-ocean-canvas ${webglFailed ? "fallback" : ""} ${isNight ? "" : "is-day"}`}
       />
       <div className="night-ocean-vignette" />
     </div>

@@ -8,7 +8,12 @@
   z-index: 0;
   overflow: hidden;
   background: #0a1640;
+  transition: background-color 0.45s ease;
   pointer-events: none;
+}
+
+.night-ocean-bg.is-day {
+  background: #4f87d8;
 }
 
 .night-ocean-canvas {
@@ -27,6 +32,15 @@
       rgba(168, 203, 255, 0) 28%
     ),
     linear-gradient(180deg, #0a1640 0%, #123a86 58%, #02081a 100%);
+}
+
+.night-ocean-canvas.fallback.is-day {
+  background: radial-gradient(
+      circle at 25% 16%,
+      rgba(255, 242, 194, 0.45) 0%,
+      rgba(255, 242, 194, 0) 30%
+    ),
+    linear-gradient(180deg, #4f87d8 0%, #1d64c8 60%, #0b2452 100%);
 }
 
 .night-ocean-vignette {
@@ -90,6 +104,7 @@
 
 .auth-brand:focus-visible,
 .auth-home-btn:focus-visible,
+.auth-theme-btn:focus-visible,
 .auth-btn-primary:focus-visible,
 .auth-link-btn:focus-visible,
 .auth-pass-toggle:focus-visible,
@@ -115,13 +130,20 @@
   stroke: #ffffff;
 }
 
-.auth-home-btn {
+.auth-hdr-actions {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.auth-theme-btn,
+.auth-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   height: 38px;
-  padding: 0 15px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: rgba(8, 24, 56, 0.56);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
@@ -134,11 +156,22 @@
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
+.auth-theme-btn {
+  width: 38px;
+  padding: 0;
+}
+
+.auth-home-btn {
+  padding: 0 14px;
+}
+
+.auth-theme-btn:hover,
 .auth-home-btn:hover {
   background: rgba(18, 58, 134, 0.68);
   border-color: rgba(160, 200, 255, 0.48);
 }
 
+.auth-theme-btn:active,
 .auth-home-btn:active {
   transform: scale(0.98);
 }
@@ -448,8 +481,8 @@
 /* Role pills */
 .auth-role-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .auth-role-pill {
