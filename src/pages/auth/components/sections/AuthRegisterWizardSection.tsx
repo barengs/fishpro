@@ -180,7 +180,7 @@ export function AuthRegisterWizardSection({
             Buat akun FishPro
           </h1>
           <p className="lead">
-            Ikuti 4 langkah singkat untuk mendaftarkan akun beserta data kapal Anda.
+            Ikuti 4 langkah singkat untuk membuat akun FishPro.
           </p>
 
           {/* Stepper Progress Indicator */}
@@ -253,7 +253,7 @@ export function AuthRegisterWizardSection({
                       <span className="role-radio" aria-hidden="true" />
                     </div>
                     <div className="role-title">Pemilik Kapal</div>
-                    <div className="role-desc">Kelola armada, izin, &amp; hasil tangkapan</div>
+                    <div className="role-desc">Kelola armada, kuota &amp; PNBP</div>
                   </label>
 
                   <label
@@ -278,7 +278,7 @@ export function AuthRegisterWizardSection({
                       <span className="role-radio" aria-hidden="true" />
                     </div>
                     <div className="role-title">Nahkoda</div>
-                    <div className="role-desc">Operasional berlayar &amp; logbook kapal</div>
+                    <div className="role-desc">Catatan tangkapan &amp; kuota kapal</div>
                   </label>
                 </div>
               </div>
@@ -380,7 +380,7 @@ export function AuthRegisterWizardSection({
             {/* STEP 2: AKUN */}
             <div className={`wiz-step ${wizStep === 2 ? "active" : ""}`} data-wiz="2">
               <div className={`field ${fieldErrors.regUsername ? "invalid" : ""}`}>
-                <label htmlFor="d-user">Nama pengguna (Username)</label>
+                <label htmlFor="d-user">Nama pengguna</label>
                 <div className="control">
                   <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />

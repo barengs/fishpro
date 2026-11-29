@@ -58,7 +58,7 @@ export function StepAccount({
         Data Akun & Kata Sandi
       </h3>
       <p className="m-0 mb-5 text-sm text-soft">
-        Informasi akun yang akan Anda gunakan untuk masuk ke portal FISHPRO.
+        Informasi akun yang dipakai untuk masuk ke FishPro.
       </p>
 
       <div className="flex flex-col gap-4">
@@ -66,7 +66,7 @@ export function StepAccount({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label htmlFor="rg-user" className={labelCls}>
-              Nama Pengguna (Username)
+              Nama Pengguna
               <span className="text-red-500 ml-1 font-bold">*</span>
             </label>
             <div className="relative">

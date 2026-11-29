@@ -126,7 +126,7 @@ export function useRegisterWizard() {
         setFieldErrors(errors);
         setErrorMsg(
           parsed.error.issues[0]?.message ||
-            "Lengkapi nama pengguna dan kata sandi terlebih dulu.",
+            "Lengkapi nama pengguna, email, nomor telepon, dan kata sandi.",
         );
         focusFirstErrorField(errors);
         return;
@@ -147,7 +147,7 @@ export function useRegisterWizard() {
   const handleSubmit = async () => {
     if (!agreeTerms) {
       setErrorMsg(
-        "Centang persetujuan syarat & ketentuan sebelum mengirim pendaftaran.",
+        "Centang persetujuan syarat dan ketentuan sebelum mendaftar.",
       );
       return;
     }
@@ -172,7 +172,7 @@ export function useRegisterWizard() {
 
       await authService.register(payload);
       toast.success(
-        `Akun berhasil dibuat. Halo, ${fullName.trim() || username}.`,
+        `Akun berhasil dibuat, ${fullName.trim() || username}.`,
       );
 
       const targetDashboard = authService.getDashboardUrl();

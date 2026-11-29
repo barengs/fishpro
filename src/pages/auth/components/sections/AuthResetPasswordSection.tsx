@@ -17,7 +17,7 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
     e.preventDefault();
     setLupaError(null);
     if (!lupaInput.trim()) {
-      setLupaError("Masukkan email, nama pengguna, atau nomor registrasi yang terdaftar.");
+      setLupaError("Masukkan email atau nomor registrasi Anda.");
       return;
     }
 
@@ -25,7 +25,7 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
     setTimeout(() => {
       setLupaLoading(false);
       setLupaSent(true);
-      toast.success("Tautan pemulihan telah dikirim.");
+      toast.success("Tautan pemulihan sudah dikirim.");
     }, 800);
   };
 
@@ -43,13 +43,13 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
             Atur ulang kata sandi
           </h1>
           <p className="lead">
-            Masukkan email, nama pengguna, atau nomor registrasi akun Anda untuk menerima tautan pemulihan.
+            Masukkan email atau nomor registrasi untuk menerima tautan pemulihan.
           </p>
 
           {!lupaSent ? (
             <form id="form-lupa" onSubmit={handleLupaSubmit} noValidate>
               <div className={`field ${lupaError ? "invalid" : ""}`}>
-                <label htmlFor="l-email">Email, nama pengguna, atau nomor registrasi</label>
+                <label htmlFor="l-email">Email atau nomor registrasi</label>
                 <div className="control">
                   <svg
                     className="lead-icon"
@@ -102,7 +102,7 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
                   className="link btn-text-link"
                   onClick={() => onNavigateTo("/login")}
                 >
-                  Kembali ke Masuk
+                  Kembali ke halaman masuk
                 </button>
               </p>
             </form>
@@ -114,10 +114,10 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
               </div>
-              <h2 className="success-title">Tautan pemulihan terkirim</h2>
+              <h2 className="success-title">Tautan pemulihan sudah dikirim</h2>
               <p className="success-desc">
-                Instruksi pengaturan ulang kata sandi telah dikirim untuk{" "}
-                <strong>{lupaInput}</strong>. Cek kotak masuk atau folder spam Anda.
+                Tautan pemulihan kata sandi dikirim ke{" "}
+                <strong>{lupaInput}</strong>. Periksa kotak masuk atau folder spam Anda.
               </p>
               <div className="success-actions">
                 <button
@@ -126,7 +126,7 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
                   onClick={() => onNavigateTo("/login")}
                   style={{ textDecoration: "none", width: "100%", justifyContent: "center" }}
                 >
-                  Kembali ke Masuk
+                  Kembali ke halaman masuk
                 </button>
                 <button className="btn-secondary" type="button" onClick={handleResendLupa}>
                   Kirim ulang tautan

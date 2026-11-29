@@ -55,10 +55,10 @@ export function ResetPasswordWizard({
       {/* Header card: judul & deskripsi singkat */}
       <div className="mb-5 sm:mb-6 text-center">
         <h1 className="m-0 mb-1 text-xl sm:text-2xl font-extrabold tracking-tight">
-          {step === 1 && "Reset Kata Sandi"}
+          {step === 1 && "Atur Ulang Kata Sandi"}
           {step === 2 && "Verifikasi Kode"}
           {step === 3 && "Kata Sandi Baru"}
-          {step === 4 && "Sandi Diperbarui"}
+          {step === 4 && "Kata Sandi Diperbarui"}
         </h1>
         <p className="m-0 text-sm sm:text-fco-md text-soft">
           {step === 1 && "Masukkan email atau nomor registrasi akun Anda."}
@@ -68,8 +68,8 @@ export function ResetPasswordWizard({
               <span className="font-semibold text-strong">{maskedEmail || identifier}</span>
             </>
           )}
-          {step === 3 && "Pilih kata sandi baru minimal 8 karakter."}
-          {step === 4 && "Kata sandi baru siap dipakai. Masuk kembali ke akun Anda."}
+          {step === 3 && "Buat kata sandi baru minimal 8 karakter."}
+          {step === 4 && "Kata sandi baru sudah disimpan. Silakan masuk lagi."}
         </p>
       </div>
 
@@ -118,7 +118,7 @@ export function ResetPasswordWizard({
                 autoComplete="email"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="nama@email.com atau REG-0412"
+                placeholder="nama@contoh.com atau REG-0412"
                 className="w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-xl pl-11 pr-4 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft disabled:opacity-60"
               />
             </div>
@@ -270,7 +270,7 @@ export function ResetPasswordWizard({
               htmlFor="confirm-pass"
               className="block text-sm font-semibold text-strong mb-2"
             >
-              Konfirmasi sandi baru
+              Ulangi kata sandi baru
               <span
                 className="text-red-500 ml-1 font-bold"
                 aria-label="wajib diisi"
@@ -317,7 +317,7 @@ export function ResetPasswordWizard({
             disabled={loading}
             className="h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            {loading ? "Menyimpan sandi..." : "Simpan kata sandi"}
+            {loading ? "Menyimpan..." : "Simpan kata sandi"}
           </button>
         </form>
       )}
@@ -333,7 +333,7 @@ export function ResetPasswordWizard({
             onClick={goToLogin}
             className="w-full h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors"
           >
-            Masuk sekarang
+            Masuk
           </button>
         </div>
       )}

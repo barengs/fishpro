@@ -53,7 +53,7 @@ export function CenteredAuth({
           </div>
 
           <nav
-            aria-label="Navigasi Autentikasi"
+            aria-label="Navigasi akun"
             className="flex items-center gap-2.5 sm:gap-3 ml-auto"
           >
             <ThemeToggle compact />
@@ -75,7 +75,7 @@ export function CenteredAuth({
                 className="h-10 px-4.5 inline-flex items-center gap-2 rounded-xs bg-fco-blue hover:bg-fco-blue-hover text-white text-xs font-bold transition-all shadow-xs no-underline active:scale-[0.99]"
               >
                 <LayoutDashboard size={14} />
-                <span>Dashboard ({userInfo.name})</span>
+                <span>Beranda ({userInfo.name})</span>
               </Link>
             ) : (
               <>
@@ -114,7 +114,7 @@ export function CenteredAuth({
       </main>
 
       <footer className="border-t border-fco-border-subtle surface-card py-6 text-center text-xs text-soft">
-        © 2026 Kementerian Kelautan dan Perikanan RI
+        FishPro · © 2026 Kementerian Kelautan dan Perikanan RI
       </footer>
     </div>
   );

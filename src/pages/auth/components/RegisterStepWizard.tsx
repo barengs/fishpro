@@ -240,7 +240,7 @@ export function RegisterStepWizard() {
               whileTap={buttonTapVariants}
               className="h-10 sm:h-11 px-3.5 sm:px-5 rounded-xl text-xs sm:text-sm border border-fco-border surface-card hover:surface-page text-strong font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 sm:gap-2 shrink-0 select-none"
             >
-              <span>Sebelumnya</span>
+              <span>Kembali</span>
             </motion.button>
           )}
 
@@ -270,15 +270,12 @@ export function RegisterStepWizard() {
                     className="animate-spin"
                     aria-hidden="true"
                   />
-                  <span>Mendaftarkan...</span>
+                  <span>Menyimpan...</span>
                 </>
               ) : (
                 <>
                   <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-                  <span className="hidden sm:inline">
-                    Selesaikan Pendaftaran
-                  </span>
-                  <span className="sm:hidden">Daftar</span>
+                  <span>Daftar</span>
                 </>
               )}
             </motion.button>
