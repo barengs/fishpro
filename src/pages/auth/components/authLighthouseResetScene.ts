@@ -242,3 +242,4 @@ export function createAuthLighthouseResetScene(): AuthLighthouseResetScene {
     },
   };
 }
+
