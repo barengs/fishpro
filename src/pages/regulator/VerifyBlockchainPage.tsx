@@ -7,12 +7,11 @@ import {
   type FishCatchTransaction,
 } from "../../services/blockchain";
 import { formatRupiah } from "../../utils";
-import { AlertCircle, Check, ShieldCheck } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 export function VerifyBlockchainPage() {
   const [rows, setRows] = useState<FishCatchTransaction[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusValid, setStatusValid] = useState<boolean | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -20,12 +19,10 @@ export function VerifyBlockchainPage() {
       setLoading(true);
       setErrorMsg(null);
       try {
-        const [txData, statusData] = await Promise.all([
-          blockchainService.getTransactions().catch(() => []),
-          blockchainService.getStatus().catch(() => null),
-        ]);
+        const txData = await blockchainService
+          .getTransactions()
+          .catch(() => []);
         setRows(txData);
-        if (statusData) setStatusValid(statusData.valid);
       } catch (err: unknown) {
         setErrorMsg(
           err instanceof Error
@@ -105,20 +102,9 @@ export function VerifyBlockchainPage() {
       key: "st",
       header: "Status Hash",
       flex: 1,
+      minWidth: 112,
       align: "center",
-      render: () => (
-        <StatusChip
-          label="Valid"
-          icon={
-            <Check
-              size={12}
-              className="text-fco-blue"
-              strokeWidth={2.6}
-              aria-hidden="true"
-            />
-          }
-        />
-      ),
+      render: () => <StatusChip label="Valid" />,
     },
   ];
 
@@ -127,14 +113,6 @@ export function VerifyBlockchainPage() {
       <PageHeader
         title="Verifikasi Catatan Rantai Blok"
         desc="Periksa keaslian data timbangan dan laporan tangkapan pelabuhan pada rantai blok resmi."
-        actions={
-          statusValid !== null ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-              <ShieldCheck size={15} aria-hidden="true" />
-              <span>Integritas Rantai: Valid</span>
-            </div>
-          ) : null
-        }
       />
 
       {errorMsg && (

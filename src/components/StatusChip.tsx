@@ -22,6 +22,7 @@ const statusColorMap: Record<string, string> = {
   online: "bg-emerald-600 text-white",
   lolos: "bg-emerald-600 text-white",
   sukses: "bg-emerald-600 text-white",
+  valid: "bg-emerald-600 text-white",
 
   // Crimson / Red (Pending, Nonaktif, Kritis, Bahaya)
   pending: "bg-rose-500 text-white",
