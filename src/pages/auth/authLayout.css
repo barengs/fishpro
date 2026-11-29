@@ -311,7 +311,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 110px;
+    width: 76px;
     z-index: 4;
     pointer-events: none;
     transition: opacity var(--dur) var(--ease);
@@ -337,6 +337,19 @@
   .auth-layout.page[data-view="daftar"] .panel::after,
   .auth-layout.page[data-view="lupa"] .panel::after {
     opacity: 1;
+  }
+
+  /* Geser teks panel menjauh dari tepi gradient fade agar tetap di area solid */
+  .auth-layout .panel .copy {
+    padding-left: 48px;
+    padding-right: 0;
+    transition: padding var(--dur) var(--ease), opacity 0.35s ease 0.3s, visibility 0s linear 0s;
+  }
+
+  .auth-layout.page[data-view="daftar"] .panel .copy,
+  .auth-layout.page[data-view="lupa"] .panel .copy {
+    padding-left: 0;
+    padding-right: 48px;
   }
 }
 
