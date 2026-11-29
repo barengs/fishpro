@@ -4,10 +4,15 @@ export function RolesSection() {
   const { navigateWithTransition } = usePageTransition();
 
   return (
-    <section className="onboarding-section section-alt" id="peran">
+    <section className="onboarding-section section-alt" id="peran" aria-labelledby="peran-title">
       <div className="onboarding-wrap">
-        <h2 className="rv">Setiap pengguna melihat data sesuai perannya</h2>
-        <div className="roles-container">
+        <div className="section-intro-clean" data-parallax data-parallax-speed="0.12">
+          <h2 id="peran-title" className="rv">
+            Setiap pengguna melihat data sesuai perannya
+          </h2>
+        </div>
+
+        <div className="glass-panel roles-panel" data-parallax data-parallax-speed="0.2">
           <div className="role-row rv">
             <div>
               <h3>Nahkoda</h3>

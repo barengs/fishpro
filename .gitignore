@@ -7,6 +7,11 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Environment files
+.env
+.env.*
+!.env.example
+
 node_modules
 dist
 dist-ssr
@@ -29,5 +34,10 @@ Thumbs.db
 
 # Kilo CLI
 .kilo/
+
+# Python cache & temporary agent state
+__pycache__/
+*.py[cod]
+.agents/
 
 /sample
