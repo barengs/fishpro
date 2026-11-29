@@ -25,7 +25,7 @@ export function ProgressBar({
         />
       </div>
       {showText && (
-        <span className="w-9 text-fco-sm font-semibold tabular-nums text-strong">
+        <span className="min-w-12 text-right text-fco-sm font-semibold tabular-nums text-strong whitespace-nowrap">
           {width}
         </span>
       )}

@@ -27,6 +27,7 @@ export interface DataTableProps<T> {
   rowNumberHeader?: string;
   pagination?: boolean;
   pageSize?: number;
+  minWidthClassName?: string;
 }
 
 function getPaginationItems(
@@ -77,6 +78,7 @@ export function DataTable<T>({
   rowNumberHeader = "No",
   pagination = true,
   pageSize = 10,
+  minWidthClassName = "min-w-full",
 }: DataTableProps<T>) {
   const [prevRowsLength, setPrevRowsLength] = useState(rows.length);
   const [currentPage, setCurrentPage] = useState(1);
@@ -105,12 +107,12 @@ export function DataTable<T>({
   return (
     <section className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-[16px] overflow-hidden">
       <div className="overflow-x-auto">
-        <div className="min-w-full">
+        <div className={minWidthClassName}>
           {/* Table Column Headers */}
-          <div className="flex items-center py-3.5 px-4 sm:px-6 text-[13px] font-semibold text-white gap-3 bg-[#2563eb] dark:bg-[#2563eb]">
+          <div className="flex items-center py-3.5 px-4 sm:px-5 text-[13px] font-semibold text-white gap-2 bg-[#2563eb] dark:bg-[#2563eb]">
             {showRowNumber && (
               <div
-                style={{ flex: "0 0 50px" }}
+                style={{ flex: "0 0 40px" }}
                 className="shrink-0 text-center font-semibold text-white"
               >
                 <span>{rowNumberHeader}</span>
@@ -131,7 +133,16 @@ export function DataTable<T>({
                   key={c.key}
                   style={
                     isAction
-                      ? { flex: "0 0 140px", minWidth: 140 }
+                      ? {
+                          flex: `0 0 ${
+                            c.minWidth
+                              ? typeof c.minWidth === "number"
+                                ? `${c.minWidth}px`
+                                : c.minWidth
+                              : "140px"
+                          }`,
+                          minWidth: c.minWidth ?? 140,
+                        }
                       : {
                           flex: c.flex ?? 1,
                           minWidth: c.minWidth ?? undefined,
@@ -189,7 +200,16 @@ export function DataTable<T>({
                       key={c.key}
                       style={
                         isAction
-                          ? { flex: "0 0 140px", minWidth: 140 }
+                          ? {
+                              flex: `0 0 ${
+                                c.minWidth
+                                  ? typeof c.minWidth === "number"
+                                    ? `${c.minWidth}px`
+                                    : c.minWidth
+                                  : "140px"
+                              }`,
+                              minWidth: c.minWidth ?? 140,
+                            }
                           : {
                               flex: c.flex ?? 1,
                               minWidth: c.minWidth ?? undefined,
@@ -237,7 +257,7 @@ export function DataTable<T>({
               <div
                 key={rowKey(row)}
                 onClick={() => onRowClick?.(row)}
-                className={`flex items-center gap-3 py-4 px-4 sm:px-6 ${
+                className={`flex items-center gap-2 py-4 px-4 sm:px-5 ${
                   index === 0
                     ? "border-t-0"
                     : "border-t border-[#e8ebf0] dark:border-[#1f2a42]"
@@ -247,7 +267,7 @@ export function DataTable<T>({
               >
                 {showRowNumber && (
                   <div
-                    style={{ flex: "0 0 50px" }}
+                    style={{ flex: "0 0 40px" }}
                     className="shrink-0 text-center text-sm font-medium tabular-nums text-[#64718a] dark:text-[#98a6c0]"
                   >
                     {currentStartIndex + index}
@@ -275,7 +295,16 @@ export function DataTable<T>({
                       key={c.key}
                       style={
                         isAction
-                          ? { flex: "0 0 140px", minWidth: 140 }
+                          ? {
+                              flex: `0 0 ${
+                                c.minWidth
+                                  ? typeof c.minWidth === "number"
+                                    ? `${c.minWidth}px`
+                                    : c.minWidth
+                                  : "140px"
+                              }`,
+                              minWidth: c.minWidth ?? 140,
+                            }
                           : {
                               flex: c.flex ?? 1,
                               minWidth: c.minWidth ?? undefined,
