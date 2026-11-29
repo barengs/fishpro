@@ -97,8 +97,8 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: 50%;
-  transform: translateX(100%);
+  width: calc(50% + 36px);
+  transform: translateX(calc(100% - 72px));
   transition: transform var(--dur) var(--ease);
   background-color: #0e1f4d !important;
   background-image: none !important;
@@ -304,14 +304,14 @@
     transform: translateX(100%);
   }
 
-  /* Pemisah tengah menyatu halus mengikuti posisi panel saat switching */
+  /* Pemisah tengah menyatu halus tepat di garis tengah 50% (36px di tiap sisi) */
   .auth-layout .panel::before,
   .auth-layout .panel::after {
     content: "";
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 76px;
+    width: 72px;
     z-index: 4;
     pointer-events: none;
     transition: opacity var(--dur) var(--ease);
@@ -339,9 +339,9 @@
     opacity: 1;
   }
 
-  /* Geser teks panel menjauh dari tepi gradient fade agar tetap di area solid */
+  /* Geser teks panel sedikit menjauh dari tepi gradient fade agar tetap di area solid */
   .auth-layout .panel .copy {
-    padding-left: 48px;
+    padding-left: 24px;
     padding-right: 0;
     transition: padding var(--dur) var(--ease), opacity 0.35s ease 0.3s, visibility 0s linear 0s;
   }
@@ -349,7 +349,7 @@
   .auth-layout.page[data-view="daftar"] .panel .copy,
   .auth-layout.page[data-view="lupa"] .panel .copy {
     padding-left: 0;
-    padding-right: 48px;
+    padding-right: 24px;
   }
 }
 
