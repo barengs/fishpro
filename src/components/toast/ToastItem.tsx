@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { motion } from "framer-motion";
 import { AlertCircle, AlertTriangle, CheckCircle2, X } from "lucide-react";
 import type { Toast, ToastType } from "./types";
 
@@ -54,20 +53,10 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
   }, [id, duration, onDismiss]);
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, x: 80, scale: 0.95 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{
-        opacity: 0,
-        x: 80,
-        scale: 0.9,
-        transition: { duration: 0.2, ease: "easeIn" },
-      }}
-      transition={{ type: "spring", stiffness: 380, damping: 28 }}
+    <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-auto relative overflow-hidden flex flex-col w-84 max-w-[calc(100vw-2rem)] rounded-xl border backdrop-blur-md shadow-xl ${cfg.container}`}
+      className={`pointer-events-auto relative overflow-hidden flex flex-col w-84 max-w-[calc(100vw-2rem)] rounded-xl border backdrop-blur-md shadow-xl animate-[toastIn_0.22s_ease-out] ${cfg.container}`}
       style={{ maxWidth: "calc(100vw - 2rem)" }}
     >
       <div className="flex items-start gap-3 p-3.5">
@@ -91,14 +80,12 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
 
       {duration > 0 && (
         <div className="w-full h-1 bg-black/5 dark:bg-white/10 overflow-hidden">
-          <motion.div
-            initial={{ width: "100%" }}
-            animate={{ width: "0%" }}
-            transition={{ duration: duration / 1000, ease: "linear" }}
+          <div
+            style={{ animation: `toastShrink ${duration}ms linear forwards` }}
             className={`h-full ${cfg.barCls}`}
           />
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

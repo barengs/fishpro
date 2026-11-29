@@ -15,10 +15,17 @@ export function detectWebGLSupport(): boolean {
   try {
     const canvas = document.createElement("canvas");
     const gl =
-      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
-      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ||
-      canvas.getContext("experimental-webgl");
-    return Boolean(gl);
+      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) ||
+      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    if (debugInfo) {
+      const renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || "");
+      if (/SwiftShader|llvmpipe|Software Rasterizer/i.test(renderer)) {
+        return false;
+      }
+    }
+    return true;
   } catch {
     return false;
   }

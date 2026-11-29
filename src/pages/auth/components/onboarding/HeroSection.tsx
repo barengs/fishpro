@@ -7,14 +7,14 @@ export function HeroSection() {
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="onboarding-wrap hero-grid">
         <div className="hero-copy" data-parallax data-parallax-speed="0.18">
-          <h1 id="hero-title" className="rv in">
+          <h1 id="hero-title">
             Laporkan hasil tangkapan langsung dari dermaga
           </h1>
-          <p className="hero-desc rv in" style={{ "--d": "0.1s" } as React.CSSProperties}>
+          <p className="hero-desc">
             Begitu ikan ditimbang saat bongkar muat, datanya langsung terekam ke sistem. Sisa kuota kapal
             dan tarif PNBP terhitung seketika tanpa rekap kertas.
           </p>
-          <div className="hero-cta rv in" style={{ "--d": "0.2s" } as React.CSSProperties}>
+          <div className="hero-cta">
             <button
               type="button"
               className="onboarding-btn pri"

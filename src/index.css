@@ -253,3 +253,23 @@ body {
     display: none !important;
   }
 }
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes toastShrink {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
