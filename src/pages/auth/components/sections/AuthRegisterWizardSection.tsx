@@ -2,9 +2,12 @@ import React, { useState } from "react";
 import { useToast } from "../../../../components/toast";
 import { authService } from "../../../../services/auth";
 
+import type { useCaptainState } from "../../hooks/useCaptainState";
+
 interface AuthRegisterWizardSectionProps {
   onNavigateTo: (path: string) => void;
-  onRegisterSuccess: (username: string) => void;
+  onRegisterSuccess: (username: string, notice?: string) => void;
+  captain?: ReturnType<typeof useCaptainState>;
 }
 
 export function AuthRegisterWizardSection({

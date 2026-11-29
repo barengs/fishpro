@@ -1,8 +1,13 @@
 import React, { useState } from "react";
 import { useToast } from "../../../../components/toast";
 
+import type { useCaptainState } from "../../hooks/useCaptainState";
+
 interface AuthResetPasswordSectionProps {
   onNavigateTo: (path: string) => void;
+  onScreenKindChange?: (kind: "forgot" | "reset") => void;
+  onResetSuccess?: (notice?: string) => void;
+  captain?: ReturnType<typeof useCaptainState>;
 }
 
 export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSectionProps) {

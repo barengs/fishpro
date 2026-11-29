@@ -5,10 +5,14 @@ import { loginSchema } from "../../../../utils/schemas";
 import { resolveSafeRedirect } from "../../../../utils";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+import type { useCaptainState } from "../../hooks/useCaptainState";
+
 interface AuthLoginSectionProps {
   onNavigateTo: (path: string) => void;
   externalLoginUser?: string;
+  statusNotice?: string | null;
   onDiveStart?: () => void;
+  captain?: ReturnType<typeof useCaptainState>;
 }
 
 export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginSectionProps) {
