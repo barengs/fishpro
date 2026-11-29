@@ -11,17 +11,10 @@ export function Captain({ state, bubbleText }: CaptainProps) {
 
   // Pupil mengikuti kursor pada state idle (kecuali prefers-reduced-motion)
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (state !== "idle") {
-      setPupilOffset({ x: 0, y: 0 });
-      return;
-    }
+    if (typeof window === "undefined" || state !== "idle") return;
 
     const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMq.matches) {
-      setPupilOffset({ x: 0, y: 0 });
-      return;
-    }
+    if (reducedMq.matches) return;
 
     const handlePointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;

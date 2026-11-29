@@ -72,6 +72,7 @@ export function AuthPage() {
           <div className="auth-glass-card">
             {currentView === "masuk" && (
               <AuthLoginSection
+                key={registeredUser || "login"}
                 onNavigateTo={navigateToView}
                 externalLoginUser={registeredUser}
                 statusNotice={registeredNotice}

@@ -56,11 +56,20 @@ export function getCaptainBubbleText(
 
 export function useCaptainState({ screen }: UseCaptainStateOptions) {
   const baseState: CaptainState = screen === "forgot" ? "forgot" : "idle";
-  const [state, setState] = useState<CaptainState>(baseState);
-  const [locked, setLocked] = useState(false);
+  const [internal, setInternal] = useState<{
+    screen: AuthScreenKind;
+    state: CaptainState;
+    locked: boolean;
+  }>({
+    screen,
+    state: baseState,
+    locked: false,
+  });
+
+  const activeState = internal.screen === screen ? internal.state : baseState;
+  const activeLocked = internal.screen === screen ? internal.locked : false;
 
   const lockTimerRef = useRef<number | null>(null);
-  const focusKindRef = useRef<"none" | "text" | "pass" | "peek" | "forgot">("none");
 
   const clearLockTimer = useCallback(() => {
     if (lockTimerRef.current !== null) {
@@ -69,90 +78,84 @@ export function useCaptainState({ screen }: UseCaptainStateOptions) {
     }
   }, []);
 
-  // Reset state saat berpindah halaman auth
   useEffect(() => {
     clearLockTimer();
-    setLocked(false);
-    focusKindRef.current = "none";
-    setState(screen === "forgot" ? "forgot" : "idle");
+    return () => clearLockTimer();
   }, [screen, clearLockTimer]);
 
-  useEffect(() => {
-    return () => clearLockTimer();
-  }, [clearLockTimer]);
+  const setPose = useCallback(
+    (nextState: CaptainState) => {
+      setInternal((prev) => {
+        const isSameScreen = prev.screen === screen;
+        if (isSameScreen && prev.locked) return prev;
+        return { screen, state: nextState, locked: false };
+      });
+    },
+    [screen],
+  );
 
   const onTextFocus = useCallback(() => {
-    focusKindRef.current = "text";
-    if (!locked) setState("user");
-  }, [locked]);
+    setPose("user");
+  }, [setPose]);
 
   const onPasswordFocus = useCallback(
     (isVisible: boolean) => {
-      focusKindRef.current = isVisible ? "peek" : "pass";
-      if (!locked) setState(isVisible ? "peek" : "pass");
+      setPose(isVisible ? "peek" : "pass");
     },
-    [locked],
+    [setPose],
   );
 
   const onPasswordToggle = useCallback(
     (nextVisible: boolean) => {
-      focusKindRef.current = nextVisible ? "peek" : "pass";
-      if (!locked) setState(nextVisible ? "peek" : "pass");
+      setPose(nextVisible ? "peek" : "pass");
     },
-    [locked],
+    [setPose],
   );
 
   const onForgotHoverOrFocus = useCallback(() => {
-    focusKindRef.current = "forgot";
-    if (!locked) setState("forgot");
-  }, [locked]);
+    setPose("forgot");
+  }, [setPose]);
 
   const onFieldBlur = useCallback(() => {
-    focusKindRef.current = "none";
-    if (!locked) setState(baseState);
-  }, [locked, baseState]);
+    setPose(baseState);
+  }, [setPose, baseState]);
 
   const triggerError = useCallback(() => {
     clearLockTimer();
-    setLocked(true);
-    setState("error");
+    setInternal({ screen, state: "error", locked: true });
     lockTimerRef.current = window.setTimeout(() => {
-      setLocked(false);
-      setState(baseState);
+      setInternal({ screen, state: baseState, locked: false });
       lockTimerRef.current = null;
     }, 2200);
-  }, [clearLockTimer, baseState]);
+  }, [clearLockTimer, screen, baseState]);
 
   const triggerLoad = useCallback(() => {
     clearLockTimer();
-    setLocked(true);
-    setState("load");
-  }, [clearLockTimer]);
+    setInternal({ screen, state: "load", locked: true });
+  }, [clearLockTimer, screen]);
 
   const triggerSuccess = useCallback(
     (onAfterSuccess?: () => void, durationMs = 1400) => {
       clearLockTimer();
-      setLocked(true);
-      setState("success");
+      setInternal({ screen, state: "success", locked: true });
       lockTimerRef.current = window.setTimeout(() => {
-        setLocked(false);
+        setInternal({ screen, state: baseState, locked: false });
         lockTimerRef.current = null;
         onAfterSuccess?.();
       }, durationMs);
     },
-    [clearLockTimer],
+    [clearLockTimer, screen, baseState],
   );
 
   const resetToBase = useCallback(() => {
     clearLockTimer();
-    setLocked(false);
-    setState(baseState);
-  }, [clearLockTimer, baseState]);
+    setInternal({ screen, state: baseState, locked: false });
+  }, [clearLockTimer, screen, baseState]);
 
   return {
-    state,
-    isLocked: locked,
-    bubbleText: getCaptainBubbleText(state, screen),
+    state: activeState,
+    isLocked: activeLocked,
+    bubbleText: getCaptainBubbleText(activeState, screen),
     onTextFocus,
     onPasswordFocus,
     onPasswordToggle,

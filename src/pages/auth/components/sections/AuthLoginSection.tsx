@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, User } from "lucide-react";
 import { useToast } from "../../../../components/toast";
@@ -33,12 +33,6 @@ export function AuthLoginSection({
   const [loginLoading, setLoginLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [capsLockActive, setCapsLockActive] = useState(false);
-
-  useEffect(() => {
-    if (externalLoginUser) {
-      setLoginUser(externalLoginUser);
-    }
-  }, [externalLoginUser]);
 
   const redirectTarget = searchParams.get("redirect");
 

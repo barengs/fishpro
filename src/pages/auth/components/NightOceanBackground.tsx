@@ -9,7 +9,9 @@ interface NightOceanBackgroundProps {
 export function NightOceanBackground({ diving = false }: NightOceanBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const divingRef = useRef(diving);
-  const [webglFailed, setWebglFailed] = useState(false);
+  const [webglFailed] = useState(
+    () => typeof window !== "undefined" && !detectWebGLSupport(),
+  );
 
   useEffect(() => {
     divingRef.current = diving;
@@ -17,12 +19,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || typeof window === "undefined") return;
-
-    if (!detectWebGLSupport()) {
-      setWebglFailed(true);
-      return;
-    }
+    if (!container || typeof window === "undefined" || webglFailed) return;
 
     const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let prefersReduced = reducedMotionMq.matches;
@@ -35,7 +32,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
         alpha: false,
       });
     } catch {
-      setWebglFailed(true);
+      container.classList.add("fallback");
       return;
     }
 
@@ -267,7 +264,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
         container.removeChild(canvas);
       }
     };
-  }, []);
+  }, [webglFailed]);
 
   return (
     <div className="night-ocean-bg" aria-hidden="true">
