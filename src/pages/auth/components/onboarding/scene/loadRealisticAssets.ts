@@ -196,7 +196,9 @@ export function loadRealisticAssets(
           if (merged) {
             cleanupGeos.push(merged);
             cleanupMats.push(...mats);
-            fishSchool.setGeometryAndMaterial(merged, mats.length === 1 ? mats[0] : mats);
+            const fishMat = mats.length === 1 ? mats[0] : mats;
+            fishSchool.setGeometryAndMaterial(merged, fishMat);
+            harbor.setWeighedFishGeometry(merged, fishMat);
             controller.renderOnce();
           }
         }
