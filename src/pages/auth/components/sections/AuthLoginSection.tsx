@@ -8,6 +8,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 interface AuthLoginSectionProps {
   onNavigateTo: (path: string) => void;
   externalLoginUser?: string;
+  onDiveStart?: () => void;
 }
 
 export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginSectionProps) {
