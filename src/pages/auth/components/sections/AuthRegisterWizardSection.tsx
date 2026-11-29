@@ -48,6 +48,12 @@ const WPP_OPTIONS = [
   "WPPNRI 718 — Laut Aru, Laut Arafuru & Laut Timor",
 ];
 
+function focusField(id: string) {
+  window.setTimeout(() => {
+    document.getElementById(id)?.focus();
+  }, 20);
+}
+
 export function AuthRegisterWizardSection({
   onNavigateTo,
   onRegisterSuccess,
@@ -70,7 +76,7 @@ export function AuthRegisterWizardSection({
   const [showPass, setShowPass] = useState(false);
   const [showPassConfirm, setShowPassConfirm] = useState(false);
 
-  // Step 3: Data Kapal / Operasional
+  // Step 3: Data Kapal
   const [regNumber, setRegNumber] = useState("");
   const [shipName, setShipName] = useState("");
   const [homePort, setHomePort] = useState("");
@@ -79,76 +85,77 @@ export function AuthRegisterWizardSection({
   // Step 4: Konfirmasi
   const [agreeTerms, setAgreeTerms] = useState(false);
 
-  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [registerLoading, setRegisterLoading] = useState(false);
 
+  const clearFieldError = (key: string) => {
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  };
+
   const validateCurrentStep = (step: number): boolean => {
-    setFormError(null);
+    const errors: Record<string, string> = {};
+    let firstInvalidId = "";
 
     if (step === 1) {
       if (!fullName.trim()) {
-        setFormError("Lengkapi nama lengkap Anda.");
-        captain?.triggerError();
-        return false;
+        errors.fullName = "Lengkapi nama lengkap Anda.";
+        firstInvalidId = firstInvalidId || "d-fullname";
       }
       if (role === "owner" && ownerType === "badan-usaha" && !companyName.trim()) {
-        setFormError("Isi nama perusahaan atau badan usaha Anda.");
-        captain?.triggerError();
-        return false;
+        errors.companyName = "Isi nama perusahaan atau badan usaha Anda.";
+        firstInvalidId = firstInvalidId || "d-company";
       }
-      return true;
-    }
-
-    if (step === 2) {
+    } else if (step === 2) {
       if (!username.trim()) {
-        setFormError("Isi nama pengguna.");
-        captain?.triggerError();
-        return false;
+        errors.username = "Isi nama pengguna.";
+        firstInvalidId = firstInvalidId || "d-user";
+      } else if (/\s/.test(username)) {
+        errors.username = "Nama pengguna tidak boleh memakai spasi.";
+        firstInvalidId = firstInvalidId || "d-user";
       }
-      if (/\s/.test(username)) {
-        setFormError("Nama pengguna tidak boleh memakai spasi.");
-        captain?.triggerError();
-        return false;
-      }
-      if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-        setFormError("Alamat email tidak valid.");
-        captain?.triggerError();
-        return false;
-      }
+
       if (!/^[0-9+\-\s]{8,16}$/.test(phone.trim())) {
-        setFormError("Nomor telepon minimal 8 digit angka.");
-        captain?.triggerError();
-        return false;
+        errors.phone = "Nomor telepon minimal 8 digit angka.";
+        firstInvalidId = firstInvalidId || "d-phone";
       }
+
+      if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+        errors.email = "Alamat email tidak valid.";
+        firstInvalidId = firstInvalidId || "d-email";
+      }
+
       if (password.length < 8) {
-        setFormError("Kata sandi minimal 8 karakter.");
-        captain?.triggerError();
-        return false;
+        errors.password = "Kata sandi minimal 8 karakter.";
+        firstInvalidId = firstInvalidId || "d-pass";
       }
+
       if (password !== passwordConfirm) {
-        setFormError("Kata sandi tidak sama. Ketik ulang.");
-        captain?.triggerError();
-        return false;
+        errors.passwordConfirm = "Kata sandi tidak sama. Ketik ulang.";
+        firstInvalidId = firstInvalidId || "d-pass2";
       }
-      return true;
-    }
-
-    if (step === 3) {
+    } else if (step === 3) {
       if (!regNumber.trim()) {
-        setFormError("Lengkapi nama, peran, dan nomor registrasi.");
-        captain?.triggerError();
-        return false;
+        errors.regNumber = "Isi nomor registrasi kapal.";
+        firstInvalidId = firstInvalidId || "d-reg";
       }
-      return true;
+    } else if (step === 4) {
+      if (!agreeTerms) {
+        errors.agreeTerms = "Centang persetujuan untuk melanjutkan.";
+        firstInvalidId = firstInvalidId || "d-agree";
+      }
     }
 
-    if (step === 4) {
-      if (!agreeTerms) {
-        setFormError("Centang persetujuan untuk melanjutkan.");
-        captain?.triggerError();
-        return false;
-      }
-      return true;
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      captain?.triggerError();
+      if (firstInvalidId) focusField(firstInvalidId);
+      return false;
     }
 
     return true;
@@ -164,7 +171,7 @@ export function AuthRegisterWizardSection({
 
   const handlePrevStep = () => {
     if (registerLoading) return;
-    setFormError(null);
+    setFieldErrors({});
     setWizStep((prev) => Math.max(1, prev - 1));
     captain?.resetToBase();
   };
@@ -223,14 +230,23 @@ export function AuthRegisterWizardSection({
         err instanceof Error
           ? err.message
           : "Pendaftaran gagal. Periksa lagi data yang Anda isi.";
-      setFormError(msg);
+      setFieldErrors({ agreeTerms: msg });
       toast.error(msg);
       captain?.triggerError();
       setRegisterLoading(false);
+      focusField("d-agree");
     }
   };
 
   const roleLabel = role === "captain" ? "Nahkoda" : "Pemilik kapal";
+
+  const renderFieldError = (key: string) =>
+    fieldErrors[key] ? (
+      <p className="auth-field-error" role="alert">
+        <AlertCircle size={13} className="shrink-0" aria-hidden="true" />
+        <span>{fieldErrors[key]}</span>
+      </p>
+    ) : null;
 
   return (
     <section aria-labelledby="h-daftar">
@@ -241,7 +257,6 @@ export function AuthRegisterWizardSection({
         Pilih peran Anda, lalu isi data akun.
       </p>
 
-      {/* Stepper 4 Langkah */}
       <ol className="auth-stepper" aria-label="Tahapan pendaftaran">
         {WIZARD_STEPS.map((st) => {
           const isActive = wizStep === st.id;
@@ -261,20 +276,14 @@ export function AuthRegisterWizardSection({
         })}
       </ol>
 
-      {formError && (
-        <div role="alert" className="auth-alert error mb-3.5">
-          <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{formError}</span>
-        </div>
-      )}
-
       <form className="auth-form" onSubmit={handleRegisterSubmit} noValidate>
-        {/* LANGKAH 1: PERAN & NAMA LENGKAP */}
+        {/* LANGKAH 1: PILIH PERAN -> TIPE KEPEMILIKAN -> NAMA */}
         {wizStep === 1 && (
           <>
             <div className="auth-field">
               <span className="auth-label" id="rg-role-label">
                 Peran
+                <span className="auth-req" aria-hidden="true">*</span>
               </span>
               <div
                 className="auth-role-grid"
@@ -295,7 +304,7 @@ export function AuthRegisterWizardSection({
                     className={`auth-role-pill ${role === opt.value ? "selected" : ""}`}
                     onClick={() => {
                       setRole(opt.value);
-                      if (formError) setFormError(null);
+                      setFieldErrors({});
                     }}
                     onFocus={() => captain?.onTextFocus()}
                     onBlur={() => captain?.onFieldBlur()}
@@ -307,11 +316,50 @@ export function AuthRegisterWizardSection({
               </div>
             </div>
 
+            {role === "owner" && (
+              <div className="auth-field">
+                <span className="auth-label" id="rg-owntype-label">
+                  Tipe kepemilikan
+                  <span className="auth-req" aria-hidden="true">*</span>
+                </span>
+                <div
+                  className="auth-role-grid"
+                  role="radiogroup"
+                  aria-labelledby="rg-owntype-label"
+                >
+                  {(
+                    [
+                      { value: "perorangan", label: "Perorangan" },
+                      { value: "badan-usaha", label: "Badan usaha (PT / CV)" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={ownerType === opt.value}
+                      className={`auth-role-pill ${ownerType === opt.value ? "selected" : ""}`}
+                      onClick={() => {
+                        setOwnerType(opt.value);
+                        clearFieldError("companyName");
+                      }}
+                      onFocus={() => captain?.onTextFocus()}
+                      onBlur={() => captain?.onFieldBlur()}
+                      disabled={registerLoading}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="auth-field">
               <label htmlFor="d-fullname" className="auth-label">
                 {role === "owner" && ownerType === "badan-usaha"
                   ? "Nama penanggung jawab"
                   : "Nama lengkap"}
+                <span className="auth-req" aria-hidden="true">*</span>
               </label>
               <div className="auth-input-wrap">
                 <span className="auth-input-icon" aria-hidden="true">
@@ -320,11 +368,12 @@ export function AuthRegisterWizardSection({
                 <input
                   type="text"
                   id="d-fullname"
-                  className="auth-input has-icon"
+                  className={`auth-input has-icon ${fieldErrors.fullName ? "invalid" : ""}`}
+                  aria-invalid={Boolean(fieldErrors.fullName)}
                   value={fullName}
                   onChange={(e) => {
                     setFullName(e.target.value);
-                    if (formError) setFormError(null);
+                    clearFieldError("fullName");
                   }}
                   onFocus={() => captain?.onTextFocus()}
                   onBlur={() => captain?.onFieldBlur()}
@@ -333,72 +382,37 @@ export function AuthRegisterWizardSection({
                   disabled={registerLoading}
                 />
               </div>
+              {renderFieldError("fullName")}
             </div>
 
-            {role === "owner" && (
-              <>
-                <div className="auth-field">
-                  <span className="auth-label" id="rg-owntype-label">
-                    Tipe kepemilikan
+            {role === "owner" && ownerType === "badan-usaha" && (
+              <div className="auth-field">
+                <label htmlFor="d-company" className="auth-label">
+                  Nama perusahaan (PT / CV)
+                  <span className="auth-req" aria-hidden="true">*</span>
+                </label>
+                <div className="auth-input-wrap">
+                  <span className="auth-input-icon" aria-hidden="true">
+                    <Building2 size={16} />
                   </span>
-                  <div
-                    className="auth-role-grid"
-                    role="radiogroup"
-                    aria-labelledby="rg-owntype-label"
-                  >
-                    {(
-                      [
-                        { value: "perorangan", label: "Perorangan" },
-                        { value: "badan-usaha", label: "Badan usaha (PT / CV)" },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={ownerType === opt.value}
-                        className={`auth-role-pill ${ownerType === opt.value ? "selected" : ""}`}
-                        onClick={() => {
-                          setOwnerType(opt.value);
-                          if (formError) setFormError(null);
-                        }}
-                        onFocus={() => captain?.onTextFocus()}
-                        onBlur={() => captain?.onFieldBlur()}
-                        disabled={registerLoading}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <input
+                    type="text"
+                    id="d-company"
+                    className={`auth-input has-icon ${fieldErrors.companyName ? "invalid" : ""}`}
+                    aria-invalid={Boolean(fieldErrors.companyName)}
+                    value={companyName}
+                    onChange={(e) => {
+                      setCompanyName(e.target.value);
+                      clearFieldError("companyName");
+                    }}
+                    onFocus={() => captain?.onTextFocus()}
+                    onBlur={() => captain?.onFieldBlur()}
+                    placeholder="Contoh: PT Samudra Nusantara"
+                    disabled={registerLoading}
+                  />
                 </div>
-
-                {ownerType === "badan-usaha" && (
-                  <div className="auth-field">
-                    <label htmlFor="d-company" className="auth-label">
-                      Nama perusahaan (PT / CV)
-                    </label>
-                    <div className="auth-input-wrap">
-                      <span className="auth-input-icon" aria-hidden="true">
-                        <Building2 size={16} />
-                      </span>
-                      <input
-                        type="text"
-                        id="d-company"
-                        className="auth-input has-icon"
-                        value={companyName}
-                        onChange={(e) => {
-                          setCompanyName(e.target.value);
-                          if (formError) setFormError(null);
-                        }}
-                        onFocus={() => captain?.onTextFocus()}
-                        onBlur={() => captain?.onFieldBlur()}
-                        placeholder="Contoh: PT Samudra Nusantara"
-                        disabled={registerLoading}
-                      />
-                    </div>
-                  </div>
-                )}
-              </>
+                {renderFieldError("companyName")}
+              </div>
             )}
           </>
         )}
@@ -410,6 +424,7 @@ export function AuthRegisterWizardSection({
               <div className="auth-field">
                 <label htmlFor="d-user" className="auth-label">
                   Nama pengguna
+                  <span className="auth-req" aria-hidden="true">*</span>
                 </label>
                 <div className="auth-input-wrap">
                   <span className="auth-input-icon" aria-hidden="true">
@@ -418,11 +433,12 @@ export function AuthRegisterWizardSection({
                   <input
                     type="text"
                     id="d-user"
-                    className="auth-input has-icon"
+                    className={`auth-input has-icon ${fieldErrors.username ? "invalid" : ""}`}
+                    aria-invalid={Boolean(fieldErrors.username)}
                     value={username}
                     onChange={(e) => {
                       setUsername(e.target.value.toLowerCase().replace(/\s+/g, ""));
-                      if (formError) setFormError(null);
+                      clearFieldError("username");
                     }}
                     onFocus={() => captain?.onTextFocus()}
                     onBlur={() => captain?.onFieldBlur()}
@@ -433,11 +449,13 @@ export function AuthRegisterWizardSection({
                     disabled={registerLoading}
                   />
                 </div>
+                {renderFieldError("username")}
               </div>
 
               <div className="auth-field">
                 <label htmlFor="d-phone" className="auth-label">
                   Nomor telepon
+                  <span className="auth-req" aria-hidden="true">*</span>
                 </label>
                 <div className="auth-input-wrap">
                   <span className="auth-input-icon" aria-hidden="true">
@@ -446,11 +464,12 @@ export function AuthRegisterWizardSection({
                   <input
                     type="tel"
                     id="d-phone"
-                    className="auth-input has-icon"
+                    className={`auth-input has-icon ${fieldErrors.phone ? "invalid" : ""}`}
+                    aria-invalid={Boolean(fieldErrors.phone)}
                     value={phone}
                     onChange={(e) => {
                       setPhone(e.target.value);
-                      if (formError) setFormError(null);
+                      clearFieldError("phone");
                     }}
                     onFocus={() => captain?.onTextFocus()}
                     onBlur={() => captain?.onFieldBlur()}
@@ -459,12 +478,14 @@ export function AuthRegisterWizardSection({
                     disabled={registerLoading}
                   />
                 </div>
+                {renderFieldError("phone")}
               </div>
             </div>
 
             <div className="auth-field">
               <label htmlFor="d-email" className="auth-label">
                 Email
+                <span className="auth-req" aria-hidden="true">*</span>
               </label>
               <div className="auth-input-wrap">
                 <span className="auth-input-icon" aria-hidden="true">
@@ -473,11 +494,12 @@ export function AuthRegisterWizardSection({
                 <input
                   type="email"
                   id="d-email"
-                  className="auth-input has-icon"
+                  className={`auth-input has-icon ${fieldErrors.email ? "invalid" : ""}`}
+                  aria-invalid={Boolean(fieldErrors.email)}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    if (formError) setFormError(null);
+                    clearFieldError("email");
                   }}
                   onFocus={() => captain?.onTextFocus()}
                   onBlur={() => captain?.onFieldBlur()}
@@ -486,12 +508,14 @@ export function AuthRegisterWizardSection({
                   disabled={registerLoading}
                 />
               </div>
+              {renderFieldError("email")}
             </div>
 
             <div className="auth-grid-2">
               <div className="auth-field">
                 <label htmlFor="d-pass" className="auth-label">
                   Kata sandi
+                  <span className="auth-req" aria-hidden="true">*</span>
                 </label>
                 <div className="auth-input-wrap">
                   <span className="auth-input-icon" aria-hidden="true">
@@ -500,11 +524,12 @@ export function AuthRegisterWizardSection({
                   <input
                     type={showPass ? "text" : "password"}
                     id="d-pass"
-                    className="auth-input has-icon has-toggle"
+                    className={`auth-input has-icon has-toggle ${fieldErrors.password ? "invalid" : ""}`}
+                    aria-invalid={Boolean(fieldErrors.password)}
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
-                      if (formError) setFormError(null);
+                      clearFieldError("password");
                     }}
                     onFocus={() => captain?.onPasswordFocus(showPass)}
                     onBlur={() => captain?.onFieldBlur()}
@@ -533,11 +558,13 @@ export function AuthRegisterWizardSection({
                     )}
                   </button>
                 </div>
+                {renderFieldError("password")}
               </div>
 
               <div className="auth-field">
                 <label htmlFor="d-pass2" className="auth-label">
                   Ulangi kata sandi
+                  <span className="auth-req" aria-hidden="true">*</span>
                 </label>
                 <div className="auth-input-wrap">
                   <span className="auth-input-icon" aria-hidden="true">
@@ -546,11 +573,12 @@ export function AuthRegisterWizardSection({
                   <input
                     type={showPassConfirm ? "text" : "password"}
                     id="d-pass2"
-                    className="auth-input has-icon has-toggle"
+                    className={`auth-input has-icon has-toggle ${fieldErrors.passwordConfirm ? "invalid" : ""}`}
+                    aria-invalid={Boolean(fieldErrors.passwordConfirm)}
                     value={passwordConfirm}
                     onChange={(e) => {
                       setPasswordConfirm(e.target.value);
-                      if (formError) setFormError(null);
+                      clearFieldError("passwordConfirm");
                     }}
                     onFocus={() => captain?.onPasswordFocus(showPassConfirm)}
                     onBlur={() => captain?.onFieldBlur()}
@@ -583,6 +611,7 @@ export function AuthRegisterWizardSection({
                     )}
                   </button>
                 </div>
+                {renderFieldError("passwordConfirm")}
               </div>
             </div>
           </>
@@ -595,6 +624,7 @@ export function AuthRegisterWizardSection({
               <div className="auth-field">
                 <label htmlFor="d-reg" className="auth-label">
                   Nomor registrasi kapal
+                  <span className="auth-req" aria-hidden="true">*</span>
                 </label>
                 <div className="auth-input-wrap">
                   <span className="auth-input-icon" aria-hidden="true">
@@ -603,11 +633,12 @@ export function AuthRegisterWizardSection({
                   <input
                     type="text"
                     id="d-reg"
-                    className="auth-input has-icon"
+                    className={`auth-input has-icon ${fieldErrors.regNumber ? "invalid" : ""}`}
+                    aria-invalid={Boolean(fieldErrors.regNumber)}
                     value={regNumber}
                     onChange={(e) => {
                       setRegNumber(e.target.value);
-                      if (formError) setFormError(null);
+                      clearFieldError("regNumber");
                     }}
                     onFocus={() => captain?.onTextFocus()}
                     onBlur={() => captain?.onFieldBlur()}
@@ -615,6 +646,7 @@ export function AuthRegisterWizardSection({
                     disabled={registerLoading}
                   />
                 </div>
+                {renderFieldError("regNumber")}
               </div>
 
               <div className="auth-field">
@@ -730,25 +762,30 @@ export function AuthRegisterWizardSection({
               </div>
             </dl>
 
-            <label className="auth-checkbox-label">
-              <input
-                type="checkbox"
-                className="auth-checkbox"
-                checked={agreeTerms}
-                onChange={(e) => {
-                  setAgreeTerms(e.target.checked);
-                  if (formError) setFormError(null);
-                }}
-                disabled={registerLoading}
-              />
-              <span>
-                Saya menyetujui Syarat &amp; Ketentuan serta Kebijakan Privasi FishPro.
-              </span>
-            </label>
+            <div className="auth-field">
+              <label className="auth-checkbox-label">
+                <input
+                  id="d-agree"
+                  type="checkbox"
+                  className="auth-checkbox"
+                  checked={agreeTerms}
+                  aria-invalid={Boolean(fieldErrors.agreeTerms)}
+                  onChange={(e) => {
+                    setAgreeTerms(e.target.checked);
+                    clearFieldError("agreeTerms");
+                  }}
+                  disabled={registerLoading}
+                />
+                <span>
+                  Saya menyetujui Syarat &amp; Ketentuan serta Kebijakan Privasi FishPro.
+                  <span className="auth-req" aria-hidden="true">*</span>
+                </span>
+              </label>
+              {renderFieldError("agreeTerms")}
+            </div>
           </>
         )}
 
-        {/* Navigasi Wizard */}
         <div className="auth-wizard-actions">
           {wizStep > 1 && (
             <button

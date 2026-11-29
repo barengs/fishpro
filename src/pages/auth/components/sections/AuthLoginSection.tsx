@@ -15,6 +15,12 @@ interface AuthLoginSectionProps {
   captain?: ReturnType<typeof useCaptainState>;
 }
 
+function focusField(id: string) {
+  window.setTimeout(() => {
+    document.getElementById(id)?.focus();
+  }, 20);
+}
+
 export function AuthLoginSection({
   onNavigateTo,
   externalLoginUser,
@@ -31,10 +37,20 @@ export function AuthLoginSection({
   const [showLoginPass, setShowLoginPass] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loginLoading, setLoginLoading] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [capsLockActive, setCapsLockActive] = useState(false);
 
   const redirectTarget = searchParams.get("redirect");
+
+  const clearFieldError = (key: string) => {
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  };
 
   const checkCapsLock = (e: React.KeyboardEvent) => {
     setCapsLockActive(e.getModifierState("CapsLock"));
@@ -44,11 +60,22 @@ export function AuthLoginSection({
     e.preventDefault();
     if (loginLoading || captain?.isLocked) return;
 
-    setFormError(null);
+    const errors: Record<string, string> = {};
+    let firstInvalidId = "";
 
-    if (!loginUser.trim() || !loginPass) {
-      setFormError("Lengkapi nama pengguna dan kata sandi.");
+    if (!loginUser.trim()) {
+      errors.loginUser = "Isi nama pengguna atau nomor registrasi.";
+      firstInvalidId = firstInvalidId || "m-user";
+    }
+    if (!loginPass) {
+      errors.loginPass = "Isi kata sandi akun Anda.";
+      firstInvalidId = firstInvalidId || "m-pass";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       captain?.triggerError();
+      focusField(firstInvalidId);
       return;
     }
 
@@ -58,13 +85,26 @@ export function AuthLoginSection({
     });
 
     if (!parsed.success) {
-      const firstMsg =
-        parsed.error.issues[0]?.message || "Lengkapi nama pengguna dan kata sandi.";
-      setFormError(firstMsg);
+      const zErrors: Record<string, string> = {};
+      let firstId = "";
+      parsed.error.issues.forEach((issue) => {
+        const path = issue.path[0];
+        if (path === "username" && !zErrors.loginUser) {
+          zErrors.loginUser = issue.message;
+          firstId = firstId || "m-user";
+        }
+        if (path === "password" && !zErrors.loginPass) {
+          zErrors.loginPass = issue.message;
+          firstId = firstId || "m-pass";
+        }
+      });
+      setFieldErrors(zErrors);
       captain?.triggerError();
+      focusField(firstId || "m-user");
       return;
     }
 
+    setFieldErrors({});
     setLoginLoading(true);
     captain?.triggerLoad();
 
@@ -90,7 +130,6 @@ export function AuthLoginSection({
           return;
         }
 
-        // Jalankan animasi sukses karakter + efek menyelam sebelum masuk ke dasbor
         captain?.triggerSuccess(() => {
           onDiveStart?.();
           window.setTimeout(() => {
@@ -103,10 +142,11 @@ export function AuthLoginSection({
         err instanceof Error
           ? err.message
           : "Gagal masuk. Periksa lagi nama pengguna dan kata sandi Anda.";
-      setFormError(message);
+      setFieldErrors({ loginPass: message });
       toast.error(message);
       captain?.triggerError();
       setLoginLoading(false);
+      focusField("m-pass");
     }
   };
 
@@ -125,17 +165,10 @@ export function AuthLoginSection({
         Masuk dengan nama pengguna atau nomor registrasi.
       </p>
 
-      {statusNotice && !formError && (
+      {statusNotice && (
         <div role="status" className="auth-alert success mb-3.5">
           <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusNotice}</span>
-        </div>
-      )}
-
-      {formError && (
-        <div role="alert" className="auth-alert error mb-3.5">
-          <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{formError}</span>
         </div>
       )}
 
@@ -143,6 +176,7 @@ export function AuthLoginSection({
         <div className="auth-field">
           <label htmlFor="m-user" className="auth-label">
             Nama pengguna atau nomor registrasi
+            <span className="auth-req" aria-hidden="true">*</span>
           </label>
           <div className="auth-input-wrap">
             <span className="auth-input-icon" aria-hidden="true">
@@ -151,11 +185,12 @@ export function AuthLoginSection({
             <input
               type="text"
               id="m-user"
-              className="auth-input has-icon"
+              className={`auth-input has-icon ${fieldErrors.loginUser ? "invalid" : ""}`}
+              aria-invalid={Boolean(fieldErrors.loginUser)}
               value={loginUser}
               onChange={(e) => {
                 setLoginUser(e.target.value);
-                if (formError) setFormError(null);
+                clearFieldError("loginUser");
               }}
               onFocus={() => captain?.onTextFocus()}
               onBlur={() => captain?.onFieldBlur()}
@@ -166,11 +201,18 @@ export function AuthLoginSection({
               disabled={loginLoading}
             />
           </div>
+          {fieldErrors.loginUser && (
+            <p className="auth-field-error" role="alert">
+              <AlertCircle size={13} className="shrink-0" aria-hidden="true" />
+              <span>{fieldErrors.loginUser}</span>
+            </p>
+          )}
         </div>
 
         <div className="auth-field">
           <label htmlFor="m-pass" className="auth-label">
             Kata sandi
+            <span className="auth-req" aria-hidden="true">*</span>
           </label>
           <div className="auth-input-wrap">
             <span className="auth-input-icon" aria-hidden="true">
@@ -179,11 +221,12 @@ export function AuthLoginSection({
             <input
               type={showLoginPass ? "text" : "password"}
               id="m-pass"
-              className="auth-input has-icon has-toggle"
+              className={`auth-input has-icon has-toggle ${fieldErrors.loginPass ? "invalid" : ""}`}
+              aria-invalid={Boolean(fieldErrors.loginPass)}
               value={loginPass}
               onChange={(e) => {
                 setLoginPass(e.target.value);
-                if (formError) setFormError(null);
+                clearFieldError("loginPass");
               }}
               onFocus={() => captain?.onPasswordFocus(showLoginPass)}
               onBlur={() => captain?.onFieldBlur()}
@@ -209,6 +252,12 @@ export function AuthLoginSection({
               )}
             </button>
           </div>
+          {fieldErrors.loginPass && (
+            <p className="auth-field-error" role="alert">
+              <AlertCircle size={13} className="shrink-0" aria-hidden="true" />
+              <span>{fieldErrors.loginPass}</span>
+            </p>
+          )}
           {capsLockActive && (
             <span className="text-xs text-amber-300 font-medium">
               Caps Lock sedang aktif.

@@ -22,6 +22,12 @@ interface AuthResetPasswordSectionProps {
 
 type ResetStage = "request" | "verify" | "new_password";
 
+function focusField(id: string) {
+  window.setTimeout(() => {
+    document.getElementById(id)?.focus();
+  }, 20);
+}
+
 export function AuthResetPasswordSection({
   onNavigateTo,
   onScreenKindChange,
@@ -41,23 +47,34 @@ export function AuthResetPasswordSection({
   const [showConfirmPass, setShowConfirmPass] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
     onScreenKindChange?.(stage === "new_password" ? "reset" : "forgot");
   }, [stage, onScreenKindChange]);
 
+  const clearFieldError = (key: string) => {
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  };
+
   const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading || captain?.isLocked) return;
 
-    setFormError(null);
+    setFieldErrors({});
     setStatusMessage(null);
     const cleanId = identifier.trim();
     if (!cleanId) {
-      setFormError("Isi nama pengguna atau nomor registrasi.");
+      setFieldErrors({ identifier: "Isi nama pengguna atau nomor registrasi." });
       captain?.triggerError();
+      focusField("l-email");
       return;
     }
 
@@ -85,10 +102,11 @@ export function AuthResetPasswordSection({
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Gagal mengirim tautan atur ulang.";
-      setFormError(msg);
+      setFieldErrors({ identifier: msg });
       toast.error(msg);
       captain?.triggerError();
       setLoading(false);
+      focusField("l-email");
     }
   };
 
@@ -96,11 +114,12 @@ export function AuthResetPasswordSection({
     e.preventDefault();
     if (loading || captain?.isLocked) return;
 
-    setFormError(null);
+    setFieldErrors({});
     const cleanOtp = otpCode.trim();
     if (cleanOtp.length < 6) {
-      setFormError("Masukkan 6 digit kode verifikasi.");
+      setFieldErrors({ otp: "Masukkan 6 digit kode verifikasi." });
       captain?.triggerError();
+      focusField("l-otp");
       return;
     }
 
@@ -124,9 +143,10 @@ export function AuthResetPasswordSection({
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Kode verifikasi tidak valid.";
-      setFormError(msg);
+      setFieldErrors({ otp: msg });
       captain?.triggerError();
       setLoading(false);
+      focusField("l-otp");
     }
   };
 
@@ -134,19 +154,27 @@ export function AuthResetPasswordSection({
     e.preventDefault();
     if (loading || captain?.isLocked) return;
 
-    setFormError(null);
+    const errors: Record<string, string> = {};
+    let firstInvalidId = "";
+
     if (newPassword.length < 8) {
-      setFormError("Kata sandi minimal 8 karakter.");
-      captain?.triggerError();
-      return;
+      errors.newPassword = "Kata sandi minimal 8 karakter.";
+      firstInvalidId = firstInvalidId || "l-newpass";
     }
 
     if (newPassword !== confirmPassword) {
-      setFormError("Kata sandi tidak sama. Ketik ulang.");
+      errors.confirmPassword = "Kata sandi tidak sama. Ketik ulang.";
+      firstInvalidId = firstInvalidId || "l-confirmpass";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       captain?.triggerError();
+      focusField(firstInvalidId);
       return;
     }
 
+    setFieldErrors({});
     setLoading(true);
     captain?.triggerLoad();
     const startedAt = Date.now();
@@ -174,12 +202,21 @@ export function AuthResetPasswordSection({
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Gagal menyimpan kata sandi baru.";
-      setFormError(msg);
+      setFieldErrors({ confirmPassword: msg });
       toast.error(msg);
       captain?.triggerError();
       setLoading(false);
+      focusField("l-confirmpass");
     }
   };
+
+  const renderFieldError = (key: string) =>
+    fieldErrors[key] ? (
+      <p className="auth-field-error" role="alert">
+        <AlertCircle size={13} className="shrink-0" aria-hidden="true" />
+        <span>{fieldErrors[key]}</span>
+      </p>
+    ) : null;
 
   return (
     <section aria-labelledby="h-lupa">
@@ -194,17 +231,10 @@ export function AuthResetPasswordSection({
             : "Masukkan nama pengguna atau nomor registrasi. Kami kirim tautan untuk mengatur ulang."}
       </p>
 
-      {statusMessage && !formError && (
+      {statusMessage && (
         <div role="status" className="auth-alert success mb-3.5">
           <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
           <span>{statusMessage}</span>
-        </div>
-      )}
-
-      {formError && (
-        <div role="alert" className="auth-alert error mb-3.5">
-          <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{formError}</span>
         </div>
       )}
 
@@ -213,6 +243,7 @@ export function AuthResetPasswordSection({
           <div className="auth-field">
             <label htmlFor="l-email" className="auth-label">
               Nama pengguna atau nomor registrasi
+              <span className="auth-req" aria-hidden="true">*</span>
             </label>
             <div className="auth-input-wrap">
               <span className="auth-input-icon" aria-hidden="true">
@@ -221,11 +252,12 @@ export function AuthResetPasswordSection({
               <input
                 type="text"
                 id="l-email"
-                className="auth-input has-icon"
+                className={`auth-input has-icon ${fieldErrors.identifier ? "invalid" : ""}`}
+                aria-invalid={Boolean(fieldErrors.identifier)}
                 value={identifier}
                 onChange={(e) => {
                   setIdentifier(e.target.value);
-                  if (formError) setFormError(null);
+                  clearFieldError("identifier");
                 }}
                 onFocus={() => captain?.onTextFocus()}
                 onBlur={() => captain?.onFieldBlur()}
@@ -236,6 +268,7 @@ export function AuthResetPasswordSection({
                 disabled={loading}
               />
             </div>
+            {renderFieldError("identifier")}
           </div>
 
           <button type="submit" className="auth-btn-primary" disabled={loading}>
@@ -264,6 +297,7 @@ export function AuthResetPasswordSection({
           <div className="auth-field">
             <label htmlFor="l-otp" className="auth-label">
               Kode verifikasi (6 digit)
+              <span className="auth-req" aria-hidden="true">*</span>
             </label>
             <div className="auth-input-wrap">
               <span className="auth-input-icon" aria-hidden="true">
@@ -274,11 +308,12 @@ export function AuthResetPasswordSection({
                 inputMode="numeric"
                 maxLength={6}
                 id="l-otp"
-                className="auth-input has-icon tracking-widest font-mono"
+                className={`auth-input has-icon tracking-widest font-mono ${fieldErrors.otp ? "invalid" : ""}`}
+                aria-invalid={Boolean(fieldErrors.otp)}
                 value={otpCode}
                 onChange={(e) => {
                   setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                  if (formError) setFormError(null);
+                  clearFieldError("otp");
                 }}
                 onFocus={() => captain?.onTextFocus()}
                 onBlur={() => captain?.onFieldBlur()}
@@ -286,6 +321,7 @@ export function AuthResetPasswordSection({
                 disabled={loading}
               />
             </div>
+            {renderFieldError("otp")}
           </div>
 
           <button type="submit" className="auth-btn-primary" disabled={loading}>
@@ -300,7 +336,7 @@ export function AuthResetPasswordSection({
             className="auth-btn-secondary"
             onClick={() => {
               setStage("request");
-              setFormError(null);
+              setFieldErrors({});
               setStatusMessage(null);
             }}
             disabled={loading}
@@ -315,6 +351,7 @@ export function AuthResetPasswordSection({
           <div className="auth-field">
             <label htmlFor="l-newpass" className="auth-label">
               Kata sandi baru
+              <span className="auth-req" aria-hidden="true">*</span>
             </label>
             <div className="auth-input-wrap">
               <span className="auth-input-icon" aria-hidden="true">
@@ -323,11 +360,12 @@ export function AuthResetPasswordSection({
               <input
                 type={showNewPass ? "text" : "password"}
                 id="l-newpass"
-                className="auth-input has-icon has-toggle"
+                className={`auth-input has-icon has-toggle ${fieldErrors.newPassword ? "invalid" : ""}`}
+                aria-invalid={Boolean(fieldErrors.newPassword)}
                 value={newPassword}
                 onChange={(e) => {
                   setNewPassword(e.target.value);
-                  if (formError) setFormError(null);
+                  clearFieldError("newPassword");
                 }}
                 onFocus={() => captain?.onPasswordFocus(showNewPass)}
                 onBlur={() => captain?.onFieldBlur()}
@@ -356,11 +394,13 @@ export function AuthResetPasswordSection({
                 )}
               </button>
             </div>
+            {renderFieldError("newPassword")}
           </div>
 
           <div className="auth-field">
             <label htmlFor="l-confirmpass" className="auth-label">
               Ulangi kata sandi
+              <span className="auth-req" aria-hidden="true">*</span>
             </label>
             <div className="auth-input-wrap">
               <span className="auth-input-icon" aria-hidden="true">
@@ -369,11 +409,12 @@ export function AuthResetPasswordSection({
               <input
                 type={showConfirmPass ? "text" : "password"}
                 id="l-confirmpass"
-                className="auth-input has-icon has-toggle"
+                className={`auth-input has-icon has-toggle ${fieldErrors.confirmPassword ? "invalid" : ""}`}
+                aria-invalid={Boolean(fieldErrors.confirmPassword)}
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
-                  if (formError) setFormError(null);
+                  clearFieldError("confirmPassword");
                 }}
                 onFocus={() => captain?.onPasswordFocus(showConfirmPass)}
                 onBlur={() => captain?.onFieldBlur()}
@@ -406,6 +447,7 @@ export function AuthResetPasswordSection({
                 )}
               </button>
             </div>
+            {renderFieldError("confirmPassword")}
           </div>
 
           <button type="submit" className="auth-btn-primary" disabled={loading}>
