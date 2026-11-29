@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Building2,
   Check,
   Eye,
   EyeOff,
@@ -56,7 +57,9 @@ export function AuthRegisterWizardSection({
 
   const [wizStep, setWizStep] = useState<number>(1);
   const [role, setRole] = useState<RegisterRole>("owner");
+  const [ownerType, setOwnerType] = useState<"perorangan" | "badan-usaha">("perorangan");
   const [fullName, setFullName] = useState("");
+  const [companyName, setCompanyName] = useState("");
 
   // Step 2: Akun
   const [username, setUsername] = useState("");
@@ -85,6 +88,11 @@ export function AuthRegisterWizardSection({
     if (step === 1) {
       if (!fullName.trim()) {
         setFormError("Lengkapi nama lengkap Anda.");
+        captain?.triggerError();
+        return false;
+      }
+      if (role === "owner" && ownerType === "badan-usaha" && !companyName.trim()) {
+        setFormError("Isi nama perusahaan atau badan usaha Anda.");
         captain?.triggerError();
         return false;
       }
@@ -183,10 +191,18 @@ export function AuthRegisterWizardSection({
         password,
         password_confirm: passwordConfirm,
         role,
-        full_name: fullName.trim(),
+        full_name:
+          role === "owner" && ownerType === "badan-usaha" && companyName.trim()
+            ? companyName.trim()
+            : fullName.trim(),
         phone: phone.trim(),
         contact_info: phone.trim(),
-        owner_type: "individual",
+        owner_type:
+          role === "owner"
+            ? ownerType === "badan-usaha"
+              ? "company"
+              : "individual"
+            : "individual",
         ship_code: regNumber.trim() || undefined,
         address: homePort.trim() || undefined,
       });
@@ -293,7 +309,9 @@ export function AuthRegisterWizardSection({
 
             <div className="auth-field">
               <label htmlFor="d-fullname" className="auth-label">
-                Nama lengkap
+                {role === "owner" && ownerType === "badan-usaha"
+                  ? "Nama penanggung jawab"
+                  : "Nama lengkap"}
               </label>
               <div className="auth-input-wrap">
                 <span className="auth-input-icon" aria-hidden="true">
@@ -316,6 +334,72 @@ export function AuthRegisterWizardSection({
                 />
               </div>
             </div>
+
+            {role === "owner" && (
+              <>
+                <div className="auth-field">
+                  <span className="auth-label" id="rg-owntype-label">
+                    Tipe kepemilikan
+                  </span>
+                  <div
+                    className="auth-role-grid"
+                    role="radiogroup"
+                    aria-labelledby="rg-owntype-label"
+                  >
+                    {(
+                      [
+                        { value: "perorangan", label: "Perorangan" },
+                        { value: "badan-usaha", label: "Badan usaha (PT / CV)" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={ownerType === opt.value}
+                        className={`auth-role-pill ${ownerType === opt.value ? "selected" : ""}`}
+                        onClick={() => {
+                          setOwnerType(opt.value);
+                          if (formError) setFormError(null);
+                        }}
+                        onFocus={() => captain?.onTextFocus()}
+                        onBlur={() => captain?.onFieldBlur()}
+                        disabled={registerLoading}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {ownerType === "badan-usaha" && (
+                  <div className="auth-field">
+                    <label htmlFor="d-company" className="auth-label">
+                      Nama perusahaan (PT / CV)
+                    </label>
+                    <div className="auth-input-wrap">
+                      <span className="auth-input-icon" aria-hidden="true">
+                        <Building2 size={16} />
+                      </span>
+                      <input
+                        type="text"
+                        id="d-company"
+                        className="auth-input has-icon"
+                        value={companyName}
+                        onChange={(e) => {
+                          setCompanyName(e.target.value);
+                          if (formError) setFormError(null);
+                        }}
+                        onFocus={() => captain?.onTextFocus()}
+                        onBlur={() => captain?.onFieldBlur()}
+                        placeholder="Contoh: PT Samudra Nusantara"
+                        disabled={registerLoading}
+                      />
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </>
         )}
 
@@ -610,11 +694,23 @@ export function AuthRegisterWizardSection({
             <dl className="auth-review-list">
               <div className="auth-review-row">
                 <dt>Peran</dt>
-                <dd>{roleLabel}</dd>
+                <dd>
+                  {roleLabel}
+                  {role === "owner"
+                    ? ownerType === "badan-usaha"
+                      ? " · Badan usaha"
+                      : " · Perorangan"
+                    : ""}
+                </dd>
               </div>
               <div className="auth-review-row">
-                <dt>Nama lengkap</dt>
-                <dd>{fullName}</dd>
+                <dt>Nama</dt>
+                <dd>
+                  {fullName}
+                  {role === "owner" && ownerType === "badan-usaha" && companyName
+                    ? ` (${companyName})`
+                    : ""}
+                </dd>
               </div>
               <div className="auth-review-row">
                 <dt>Nama pengguna</dt>

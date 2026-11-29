@@ -13,6 +13,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
   const containerRef = useRef<HTMLDivElement>(null);
   const divingRef = useRef(diving);
   const targetNightRef = useRef(isNight ? 1 : 0);
+  const onThemeUpdateRef = useRef<(() => void) | null>(null);
   const [webglFailed] = useState(
     () => typeof window !== "undefined" && !detectWebGLSupport(),
   );
@@ -23,6 +24,7 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
 
   useEffect(() => {
     targetNightRef.current = isNight ? 1 : 0;
+    onThemeUpdateRef.current?.();
   }, [isNight]);
 
   useEffect(() => {
@@ -59,12 +61,12 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const nightSkyColor = new THREE.Color("#0a1640");
-    const daySkyColor = new THREE.Color("#4f87d8");
+    const daySkyColor = new THREE.Color("#7cb8ff");
     const nightOceanColor = new THREE.Color("#123a86");
-    const dayOceanColor = new THREE.Color("#1d64c8");
+    const dayOceanColor = new THREE.Color("#2574db");
     const underwaterColor = new THREE.Color("#02081a");
     const surfaceSkyColor = new THREE.Color();
-    const currentBgColor = nightSkyColor.clone();
+    const currentBgColor = (targetNightRef.current ? nightSkyColor : daySkyColor).clone();
 
     const scene = new THREE.Scene();
     scene.background = currentBgColor;
@@ -285,11 +287,21 @@ export function NightOceanBackground({ diving = false }: NightOceanBackgroundPro
     // Render frame pertama segera
     applyEnvironment(nightFactor, 0);
     renderer.render(scene, camera);
+    onThemeUpdateRef.current = () => {
+      if (prefersReduced) {
+        nightFactor = targetNightRef.current;
+        applyEnvironment(nightFactor, divingRef.current ? 1 : 0);
+        renderer.render(scene, camera);
+      } else {
+        startLoop();
+      }
+    };
     if (!prefersReduced) {
       startLoop();
     }
 
     return () => {
+      onThemeUpdateRef.current = null;
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", handleResize);

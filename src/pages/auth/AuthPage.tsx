@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { usePageTransition } from "../../components/PageTransitionContext";
+import { useTheme } from "../../components/theme/useTheme";
 import { NightOceanBackground } from "./components/NightOceanBackground";
 import { Captain } from "./components/Captain";
 import { AuthHeader } from "./components/sections/AuthHeader";
@@ -19,6 +20,7 @@ export function AuthPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { navigateWithTransition } = usePageTransition();
+  const { theme } = useTheme();
 
   const currentView: AuthView =
     location.pathname === "/register"
@@ -60,7 +62,7 @@ export function AuthPage() {
   };
 
   return (
-    <div className={`auth-stage ${diving ? "diving" : ""}`}>
+    <div className={`auth-stage ${theme === "light" ? "is-light" : "is-dark"} ${diving ? "diving" : ""}`}>
       <NightOceanBackground diving={diving} />
 
       <AuthHeader onNavigateHome={() => navigateWithTransition("/onboard")} />

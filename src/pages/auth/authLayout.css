@@ -787,6 +787,170 @@
   }
 }
 
+.night-ocean-bg.is-day .night-ocean-vignette {
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(10, 36, 90, 0.22) 100%
+  );
+}
+
+/* Mode Siang / Terang (theme === "light") */
+.auth-stage.is-light {
+  color: #0f2347;
+}
+
+.auth-stage.is-light .auth-brand {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(10, 28, 70, 0.35);
+}
+
+.auth-stage.is-light .auth-theme-btn,
+.auth-stage.is-light .auth-home-btn {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.9);
+  color: #0f2347;
+  box-shadow: 0 6px 20px rgba(15, 35, 71, 0.14);
+}
+
+.auth-stage.is-light .auth-theme-btn:hover,
+.auth-stage.is-light .auth-home-btn:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #ffffff;
+}
+
+.auth-stage.is-light .auth-glass-card {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 60px rgba(12, 34, 78, 0.25);
+  color: #0f2347;
+}
+
+.auth-stage.is-light .auth-card-title {
+  color: #0f2347;
+}
+
+.auth-stage.is-light .auth-card-sub,
+.auth-stage.is-light .auth-switch-text {
+  color: #475d82;
+}
+
+.auth-stage.is-light .auth-label,
+.auth-stage.is-light .auth-checkbox-label {
+  color: #1e355e;
+}
+
+.auth-stage.is-light .auth-input,
+.auth-stage.is-light .auth-select {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(148, 174, 214, 0.6);
+  color: #0f2347;
+}
+
+.auth-stage.is-light .auth-input::placeholder {
+  color: #6b7fa3;
+}
+
+.auth-stage.is-light .auth-input:focus,
+.auth-stage.is-light .auth-select:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.auth-stage.is-light .auth-select option {
+  background: #ffffff;
+  color: #0f2347;
+}
+
+.auth-stage.is-light .auth-input-icon,
+.auth-stage.is-light .auth-pass-toggle {
+  color: #5b7198;
+}
+
+.auth-stage.is-light .auth-pass-toggle:hover {
+  color: #0f2347;
+  background: rgba(15, 35, 71, 0.08);
+}
+
+.auth-stage.is-light .auth-role-pill {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(148, 174, 214, 0.55);
+  color: #263f6b;
+}
+
+.auth-stage.is-light .auth-role-pill.selected {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: #2563eb;
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.35);
+}
+
+.auth-stage.is-light .auth-link-btn {
+  color: #1d4ed8;
+}
+
+.auth-stage.is-light .auth-link-btn:hover {
+  color: #1e40af;
+}
+
+.auth-stage.is-light .auth-btn-secondary {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(148, 174, 214, 0.65);
+  color: #0f2347;
+}
+
+.auth-stage.is-light .auth-btn-secondary:hover {
+  background: #ffffff;
+}
+
+.auth-stage.is-light .auth-step-bar {
+  background: rgba(148, 174, 214, 0.4);
+}
+
+.auth-stage.is-light .auth-step-label {
+  color: #647aa0;
+}
+
+.auth-stage.is-light .auth-step-item.active .auth-step-label {
+  color: #1d4ed8;
+}
+
+.auth-stage.is-light .auth-step-item.done .auth-step-label {
+  color: #059669;
+}
+
+.auth-stage.is-light .auth-review-list {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(148, 174, 214, 0.5);
+}
+
+.auth-stage.is-light .auth-review-row {
+  border-bottom-color: rgba(148, 174, 214, 0.35);
+}
+
+.auth-stage.is-light .auth-review-row dt {
+  color: #5b7198;
+}
+
+.auth-stage.is-light .auth-review-row dd {
+  color: #0f2347;
+}
+
+.auth-stage.is-light .auth-alert.error {
+  background: rgba(254, 226, 226, 0.92);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #991b1b;
+}
+
+.auth-stage.is-light .auth-alert.success {
+  background: rgba(209, 250, 229, 0.92);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #065f46;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .captain-body-breathe,
