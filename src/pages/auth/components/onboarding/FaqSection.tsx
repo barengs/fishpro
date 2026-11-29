@@ -17,8 +17,8 @@ export function FaqSection() {
             Pertanyaan umum
           </h2>
         </div>
-        <div className="glass-panel faq-list-glass" id="faq" data-parallax data-parallax-speed="0.22">
-          <div className={`faq-item rv ${openIndex === 0 ? "open" : ""}`}>
+        <div className="glass-panel faq-list-glass rv" id="faq" data-parallax data-parallax-speed="0.22">
+          <div className={`faq-item ${openIndex === 0 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
@@ -50,7 +50,7 @@ export function FaqSection() {
             </div>
           </div>
 
-          <div className={`faq-item rv ${openIndex === 1 ? "open" : ""}`}>
+          <div className={`faq-item ${openIndex === 1 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
@@ -82,7 +82,7 @@ export function FaqSection() {
             </div>
           </div>
 
-          <div className={`faq-item rv ${openIndex === 2 ? "open" : ""}`}>
+          <div className={`faq-item ${openIndex === 2 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
@@ -114,7 +114,7 @@ export function FaqSection() {
             </div>
           </div>
 
-          <div className={`faq-item rv ${openIndex === 3 ? "open" : ""}`}>
+          <div className={`faq-item ${openIndex === 3 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
