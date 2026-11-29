@@ -67,7 +67,10 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
     setLoading(true);
 
     try {
-      const data = await authService.login(parsed.data);
+      const data = await authService.login({
+        ...parsed.data,
+        remember_me: rememberMe,
+      });
 
       toast.success(`Selamat datang, ${data.username}.`);
 
