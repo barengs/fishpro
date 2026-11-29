@@ -397,9 +397,9 @@ export function LoginIllustration() {
             <circle cx="31.5" cy="32" r="1.2" fill="#14224f" />
           </svg>
           <span className="leading-tight">
-            Petugas
+            Pengawas
             <br />
-            Pelabuhan
+            Perikanan
           </span>
         </div>
 
@@ -444,7 +444,7 @@ export function LoginIllustration() {
               strokeLinecap="round"
             />
           </svg>
-          <span>Kru Kapal</span>
+          <span>Nahkoda</span>
         </div>
       </div>
 
@@ -456,7 +456,7 @@ export function LoginIllustration() {
           <span className="w-2 h-2 rounded-full bg-blue-200 dark:bg-slate-700 block" />
         </div>
         <p className="m-0 text-center text-base sm:text-lg lg:text-xl font-bold text-ink dark:text-white max-w-[22ch] leading-snug">
-          Pantau tangkapan dan armada lebih mudah
+          Pantau tangkapan dan kuota kapal
         </p>
       </div>
     </aside>

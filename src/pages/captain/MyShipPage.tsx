@@ -47,11 +47,11 @@ export function MyShipPage() {
           ),
         },
         {
-          label: "Pemilik (Owner)",
-          value: ship.owner_name || (ship.owner ? `Owner #${ship.owner}` : "—"),
+          label: "Pemilik Kapal",
+          value: ship.owner_name || (ship.owner ? `Pemilik #${ship.owner}` : "—"),
         },
         {
-          label: "Nahkoda (Captain)",
+          label: "Nahkoda",
           value:
             ship.captain_name ||
             currentUser?.profile?.name ||
@@ -59,37 +59,37 @@ export function MyShipPage() {
             "—",
         },
         {
-          label: "Panjang (m)",
+          label: "Panjang",
           value: ship.length ? `${ship.length} m` : "—",
         },
         {
-          label: "Lebar (m)",
+          label: "Lebar",
           value: ship.width ? `${ship.width} m` : "—",
         },
         {
-          label: "Gross tonnage",
+          label: "Ukuran (GT)",
           value: ship.gross_tonnage ? `${ship.gross_tonnage} GT` : "—",
         },
         {
-          label: "Tahun dibuat",
+          label: "Tahun Pembuatan",
           value: ship.year_built ? String(ship.year_built) : "—",
         },
         {
-          label: "Pelabuhan asal",
+          label: "Pelabuhan Pangkalan",
           value: ship.home_port || "—",
         },
         {
-          label: "Status operasional",
+          label: "Status Operasional",
           value: (
             <StatusChip
-              label={ship.active ? "Aktif Beroperasi" : "Nonaktif"}
+              label={ship.active ? "Aktif" : "Nonaktif"}
               bg={ship.active ? undefined : "#EEF1F6"}
               color={ship.active ? undefined : "#4A5872"}
             />
           ),
         },
         {
-          label: "Total kuota tahun berjalan",
+          label: "Kuota tahun ini",
           value: quota
             ? `${Number(quota.total_quota).toLocaleString("id-ID")} kg`
             : "—",
@@ -135,7 +135,7 @@ export function MyShipPage() {
     <div className="max-w-220 mx-auto">
       <PageHeader
         title="Kapal Saya"
-        desc="Spesifikasi kapal beserta sisa kuota tahunan yang sedang Anda nahkodai."
+        desc="Spesifikasi dan sisa kuota kapal yang Anda bawa."
       />
 
       <section className="surface-card border rounded-xl p-8 shadow-xs">
@@ -166,12 +166,11 @@ export function MyShipPage() {
               <ShipIcon size={28} aria-hidden="true" />
             </div>
             <h2 className="text-lg font-extrabold text-strong m-0">
-              Belum Ada Kapal Terhubung
+              Belum Ada Kapal
             </h2>
             <p className="text-sm text-soft max-w-115 m-0 leading-relaxed">
-              Akun nahkoda Anda saat ini belum dihubungkan ke kapal yang
-              terdaftar di database KKP. Hubungi pemilik kapal (Owner) atau
-              Administrator untuk menugaskan kapal ke akun Anda.
+              Akun Anda belum ditugaskan ke kapal mana pun. Hubungi pemilik
+              kapal atau administrator.
             </p>
           </div>
         ) : (
@@ -186,7 +185,7 @@ export function MyShipPage() {
                     {ship.name}
                   </h2>
                   <div className="text-xs text-soft tabular-nums mt-0.5">
-                    {ship.registration_number} · Terdaftar di sistem KKP
+                    {ship.registration_number} · Sistem KKP
                   </div>
                 </div>
               </div>
@@ -214,7 +213,7 @@ export function MyShipPage() {
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-soft">
-              <span>Data kapal terverifikasi sistem resmi KKP</span>
+              <span>Data kapal aktif di KKP</span>
               <Link
                 to="/captain/catches"
                 className="font-semibold text-fco-blue hover:text-fco-blue-hover no-underline"

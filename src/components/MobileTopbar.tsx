@@ -154,7 +154,7 @@ export function MobileTopbar({
                           className="shrink-0"
                         />
                       )}
-                      <span>{isLoggingOut ? "Mengeluarkan..." : "Keluar"}</span>
+                      <span>{isLoggingOut ? "Keluar..." : "Keluar"}</span>
                     </button>
                   )}
                 </div>

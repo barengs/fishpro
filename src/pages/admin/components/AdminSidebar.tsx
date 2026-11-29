@@ -36,9 +36,9 @@ export {
 
 const adminSearchItems: QuickSearchItem[] = [
   {
-    label: "Dashboard",
+    label: "Beranda",
     to: "/admin",
-    category: "Overview",
+    category: "Ringkasan",
     icon: LayoutDashboard,
     keywords: ["ringkasan", "beranda", "statistik", "overview", "kpi"],
   },
@@ -64,7 +64,7 @@ const adminSearchItems: QuickSearchItem[] = [
     keywords: ["nahkoda", "captain", "lisensi", "sikpi", "pelaut", "kapten"],
   },
   {
-    label: "Timbangan IoT (Live)",
+    label: "Timbangan IoT",
     to: "/admin/scales",
     category: "Operasional Lapangan",
     icon: Scale,
@@ -228,8 +228,8 @@ export function AdminLayout() {
               <button
                 type="button"
                 onClick={handleCloseDesktopSidebar}
-                title="Sembunyikan Sidebar"
-                aria-label="Sembunyikan Sidebar"
+                title="Tutup menu"
+                aria-label="Tutup menu"
                 className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
               >
                 <X size={14} />
@@ -277,7 +277,7 @@ export function AdminLayout() {
         {/* Drawer Panel */}
         <div
           role="dialog"
-          aria-label="Menu navigasi mobile"
+          aria-label="Menu navigasi"
           className={`relative w-[240px] max-w-[80vw] h-full bg-white dark:bg-[#111827] border-r border-[#E5E7EB] dark:border-slate-800 text-ink dark:text-white flex flex-col shadow-popover z-10 transition-transform duration-300 ease-in-out overflow-hidden justify-between ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
@@ -326,8 +326,8 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={handleToggleSidebar}
-              title={sidebarOpen ? "Tutup Sidebar" : "Buka Sidebar"}
-              aria-label={sidebarOpen ? "Tutup Sidebar" : "Buka Sidebar"}
+              title={sidebarOpen ? "Tutup menu" : "Buka menu"}
+              aria-label={sidebarOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={sidebarOpen}
               className="w-9 h-9 rounded-xl border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
             >

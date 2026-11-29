@@ -162,7 +162,7 @@ export async function resolveDeviceLocation(): Promise<ResolvedLocation> {
           .catch(() =>
             reject(
               new Error(
-                "Waktu pencarian lokasi habis. Isi koordinatnya secara langsung.",
+                "Waktu pencarian lokasi habis. Isi koordinat secara manual.",
               ),
             ),
           );
@@ -202,7 +202,7 @@ export async function resolveDeviceLocation(): Promise<ResolvedLocation> {
             .catch(() =>
               reject(
                 new Error(
-                  "Lokasi tidak dapat dideteksi. Isi koordinatnya secara langsung.",
+                  "Lokasi tidak ditemukan. Isi koordinat secara manual.",
                 ),
               ),
             );

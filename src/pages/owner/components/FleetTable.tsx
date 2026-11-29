@@ -120,9 +120,9 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
                 const chipLabel = !s.active
                   ? "Nonaktif"
                   : !hasQuota
-                    ? "Belum Diatur"
+                    ? "Belum diatur"
                     : isIdle
-                      ? "Tanpa nahkoda"
+                      ? "Belum ada nahkoda"
                       : isWarn
                         ? "Kuota menipis"
                         : isWatch
@@ -165,7 +165,7 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
                     </div>
                     <div className="basis-2/10 text-sm text-ink dark:text-slate-200">
                       {s.captain_name || (
-                        <span className="text-subtext dark:text-slate-500">Belum ditunjuk</span>
+                        <span className="text-subtext dark:text-slate-500">Belum diatur</span>
                       )}
                     </div>
                     <div className="basis-3/10 pr-6">
@@ -173,7 +173,7 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
                         <ProgressBar width={width} showText />
                       ) : (
                         <span className="text-xs text-subtext dark:text-slate-500 italic">
-                          Belum ada alokasi
+                          Belum diatur
                         </span>
                       )}
                     </div>

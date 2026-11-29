@@ -25,7 +25,7 @@ export function AuthHeader({ onNavigateHome }: AuthHeaderProps) {
             <path d="M7 21c3-2.5 5-2.5 9 0s6 2.5 9 0" />
           </g>
         </svg>
-        <span>FISHPRO</span>
+        <span>FishPro</span>
       </button>
       <div className="actions">
         <button

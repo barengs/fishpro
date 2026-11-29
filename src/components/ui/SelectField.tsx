@@ -189,7 +189,7 @@ export function SelectField({
               <div className="px-3 py-2 text-xs text-[#64718a] dark:text-[#98a6c0] text-center">
                 {searchable && query.trim()
                   ? `Tidak ada hasil untuk "${query.trim()}"`
-                  : "Tidak ada opsi tersedia"}
+                  : "Tidak ada pilihan"}
               </div>
             ) : (
               filteredOptions.map((opt) => {

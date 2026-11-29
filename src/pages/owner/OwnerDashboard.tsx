@@ -128,23 +128,23 @@ export function OwnerDashboard() {
     <div>
       <div className="mb-6 sm:mb-8">
         <h1 className="m-0 text-[22px] sm:text-[26px] font-bold tracking-tight text-ink dark:text-white">
-          Armada Anda
+          Beranda Pemilik Kapal
         </h1>
         <p className="text-[13px] text-subtext dark:text-slate-400 mt-1">
-          Pantau armada kapal, nahkoda, sisa kuota, dan tagihan PNBP dalam satu layar.
+          Ringkasan armada, nahkoda, sisa kuota, dan tagihan PNBP.
         </p>
       </div>
 
       {/* Realtime Owner KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <KpiCard
-          label="Jumlah armada kapal"
+          label="Jumlah kapal"
           value={`${metrics.shipsCount}`}
           delta={
             metrics.shipsCount === 0
-              ? "Belum ada kapal terdaftar"
+              ? "Belum ada kapal"
               : metrics.unassignedCaptainsCount > 0
-                ? `${metrics.unassignedCaptainsCount} kapal tanpa nahkoda`
+                ? `${metrics.unassignedCaptainsCount} kapal belum ada nahkoda`
                 : "Semua kapal memiliki nahkoda"
           }
           color="blue"
@@ -152,7 +152,7 @@ export function OwnerDashboard() {
           loading={loading}
         />
         <KpiCard
-          label="Tangkapan terverifikasi"
+          label="Laporan tangkapan"
           value={metrics.catchStr}
           delta={
             metrics.catchesCount > 0
@@ -164,20 +164,20 @@ export function OwnerDashboard() {
           loading={loading}
         />
         <KpiCard
-          label="PNBP terhitung"
+          label="Tagihan PNBP"
           value={metrics.pnbpStr}
-          delta="Perhitungan resmi berbasis GT"
+          delta="Dihitung dari berat ikan dan GT"
           color="purple"
           Icon={Coins}
           loading={loading}
         />
         <KpiCard
-          label="Sisa kuota gabungan"
+          label="Sisa kuota armada"
           value={metrics.avgQuota > 0 ? `${metrics.avgQuota}%` : "—"}
           delta={
             metrics.avgQuota > 0
-              ? "Rata-rata armada kapal berkuota"
-              : "Belum ada alokasi kuota"
+              ? "Rata-rata armada berkuota"
+              : "Belum diatur"
           }
           color="amber"
           Icon={BarChart3}

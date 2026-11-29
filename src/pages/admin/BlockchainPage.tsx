@@ -175,13 +175,13 @@ export function BlockchainPage() {
     <div className="flex flex-col gap-6">
       {/* 1. Header */}
       <PageHeader
-        title="Buku Besar Blockchain"
-        desc="Riwayat catatan hasil tangkapan yang tersimpan aman di rantai blok agar datanya tetap utuh dan mudah diaudit."
+        title="Catatan Blockchain"
+        desc="Riwayat tangkapan yang dikunci di blockchain agar tidak berubah."
         actions={
           statusValid !== null ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
               <ShieldCheck size={15} aria-hidden="true" />
-              <span>Rantai Blok Valid</span>
+              <span>Blockchain Valid</span>
             </div>
           ) : null
         }
@@ -207,7 +207,7 @@ export function BlockchainPage() {
             Daftar Transaksi Tangkapan ({transactions.length})
           </h2>
           <span className="text-xs text-soft font-medium">
-            Tersimpan dalam rantai blok
+            Tercatat di blockchain
           </span>
         </div>
 
@@ -216,7 +216,7 @@ export function BlockchainPage() {
           rows={transactions}
           rowKey={(r) => String(r.id)}
           loading={loading}
-          emptyText="Belum ada transaksi tangkapan di rantai blok."
+          emptyText="Belum ada transaksi tangkapan di blockchain."
           onRowClick={openTxDetail}
         />
       </section>
@@ -227,12 +227,12 @@ export function BlockchainPage() {
         title={
           selectedBlock
             ? `Detail Blok #${selectedBlock.index}`
-            : "Detail Blok Blockchain"
+            : "Detail Blok"
         }
-        subtitle="Informasi hash SHA-256, nonce, dan verifikasi tautan blok."
+        subtitle="Informasi hash SHA-256, nonce, dan tautan blok."
         badge={
           <span className="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-xs bg-blue-500/10 text-fco-blue">
-            Index: #{selectedBlock?.index}
+            Blok #{selectedBlock?.index}
           </span>
         }
         onClose={closeBlockDetail}

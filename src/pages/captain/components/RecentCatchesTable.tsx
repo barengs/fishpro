@@ -41,7 +41,7 @@ export function RecentCatchesTable({ reports = [] }: RecentCatchesTableProps) {
 
           {reports.length === 0 ? (
             <div className="py-8 text-center text-sm text-subtext dark:text-slate-400">
-              Belum ada riwayat tangkapan tercatat untuk kapal ini.
+              Belum ada riwayat tangkapan untuk kapal ini.
             </div>
           ) : (
             <div className="divide-y divide-[#E5E7EB] dark:divide-slate-800">
@@ -67,7 +67,7 @@ export function RecentCatchesTable({ reports = [] }: RecentCatchesTableProps) {
                   </div>
                   <div className="basis-2/12 text-right">
                     <StatusChip
-                      label="Tercatat"
+                      label="Sah"
                       bg="#E8F0FE"
                       color="#1A56DB"
                       icon={

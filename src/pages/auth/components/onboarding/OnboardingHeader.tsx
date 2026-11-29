@@ -61,7 +61,7 @@ export function OnboardingHeader() {
                 <path d="M3 7c3-3 6 3 9 0s6-3 9 0M3 12c3-3 6 3 9 0s6-3 9 0M3 17c3-3 6 3 9 0s6-3 9 0" />
               </svg>
             </i>
-            FISHPRO
+            FishPro
           </Link>
 
           {/* Desktop Tools */}
@@ -70,7 +70,7 @@ export function OnboardingHeader() {
               className="onboarding-btn icon"
               id="theme"
               type="button"
-              aria-label="Ganti tema"
+              aria-label={theme === "dark" ? "Mode terang" : "Mode gelap"}
               onClick={(e) => toggle(e)}
             >
               {theme === "dark" ? (
@@ -123,7 +123,7 @@ export function OnboardingHeader() {
             <button
               className="onboarding-btn icon"
               type="button"
-              aria-label="Ganti tema"
+              aria-label={theme === "dark" ? "Mode terang" : "Mode gelap"}
               onClick={(e) => toggle(e)}
             >
               {theme === "dark" ? (
@@ -158,7 +158,7 @@ export function OnboardingHeader() {
             <button
               className="onboarding-btn icon mobile-hamburger-btn"
               type="button"
-              aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
             >
@@ -206,7 +206,7 @@ export function OnboardingHeader() {
       )}
 
       {/* Mobile Drawer Content */}
-      <aside className={`mobile-drawer ${mobileMenuOpen ? "open" : ""}`} aria-label="Menu navigasi mobile">
+      <aside className={`mobile-drawer ${mobileMenuOpen ? "open" : ""}`} aria-label="Menu navigasi">
         <div className="mobile-drawer-header">
           <div className="onboarding-logo">
             <i>
@@ -222,7 +222,7 @@ export function OnboardingHeader() {
                 <path d="M3 7c3-3 6 3 9 0s6-3 9 0M3 12c3-3 6 3 9 0s6-3 9 0M3 17c3-3 6 3 9 0s6-3 9 0" />
               </svg>
             </i>
-            FISHPRO
+            FishPro
           </div>
           <button
             className="onboarding-btn icon"
@@ -265,14 +265,14 @@ export function OnboardingHeader() {
             className="mobile-drawer-link"
             onClick={() => handleSectionClick("peran")}
           >
-            Peran & Pengguna
+            Peran Pengguna
           </button>
           <button
             type="button"
             className="mobile-drawer-link"
             onClick={() => handleSectionClick("tanya")}
           >
-            Pertanyaan (FAQ)
+            Tanya Jawab
           </button>
         </nav>
 
@@ -282,14 +282,14 @@ export function OnboardingHeader() {
             className="onboarding-btn pri mobile-action-btn"
             onClick={() => handleMobileNav("/register")}
           >
-            Daftar Sekarang
+            Daftar
           </button>
           <button
             type="button"
             className="onboarding-btn mobile-action-btn"
             onClick={() => handleMobileNav("/login")}
           >
-            Masuk ke Akun
+            Masuk
           </button>
         </div>
       </aside>

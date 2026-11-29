@@ -44,15 +44,16 @@ export function QuotaAuditPage() {
       key: "ship",
       header: "Kapal / Registrasi",
       flex: 3,
+      minWidth: 170,
       render: (r) => {
         const q = r.current_year_quota;
         const hasQuota = Boolean(q && typeof q === "object");
         const pct = hasQuota ? q!.quota_percentage : null;
         const isCritical = pct !== null && pct < 15;
         return (
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-sm font-semibold">{r.name}</span>
+              <span className="text-sm font-semibold truncate">{r.name}</span>
               <span className="sm:hidden">
                 {!hasQuota ? (
                   <StatusChip
@@ -67,17 +68,35 @@ export function QuotaAuditPage() {
                 )}
               </span>
             </div>
-            <div className="text-xs text-soft tabular-nums">
+            <div className="text-xs text-soft tabular-nums truncate">
               {r.registration_number} · {r.home_port || "—"}
+              {r.owner_name ? (
+                <span className="xl:hidden"> · {r.owner_name}</span>
+              ) : null}
             </div>
+            {hasQuota && (
+              <div className="sm:hidden mt-1.5 flex items-center gap-2 text-[11px] text-soft tabular-nums">
+                <span>
+                  Alokasi:{" "}
+                  <strong className="text-strong">
+                    {Number(q!.total_quota).toLocaleString("id-ID")} kg
+                  </strong>
+                </span>
+                <span>·</span>
+                <span>
+                  Sisa: <strong className="text-strong">{pct}%</strong>
+                </span>
+              </div>
+            )}
           </div>
         );
       },
     },
     {
       key: "quota",
-      header: "Alokasi Kuota (kg)",
-      flex: 2,
+      header: "Alokasi Kuota",
+      flex: 1.5,
+      minWidth: 96,
       align: "right",
       hideOnMobile: true,
       render: (r) => {
@@ -86,7 +105,7 @@ export function QuotaAuditPage() {
           return <span className="text-xs text-soft italic">Belum diatur</span>;
         }
         return (
-          <span className="text-sm tabular-nums font-semibold">
+          <span className="text-sm tabular-nums font-semibold whitespace-nowrap">
             {Number(q.total_quota).toLocaleString("id-ID")} kg
           </span>
         );
@@ -95,7 +114,8 @@ export function QuotaAuditPage() {
     {
       key: "rem",
       header: "Sisa Kuota",
-      flex: 3,
+      flex: 2,
+      minWidth: 130,
       hideOnMobile: true,
       render: (r) => {
         const q = r.current_year_quota;
@@ -108,16 +128,18 @@ export function QuotaAuditPage() {
     {
       key: "owner",
       header: "Pemilik",
-      flex: 2,
-      hideOnMobile: true,
+      flex: 1.5,
+      minWidth: 90,
+      className: "!hidden xl:!block",
       render: (r) => (
-        <span className="text-xs text-soft">{r.owner_name || "—"}</span>
+        <span className="text-xs text-soft truncate block">{r.owner_name || "—"}</span>
       ),
     },
     {
       key: "st",
       header: "Status",
       flex: 1,
+      minWidth: 88,
       align: "center",
       hideOnMobile: true,
       render: (r) => {
@@ -137,8 +159,9 @@ export function QuotaAuditPage() {
     },
     {
       key: "aksi",
-      header: "Tindakan Regulator",
-      flex: 3,
+      header: "Tindakan",
+      minWidth: 132,
+      className: "sm:!min-w-[196px]",
       align: "right",
       render: (r) => (
         <div
@@ -149,10 +172,10 @@ export function QuotaAuditPage() {
             type="button"
             onClick={() => handleOpenAiPrediction(r)}
             className="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1.5 shrink-0"
-            title="Prediksi kuota LSTM + NSGA-III"
+            title="Rekomendasi kuota AI"
           >
             <Brain size={15} aria-hidden="true" />
-            <span className="hidden sm:inline">AI Predict</span>
+            <span className="hidden sm:inline">Prediksi AI</span>
           </button>
           <button
             type="button"
@@ -170,11 +193,11 @@ export function QuotaAuditPage() {
     <div>
       <PageToolbar
         title="Pemantauan Kuota Kapal"
-        desc="Pantau realisasi tangkapan dan sisa kuota armada kapal untuk memastikan tidak ada pelanggaran batas penangkapan."
+        desc="Pantau realisasi tangkapan dan sisa kuota kapal."
         searchPlaceholder="Cari kapal / nomor registrasi..."
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Input Kuota Manual"
+        addLabel="Atur Kuota"
         onAdd={() => handleOpenOverride()}
       />
 
@@ -203,7 +226,7 @@ export function QuotaAuditPage() {
         rows={ships}
         rowKey={(r) => String(r.id)}
         loading={loading}
-        emptyText="Belum ada kapal yang terdaftar."
+        emptyText="Belum ada kapal."
         onRowClick={openAuditDetail}
       />
 
@@ -215,7 +238,7 @@ export function QuotaAuditPage() {
             ? `Audit Kuota: ${selectedAuditShip.name}`
             : "Detail Audit Kuota Kapal"
         }
-        subtitle="Realisasi penangkapan, sisa kuota tahunan, dan status kepatuhan resmi."
+        subtitle="Realisasi tangkapan, sisa kuota tahunan, dan status kepatuhan."
         badge={
           selectedAuditShip
             ? (() => {

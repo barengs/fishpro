@@ -16,7 +16,7 @@ export function ToggleSwitch({
   label,
   disabled = false,
   activeText = "Aktif",
-  inactiveText = "Tidak Aktif",
+  inactiveText = "Nonaktif",
   className = "",
 }: ToggleSwitchProps) {
   return (

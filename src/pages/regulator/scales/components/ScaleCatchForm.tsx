@@ -290,13 +290,13 @@ export function ScaleCatchForm({
 
         {/* Catatan Operator */}
         <TextareaField
-          label="Catatan Mutu / Pemeriksaan Petugas (Opsional)"
+          label="Catatan Mutu Petugas"
           id="sc-notes"
           optional
           rows={2}
           value={operatorNotes}
           onChange={(e) => onNotesChange(e.target.value)}
-          placeholder="Kondisi ikan segar ber-es, lolos uji mutu organoleptik pelabuhan..."
+          placeholder="Catatan kondisi ikan atau pemeriksaan..."
         />
 
         {/* Submit Action Button */}
@@ -342,7 +342,7 @@ export function ScaleCatchForm({
           <div className="flex items-center justify-between text-2xs text-soft pt-1">
             <span className="flex items-center gap-1.5">
               <Link2 size={13} className="text-fco-blue" />
-              <span>Segel Kriptografi Rantai Blok</span>
+              <span>Kunci Blockchain</span>
             </span>
             <span className="flex items-center gap-1.5">
               <Sparkles size={13} className="text-fco-blue" />

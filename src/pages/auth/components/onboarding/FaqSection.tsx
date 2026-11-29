@@ -14,14 +14,11 @@ export function FaqSection() {
       <div className="onboarding-wrap faqs-layout">
         <div className="section-intro-clean" data-parallax data-parallax-speed="0.12">
           <h2 id="tanya-title" className="rv">
-            Pertanyaan yang sering diajukan
+            Pertanyaan umum
           </h2>
-          <p className="lead rv" style={{ "--d": "0.08s" } as React.CSSProperties}>
-            Seputar alur penimbangan, kuota kapal, dan pelaporan hasil tangkapan.
-          </p>
         </div>
-        <div className="glass-panel faq-list-glass" id="faq" data-parallax data-parallax-speed="0.22">
-          <div className={`faq-item rv ${openIndex === 0 ? "open" : ""}`}>
+        <div className="glass-panel faq-list-glass rv" id="faq" data-parallax data-parallax-speed="0.22">
+          <div className={`faq-item ${openIndex === 0 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
@@ -46,22 +43,21 @@ export function FaqSection() {
             <div className="ans-grid">
               <div className="ans-inner">
                 <p>
-                  Hasil tangkapan ditimbang di dermaga dengan perangkat digital yang terhubung ke FishPro.
-                  Bobot ikan langsung terbaca, tagihan PNBP ikut dihitung, dan sisa kuota kapal terbarui
-                  tanpa formulir kertas.
+                  Petugas menimbang ikan di timbangan digital pelabuhan. Angka beratnya masuk ke
+                  FishPro, lalu PNBP dan sisa kuota ikut menyesuaikan.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className={`faq-item rv ${openIndex === 1 ? "open" : ""}`}>
+          <div className={`faq-item ${openIndex === 1 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
               aria-expanded={openIndex === 1}
               onClick={() => toggleFaq(1)}
             >
-              Apakah data timbangan bisa diubah setelah tersimpan?
+              Apakah data timbangan bisa diubah setelah masuk?
               <svg
                 className="faq-chevron"
                 width="18"
@@ -79,15 +75,14 @@ export function FaqSection() {
             <div className="ans-grid">
               <div className="ans-inner">
                 <p>
-                  Tidak. Setiap catatan yang tersimpan dilindungi blockchain agar tidak bisa diubah atau
-                  dihapus sepihak. Jika diperlukan koreksi, sistem mencatatnya sebagai entri baru lengkap
-                  dengan waktu dan petugas yang memprosesnya.
+                  Tidak. Data yang sudah masuk dikunci dengan blockchain. Bila ada salah input,
+                  petugas membuat catatan koreksi baru dengan waktu dan nama petugas.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className={`faq-item rv ${openIndex === 2 ? "open" : ""}`}>
+          <div className={`faq-item ${openIndex === 2 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
@@ -112,15 +107,14 @@ export function FaqSection() {
             <div className="ans-grid">
               <div className="ans-inner">
                 <p>
-                  Kuota kapal berkurang sesuai berat ikan yang masuk dari hasil penimbangan di dermaga.
-                  Sisa kuota terbaru langsung tampil untuk nahkoda, pemilik kapal, dan pengawas setiap kali
-                  bongkar muat selesai.
+                  Kuota kapal berkurang otomatis sesuai berat ikan saat bongkar muat. Sisa kuota
+                  tampil untuk nahkoda, pemilik kapal, dan pengawas.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className={`faq-item rv ${openIndex === 3 ? "open" : ""}`}>
+          <div className={`faq-item ${openIndex === 3 ? "open" : ""}`}>
             <button
               type="button"
               className="faq-btn"
@@ -145,9 +139,8 @@ export function FaqSection() {
             <div className="ans-grid">
               <div className="ans-inner">
                 <p>
-                  Pilih Daftar akun, lengkapi nomor registrasi kapal atau data petugas, lalu tunggu
-                  verifikasi dari dinas setempat. Begitu disetujui, akun bisa langsung dipakai. Belum
-                  terdaftar?{" "}
+                  Klik Daftar, pilih peran Pemilik Kapal atau Nahkoda, lalu isi data kapal. Akun
+                  pengawas dan petugas pelabuhan dibuat oleh administrator dinas.{" "}
                   <button
                     type="button"
                     className="role-link"

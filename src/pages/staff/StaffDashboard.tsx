@@ -119,22 +119,22 @@ export function StaffDashboard() {
             <span className="text-ink dark:text-white font-semibold">Operasional Lapangan</span>
           </div>
           <h1 className="m-0 text-[22px] sm:text-[26px] font-bold tracking-tight text-ink dark:text-white">
-            Dashboard Staf Lapangan
+            Beranda Staf Pelabuhan
           </h1>
           <p className="m-0 text-[13px] text-subtext dark:text-slate-400 mt-1">
-            Operasional penimbangan tangkapan IoT di dermaga, administrasi kapal, dan verifikasi hasil laut.
+            Penimbangan timbangan IoT di dermaga, data kapal, dan laporan tangkapan.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <RoleBadge role="admin" label="Staf Lapangan" />
+          <RoleBadge role="admin" label="Staf Pelabuhan" />
         </div>
       </div>
 
       {/* 4 Cards Operasional Lapangan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <KpiCard
-          label="Timbangan IoT Terpasang"
+          label="Timbangan Aktif"
           value={formatNumber(metrics.activeScalesCount)}
           delta="Timbangan aktif di dermaga"
           showSparkline={false}
@@ -147,7 +147,7 @@ export function StaffDashboard() {
         <KpiCard
           label="Laporan Tangkapan Masuk"
           value={formatNumber(metrics.totalCatchesCount)}
-          delta="Hasil verifikasi di pelabuhan"
+          delta="Hasil pemeriksaan di pelabuhan"
           showSparkline={false}
           color="emerald"
           Icon={ClipboardList}
@@ -156,9 +156,9 @@ export function StaffDashboard() {
           linkText="Daftar Tangkapan"
         />
         <KpiCard
-          label="Total Volume Ditimbang"
+          label="Total Berat Ditimbang"
           value={metrics.totalVolumeStr}
-          delta="Akumulasi produksi tervalidasi"
+          delta="Total berat tangkapan"
           showSparkline={true}
           sparklineData={metrics.volumeSparkline}
           trendUp={metrics.volumeTrendUp}
@@ -166,18 +166,18 @@ export function StaffDashboard() {
           Icon={Fish}
           loading={loading}
           href="/staff/catches"
-          linkText="Detail Bobot"
+          linkText="Detail Berat"
         />
         <KpiCard
           label="Kapal Aktif Melaut"
           value={formatNumber(metrics.activeShipsCount)}
-          delta={`${metrics.totalShipsCount} armada terdaftar`}
+          delta={`${metrics.totalShipsCount} kapal aktif`}
           showSparkline={false}
           color="purple"
           Icon={Ship}
           loading={loading}
           href="/staff/ships"
-          linkText="Data Armada"
+          linkText="Data Kapal"
         />
       </div>
 
@@ -191,7 +191,7 @@ export function StaffDashboard() {
                 Laporan Tangkapan Masuk
               </h2>
               <p className="m-0 text-xs text-subtext dark:text-slate-400 mt-0.5">
-                Daftar laporan hasil penangkapan ikan teranyar dari armada di dermaga
+                Daftar laporan tangkapan terbaru dari dermaga
               </p>
             </div>
             <Link

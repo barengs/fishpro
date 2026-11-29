@@ -83,7 +83,7 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
     setLoginLoading(true);
     try {
       const data = await authService.login(parsed.data);
-      toast.success(`Berhasil masuk. Halo, ${data.username}!`);
+      toast.success(`Selamat datang, ${data.username}.`);
       const targetDashboard = authService.getDashboardUrl();
       const safeRedirect = resolveSafeRedirect(redirectTarget, targetDashboard);
       navigate(safeRedirect, { replace: true });
@@ -108,7 +108,7 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
             Masuk ke FishPro
           </h1>
           <p className="lead">
-            Masukkan detail akun Anda untuk melanjutkan.
+            Masuk dengan nama pengguna atau nomor registrasi.
           </p>
 
           <form id="form-masuk" onSubmit={handleLoginSubmit} noValidate>
@@ -139,7 +139,7 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck="false"
-                  placeholder="REG-0412 atau admin_kkp"
+                  placeholder="REG-0412 atau budi_samudera"
                 />
               </div>
               {fieldErrors.loginUser && (
@@ -268,7 +268,7 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
 
             <button className={`btn-primary ${loginLoading ? "busy" : ""}`} type="submit" disabled={loginLoading}>
               <span className="spinner" aria-hidden="true" />
-              <span className="label">{loginLoading ? "Memproses masuk..." : "Masuk"}</span>
+              <span className="label">{loginLoading ? "Sedang masuk..." : "Masuk"}</span>
             </button>
 
             <p className="switch">
@@ -278,7 +278,7 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
                 className="link btn-text-link"
                 onClick={() => onNavigateTo("/register")}
               >
-                Daftar sekarang
+                Daftar
               </button>
             </p>
           </form>

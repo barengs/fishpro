@@ -22,9 +22,9 @@ import { useToast } from "../../../components/toast";
 
 const regulatorSearchItems: QuickSearchItem[] = [
   {
-    label: "Dashboard",
+    label: "Beranda",
     to: "/regulator",
-    category: "Overview",
+    category: "Ringkasan",
     icon: LayoutDashboard,
     keywords: ["ringkasan", "beranda", "overview", "statistik"],
   },
@@ -81,7 +81,7 @@ const regulatorSearchItems: QuickSearchItem[] = [
 
 const navItems = [
   {
-    label: "Dashboard",
+    label: "Beranda",
     to: "/regulator",
     end: true,
     Icon: LayoutDashboard,

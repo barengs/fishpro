@@ -8,9 +8,7 @@ export function NotFoundPage() {
   const navigate = useNavigate();
   const isLoggedIn = authService.isAuthenticated();
   const destinationUrl = isLoggedIn ? authService.getDashboardUrl() : "/onboard";
-  const destinationLabel = isLoggedIn
-    ? "Kembali ke Dashboard"
-    : "Kembali ke Beranda";
+  const destinationLabel = "Kembali ke Beranda";
 
   return (
     <div className="min-h-screen flex flex-col surface-page text-strong selection:bg-rose-600 selection:text-white">
@@ -51,10 +49,10 @@ export function NotFoundPage() {
             404
           </span>
           <h1 className="m-0 text-xl sm:text-2xl font-extrabold text-strong mb-2">
-            Halaman Tidak Ditemukan
+            Halaman tidak ditemukan
           </h1>
           <p className="m-0 text-sm text-soft leading-relaxed max-w-sm mb-8">
-            Alamat halaman mungkin salah ketik, sudah dipindahkan, atau memang tidak tersedia di FishPro.
+            Alamat ini salah ketik atau halamannya sudah dipindahkan.
           </p>
 
           {/* Action Buttons */}
@@ -81,7 +79,7 @@ export function NotFoundPage() {
 
       {/* Footer Info */}
       <footer className="py-4 text-center text-2xs text-soft border-t border-fco-border-subtle">
-        Portal Pelaporan Tangkapan &amp; PNBP Perikanan · Kementerian Kelautan dan Perikanan
+        FishPro · Kementerian Kelautan dan Perikanan RI
       </footer>
     </div>
   );

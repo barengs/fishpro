@@ -14,9 +14,9 @@ import { useToast } from "../../../components/toast";
 
 const captainSearchItems: QuickSearchItem[] = [
   {
-    label: "Dashboard",
+    label: "Beranda",
     to: "/captain",
-    category: "Overview",
+    category: "Ringkasan",
     icon: LayoutDashboard,
     keywords: ["ringkasan", "beranda", "statistik"],
   },
@@ -38,7 +38,7 @@ const captainSearchItems: QuickSearchItem[] = [
 
 const navItems = [
   {
-    label: "Dashboard",
+    label: "Beranda",
     to: "/captain",
     end: true,
     Icon: LayoutDashboard,
@@ -164,7 +164,7 @@ export function CaptainLayout() {
 
   const handleLogout = async () => {
     await authService.logout();
-    toast.success("Anda sudah keluar dari akun.");
+    toast.success("Anda sudah keluar.");
     navigate("/login", { replace: true });
   };
 
@@ -172,7 +172,7 @@ export function CaptainLayout() {
     <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0b1220] text-ink dark:text-white flex">
       {/* 1. Desktop Left Sidebar */}
       <aside
-        aria-label="Menu Navigasi Nahkoda"
+        aria-label="Navigasi Nahkoda"
         className={`hidden md:flex flex-col bg-white dark:bg-[#111827] text-ink dark:text-white fixed top-0 bottom-0 left-0 z-30 transition-all duration-200 overflow-hidden ${
           sidebarOpen ? "w-[240px] border-r border-[#E5E7EB] dark:border-slate-800" : "w-0 border-r-0"
         }`}
@@ -186,7 +186,7 @@ export function CaptainLayout() {
               <button
                 type="button"
                 onClick={handleCloseDesktopSidebar}
-                title="Tutup Sidebar"
+                title="Tutup menu"
                 className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
               >
                 <X size={14} />
@@ -232,7 +232,7 @@ export function CaptainLayout() {
         />
         <div
           role="dialog"
-          aria-label="Menu navigasi mobile"
+          aria-label="Menu navigasi"
           className={`relative w-[240px] max-w-[80vw] h-full bg-white dark:bg-[#111827] border-r border-[#E5E7EB] dark:border-slate-800 text-ink dark:text-white flex flex-col shadow-popover z-10 transition-transform duration-300 ease-in-out overflow-hidden justify-between ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
@@ -278,8 +278,8 @@ export function CaptainLayout() {
             <button
               type="button"
               onClick={handleToggleSidebar}
-              title={isOpen ? "Tutup Sidebar" : "Buka Sidebar"}
-              aria-label={isOpen ? "Tutup Sidebar" : "Buka Sidebar"}
+              title={isOpen ? "Tutup menu" : "Buka menu"}
+              aria-label={isOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={isOpen}
               className="w-8 h-8 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
             >
@@ -293,7 +293,7 @@ export function CaptainLayout() {
             {/* Search Menu */}
             <QuickSearchMenu
               items={captainSearchItems}
-              placeholder="Cari tangkapan / menu... (Ctrl+K)"
+              placeholder="Cari menu..."
             />
           </div>
 

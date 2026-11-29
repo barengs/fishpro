@@ -48,9 +48,9 @@ export function AuthPage() {
 
   useEffect(() => {
     // Sync document title
-    if (currentView === "masuk") document.title = "Masuk ke FishPro";
-    if (currentView === "daftar") document.title = "Buat akun FishPro";
-    if (currentView === "lupa") document.title = "Lupa Kata Sandi - FishPro";
+    if (currentView === "masuk") document.title = "Masuk – FishPro";
+    if (currentView === "daftar") document.title = "Daftar – FishPro";
+    if (currentView === "lupa") document.title = "Lupa Kata Sandi – FishPro";
   }, [currentView]);
 
   return (

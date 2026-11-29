@@ -267,13 +267,21 @@ export function createHarborAndScale(): HarborAndScaleHandle {
   tempGeos.push(roofGeo);
 
   // Dock Workers & Fish Weighing Activity beside the 38,2 kg scale
-  const skinMat = new THREE.MeshStandardMaterial({ color: "#d69e78", roughness: 0.7 });
-  const vestMat = new THREE.MeshStandardMaterial({ color: "#ea580c", roughness: 0.65 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: "#d69e78", roughness: 0.65 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.75 });
+  const vestMat = new THREE.MeshStandardMaterial({ color: "#ea580c", roughness: 0.6 });
+  const reflectiveMat = new THREE.MeshStandardMaterial({
+    color: "#fef08a",
+    emissive: new THREE.Color("#fde047"),
+    emissiveIntensity: 0.18,
+    roughness: 0.35,
+  });
   const inspectorMat = new THREE.MeshStandardMaterial({ color: "#1d4ed8", roughness: 0.6 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.8 });
-  const bootsMat = new THREE.MeshStandardMaterial({ color: "#0f172a", roughness: 0.5 });
-  const helmetYellowMat = new THREE.MeshStandardMaterial({ color: "#facc15", roughness: 0.35 });
-  const helmetWhiteMat = new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.35 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.82 });
+  const bootsMat = new THREE.MeshStandardMaterial({ color: "#0f172a", roughness: 0.45 });
+  const gloveMat = new THREE.MeshStandardMaterial({ color: "#1e3a8a", roughness: 0.55 });
+  const helmetYellowMat = new THREE.MeshStandardMaterial({ color: "#facc15", roughness: 0.3 });
+  const helmetWhiteMat = new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.3 });
   const crateMat = new THREE.MeshStandardMaterial({ color: "#0284c7", roughness: 0.5 });
   const fishBodyMat = new THREE.MeshStandardMaterial({
     color: "#cbd5e1",
@@ -288,10 +296,13 @@ export function createHarborAndScale(): HarborAndScaleHandle {
   });
   tempMats.push(
     skinMat,
+    shirtMat,
     vestMat,
+    reflectiveMat,
     inspectorMat,
     pantsMat,
     bootsMat,
+    gloveMat,
     helmetYellowMat,
     helmetWhiteMat,
     crateMat,
@@ -299,12 +310,19 @@ export function createHarborAndScale(): HarborAndScaleHandle {
     tabletMat,
   );
 
-  const legGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.75, 8);
-  const bootGeo = new THREE.BoxGeometry(0.16, 0.12, 0.26);
-  const torsoGeo = new THREE.CylinderGeometry(0.19, 0.16, 0.62, 10);
-  const headGeo = new THREE.SphereGeometry(0.14, 12, 10);
-  const helmetGeo = new THREE.SphereGeometry(0.155, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55);
-  const armGeo = new THREE.CylinderGeometry(0.055, 0.05, 0.52, 8);
+  const thighGeo = new THREE.CapsuleGeometry(0.075, 0.26, 4, 10);
+  const calfGeo = new THREE.CapsuleGeometry(0.062, 0.26, 4, 10);
+  const bootGeo = new THREE.CapsuleGeometry(0.065, 0.10, 4, 8);
+  const torsoGeo = new THREE.CapsuleGeometry(0.165, 0.28, 6, 12);
+  const shoulderGeo = new THREE.CapsuleGeometry(0.085, 0.24, 4, 10);
+  const stripeGeo = new THREE.CylinderGeometry(0.172, 0.172, 0.045, 14);
+  const neckGeo = new THREE.CylinderGeometry(0.055, 0.062, 0.10, 10);
+  const headGeo = new THREE.SphereGeometry(0.125, 14, 12);
+  const helmetGeo = new THREE.SphereGeometry(0.14, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  const brimGeo = new THREE.CylinderGeometry(0.14, 0.145, 0.02, 12, 1, false, -0.7, 1.4);
+  const upperArmGeo = new THREE.CapsuleGeometry(0.055, 0.18, 4, 8);
+  const forearmGeo = new THREE.CapsuleGeometry(0.046, 0.18, 4, 8);
+  const handGeo = new THREE.SphereGeometry(0.052, 10, 8);
   const crateGeo = new THREE.BoxGeometry(0.68, 0.04, 0.46);
   const crateWallXGeo = new THREE.BoxGeometry(0.68, 0.11, 0.035);
   const crateWallZGeo = new THREE.BoxGeometry(0.035, 0.11, 0.46);
@@ -319,12 +337,19 @@ export function createHarborAndScale(): HarborAndScaleHandle {
   });
   tempMats.push(iceMat);
   tempGeos.push(
-    legGeo,
+    thighGeo,
+    calfGeo,
     bootGeo,
     torsoGeo,
+    shoulderGeo,
+    stripeGeo,
+    neckGeo,
     headGeo,
     helmetGeo,
-    armGeo,
+    brimGeo,
+    upperArmGeo,
+    forearmGeo,
+    handGeo,
     crateGeo,
     crateWallXGeo,
     crateWallZGeo,
@@ -405,75 +430,142 @@ export function createHarborAndScale(): HarborAndScaleHandle {
   scaleCrate.rotation.y = -0.15;
   dockAnchor.add(scaleCrate);
 
-  // Helper to build an articulated dock worker
-  const buildWorker = (jacketMat: THREE.Material, helmetMat: THREE.Material) => {
+  // Helper to build a natural, proportional articulated dock worker
+  const buildWorker = (
+    jacketMat: THREE.Material,
+    helmetMat: THREE.Material,
+    hasReflectiveVest: boolean,
+  ) => {
     const root = new THREE.Group();
-    const legL = new THREE.Mesh(legGeo, pantsMat);
-    legL.position.set(-0.1, 0.42, 0);
-    legL.castShadow = true;
-    const legR = new THREE.Mesh(legGeo, pantsMat);
-    legR.position.set(0.1, 0.42, 0);
-    legR.castShadow = true;
-    const bootL = new THREE.Mesh(bootGeo, bootsMat);
-    bootL.position.set(-0.1, 0.06, 0.04);
-    const bootR = new THREE.Mesh(bootGeo, bootsMat);
-    bootR.position.set(0.1, 0.06, 0.04);
-    root.add(legL, legR, bootL, bootR);
+
+    const buildLeg = (side: -1 | 1) => {
+      const leg = new THREE.Group();
+      leg.position.set(side * 0.105, 0.78, 0);
+
+      const thigh = new THREE.Mesh(thighGeo, pantsMat);
+      thigh.position.y = -0.18;
+      thigh.castShadow = true;
+
+      const calf = new THREE.Mesh(calfGeo, pantsMat);
+      calf.position.set(0, -0.50, -0.02);
+      calf.castShadow = true;
+
+      const boot = new THREE.Mesh(bootGeo, bootsMat);
+      boot.rotation.x = Math.PI / 2;
+      boot.position.set(0, -0.71, 0.05);
+      boot.castShadow = true;
+
+      leg.add(thigh, calf, boot);
+      return leg;
+    };
+
+    root.add(buildLeg(-1), buildLeg(1));
 
     const upperBody = new THREE.Group();
-    upperBody.position.set(0, 0.78, 0);
+    upperBody.position.set(0, 0.79, 0);
     root.add(upperBody);
 
     const torso = new THREE.Mesh(torsoGeo, jacketMat);
-    torso.position.y = 0.31;
+    torso.position.y = 0.27;
+    torso.scale.set(1.08, 1.0, 0.78);
     torso.castShadow = true;
     upperBody.add(torso);
 
+    const shoulders = new THREE.Mesh(shoulderGeo, jacketMat);
+    shoulders.rotation.z = Math.PI / 2;
+    shoulders.position.y = 0.45;
+    shoulders.scale.set(1.0, 1.0, 0.85);
+    shoulders.castShadow = true;
+    upperBody.add(shoulders);
+
+    if (hasReflectiveVest) {
+      const stripe1 = new THREE.Mesh(stripeGeo, reflectiveMat);
+      stripe1.position.y = 0.19;
+      stripe1.scale.set(1.06, 1.0, 0.80);
+      const stripe2 = new THREE.Mesh(stripeGeo, reflectiveMat);
+      stripe2.position.y = 0.32;
+      stripe2.scale.set(1.06, 1.0, 0.80);
+      upperBody.add(stripe1, stripe2);
+    }
+
+    const neck = new THREE.Mesh(neckGeo, skinMat);
+    neck.position.y = 0.56;
+    upperBody.add(neck);
+
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.74, 0);
+    headGroup.position.set(0, 0.70, 0.01);
     upperBody.add(headGroup);
 
     const head = new THREE.Mesh(headGeo, skinMat);
+    head.scale.set(0.95, 1.08, 1.0);
     head.castShadow = true;
+
     const helmet = new THREE.Mesh(helmetGeo, helmetMat);
-    helmet.position.y = 0.03;
+    helmet.position.y = 0.035;
     helmet.castShadow = true;
-    headGroup.add(head, helmet);
 
-    const armL = new THREE.Group();
-    armL.position.set(-0.24, 0.56, 0);
-    const armLMesh = new THREE.Mesh(armGeo, jacketMat);
-    armLMesh.position.y = -0.22;
-    armLMesh.castShadow = true;
-    armL.add(armLMesh);
+    const brim = new THREE.Mesh(brimGeo, helmetMat);
+    brim.position.set(0, 0.035, 0.045);
+    brim.rotation.x = 0.12;
+    headGroup.add(head, helmet, brim);
 
-    const armR = new THREE.Group();
-    armR.position.set(0.24, 0.56, 0);
-    const armRMesh = new THREE.Mesh(armGeo, jacketMat);
-    armRMesh.position.y = -0.22;
-    armRMesh.castShadow = true;
-    armR.add(armRMesh);
+    const buildArm = (side: -1 | 1) => {
+      const shoulderJoint = new THREE.Group();
+      shoulderJoint.position.set(side * 0.23, 0.46, 0);
+
+      const upperArm = new THREE.Mesh(
+        upperArmGeo,
+        hasReflectiveVest ? shirtMat : jacketMat,
+      );
+      upperArm.position.y = -0.12;
+      upperArm.castShadow = true;
+      shoulderJoint.add(upperArm);
+
+      const elbowJoint = new THREE.Group();
+      elbowJoint.position.set(0, -0.25, 0);
+      elbowJoint.rotation.x = -0.45;
+      shoulderJoint.add(elbowJoint);
+
+      const forearm = new THREE.Mesh(
+        forearmGeo,
+        hasReflectiveVest ? skinMat : jacketMat,
+      );
+      forearm.position.y = -0.11;
+      forearm.castShadow = true;
+
+      const hand = new THREE.Mesh(
+        handGeo,
+        hasReflectiveVest ? gloveMat : skinMat,
+      );
+      hand.position.y = -0.24;
+
+      elbowJoint.add(forearm, hand);
+      return shoulderJoint;
+    };
+
+    const armL = buildArm(-1);
+    const armR = buildArm(1);
 
     upperBody.add(armL, armR);
     return { root, upperBody, headGroup, armL, armR };
   };
 
-  // Worker 1 (Fisherman / Loader placing fish tray onto scale, clear of 38,2 kg screen)
-  const loaderWorker = buildWorker(vestMat, helmetYellowMat);
-  loaderWorker.root.position.set(-1.78, 1.05, 1.05);
-  loaderWorker.root.rotation.y = 1.05;
+  // Worker 1 (Fisherman / Loader standing firmly on concrete dock placing fish tray)
+  const loaderWorker = buildWorker(vestMat, helmetYellowMat, true);
+  loaderWorker.root.position.set(-1.12, 1.06, 1.18);
+  loaderWorker.root.rotation.y = 1.25;
   dockAnchor.add(loaderWorker.root);
 
   // Worker 2 (Port Inspector holding digital tablet checking 38,2 kg reading)
-  const inspectorWorker = buildWorker(inspectorMat, helmetWhiteMat);
-  inspectorWorker.root.position.set(1.12, 1.05, 0.92);
-  inspectorWorker.root.rotation.y = -0.95;
+  const inspectorWorker = buildWorker(inspectorMat, helmetWhiteMat, false);
+  inspectorWorker.root.position.set(1.12, 1.06, 1.05);
+  inspectorWorker.root.rotation.y = -0.98;
   const tablet = new THREE.Mesh(tabletGeo, tabletMat);
-  tablet.position.set(-0.08, -0.38, 0.22);
+  tablet.position.set(-0.08, -0.46, 0.24);
   tablet.rotation.x = 0.55;
   inspectorWorker.armR.add(tablet);
-  inspectorWorker.armL.rotation.x = -0.65;
-  inspectorWorker.armR.rotation.x = -0.85;
+  inspectorWorker.armL.rotation.x = -0.45;
+  inspectorWorker.armR.rotation.x = -0.62;
   dockAnchor.add(inspectorWorker.root);
 
   let shipLoaded = false;

@@ -161,10 +161,10 @@ export function IotDeviceModal({
       open={open}
       title={
         editingDevice
-          ? "Ubah Perangkat Timbangan IoT"
-          : "Daftarkan Timbangan Pintar IoT"
+          ? "Ubah Perangkat IoT"
+          : "Tambah Perangkat IoT"
       }
-      subtitle="Hubungkan timbangan digital dermaga agar berat tangkapan langsung terkirim ke sistem."
+      subtitle="Hubungkan timbangan dermaga agar data berat masuk ke sistem."
       onClose={onClose}
       hideFooter
     >

@@ -28,7 +28,7 @@ export function CaptainDashboard() {
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <h1 className="m-0 text-[22px] sm:text-[26px] font-bold tracking-tight text-ink dark:text-white">
-          Ringkasan Nahkoda
+          Beranda Nahkoda
         </h1>
         <p className="text-[13px] text-subtext dark:text-slate-400 mt-1">
           {hasShip
@@ -37,9 +37,9 @@ export function CaptainDashboard() {
                   ? ship!.home_port.toLowerCase().startsWith("pelabuhan")
                     ? ship!.home_port
                     : `Pelabuhan ${ship!.home_port}`
-                  : "Pelabuhan belum tercatat"
+                  : "Pelabuhan belum diisi"
               }`
-            : `Akun nahkoda: ${userInfo.name} · Belum ada kapal terhubung`}
+            : `${userInfo.name} · Belum ada kapal`}
         </p>
       </div>
 
@@ -52,7 +52,7 @@ export function CaptainDashboard() {
       {/* 3 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
         <KpiCard
-          label="Sisa kuota 2026"
+          label="Sisa kuota tahun ini"
           value={
             quota
               ? `${Number(quota.remaining_quota).toLocaleString("id-ID")} kg`
@@ -62,18 +62,18 @@ export function CaptainDashboard() {
           }
           delta={
             quota
-              ? `${quota.quota_percentage}% tersisa dari kuota ${Number(quota.total_quota).toLocaleString("id-ID")} kg`
+              ? `${quota.quota_percentage}% sisa dari kuota ${Number(quota.total_quota).toLocaleString("id-ID")} kg`
               : hasShip
-                ? "Menunggu alokasi kuota"
-                : "Belum ada kapal terhubung"
+                ? "Belum diatur"
+                : "Belum ada kapal"
           }
           color="blue"
           Icon={BarChart3}
         />
         <KpiCard
-          label="PNBP terhitung"
+          label="Tagihan PNBP"
           value={formatRupiah(totalPnbpSum, false)}
-          delta="Berdasarkan tarif resmi KKP"
+          delta="Dihitung dari tarif KKP"
           color="purple"
           Icon={Coins}
         />
@@ -84,7 +84,7 @@ export function CaptainDashboard() {
               ? ship!.active !== false
                 ? "Aktif"
                 : "Nonaktif"
-              : "Belum Terhubung"
+              : "Belum ada kapal"
           }
           delta={
             hasShip
@@ -132,7 +132,7 @@ export function CaptainDashboard() {
                   </h2>
                 </div>
                 <StatusChip
-                  label="Terverifikasi"
+                  label="Valid"
                   bg="#ECFDF5"
                   color="#059669"
                   icon={
@@ -148,8 +148,8 @@ export function CaptainDashboard() {
 
               <p className="m-0 text-xs text-subtext dark:text-slate-400 mb-4 leading-relaxed">
                 {hasShip
-                  ? `Catatan penimbangan resmi hasil bongkar muat kapal ${ship!.name} di dermaga pelabuhan.`
-                  : "Catatan penimbangan resmi hasil bongkar muat kapal di dermaga pelabuhan."}
+                  ? `Hasil penimbangan bongkar muat kapal ${ship!.name} di dermaga.`
+                  : "Hasil penimbangan bongkar muat kapal di dermaga."}
               </p>
 
               {reports.length > 0 ? (
@@ -161,7 +161,7 @@ export function CaptainDashboard() {
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2.5">
-                    <span className="text-subtext dark:text-slate-400 text-xs">Komoditas / Ikan</span>
+                    <span className="text-subtext dark:text-slate-400 text-xs">Spesies</span>
                     <span className="font-semibold text-ink dark:text-white">
                       {reports[0].species}
                     </span>
@@ -173,7 +173,7 @@ export function CaptainDashboard() {
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2.5">
-                    <span className="text-subtext dark:text-slate-400 text-xs">Pungutan PNBP</span>
+                    <span className="text-subtext dark:text-slate-400 text-xs">Tagihan PNBP</span>
                     <span className="font-mono font-medium text-brand-600 dark:text-brand-400">
                       {reports[0].pnbp}
                     </span>
@@ -181,13 +181,13 @@ export function CaptainDashboard() {
                 </div>
               ) : (
                 <div className="p-4 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-800 text-center text-xs text-subtext dark:text-slate-400 my-2">
-                  Belum ada catatan penimbangan di dermaga. Data akan langsung masuk saat kapal selesai bongkar muatan.
+                  Belum ada catatan timbangan. Data masuk otomatis setelah kapal selesai bongkar muat.
                 </div>
               )}
             </div>
 
             <div className="mt-4 pt-3 border-t border-[#E5E7EB] dark:border-slate-800 flex items-center justify-between text-xs text-subtext dark:text-slate-400">
-              <span>Total: {reports.length} sesi timbang tercatat</span>
+              <span>Total: {reports.length} sesi timbang</span>
               <Link
                 to="/captain/catches"
                 className="text-brand-600 hover:text-brand-700 dark:text-brand-400 font-semibold no-underline inline-flex items-center gap-1"

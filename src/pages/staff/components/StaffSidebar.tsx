@@ -27,14 +27,14 @@ import { useToast } from "../../../components/toast";
 
 const staffSearchItems: QuickSearchItem[] = [
   {
-    label: "Dashboard",
+    label: "Beranda",
     to: "/staff",
-    category: "Overview",
+    category: "Ringkasan",
     icon: LayoutDashboard,
     keywords: ["beranda", "ringkasan", "overview", "staf", "statistik"],
   },
   {
-    label: "Timbangan IoT (Live)",
+    label: "Timbangan IoT",
     to: "/staff/scales",
     category: "Operasional Lapangan",
     icon: Scale,
@@ -256,8 +256,8 @@ export function StaffSidebar() {
             <button
               type="button"
               onClick={handleToggleSidebar}
-              title={isOpen ? "Tutup Sidebar" : "Buka Sidebar"}
-              aria-label={isOpen ? "Tutup Sidebar" : "Buka Sidebar"}
+              title={isOpen ? "Tutup menu" : "Buka menu"}
+              aria-label={isOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={isOpen}
               className="w-8 h-8 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
             >
@@ -270,7 +270,7 @@ export function StaffSidebar() {
 
             <QuickSearchMenu
               items={staffSearchItems}
-              placeholder="Cari menu... (Ctrl+K)"
+              placeholder="Cari menu..."
             />
           </div>
 

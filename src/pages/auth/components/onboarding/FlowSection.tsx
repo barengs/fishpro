@@ -29,12 +29,8 @@ export function FlowSection() {
       <div className="onboarding-wrap">
         <div className="section-intro-clean" data-parallax data-parallax-speed="0.14">
           <h2 id="alur-title" className="rv">
-            Tiga tahap dari dermaga hingga tercatat resmi
+            Dari timbangan sampai laporan resmi
           </h2>
-          <p className="lead rv" style={{ "--d": "0.08s" } as React.CSSProperties}>
-            Setiap kali ikan ditimbang, hasilnya langsung tersimpan utuh di FishPro. Bobot tangkapan,
-            identitas kapal, dan nominal PNBP terdata rapi tanpa risiko selisih.
-          </p>
         </div>
 
         <div className="steps" id="steps" ref={stepsRef}>
@@ -48,8 +44,7 @@ export function FlowSection() {
               <div className="steps-num">1</div>
               <h3>Timbang saat bongkar muat</h3>
               <p>
-                Hasil tangkapan ditimbang di pelabuhan memakai perangkat digital yang langsung mengirim
-                angka berat ke sistem tanpa perlu tulis ulang.
+                Berat ikan dari timbangan digital di pelabuhan masuk ke sistem secara otomatis.
               </p>
             </div>
             <div
@@ -59,10 +54,9 @@ export function FlowSection() {
               data-parallax-speed="0.16"
             >
               <div className="steps-num">2</div>
-              <h3>Kuota dan PNBP ikut terhitung</h3>
+              <h3>Kuota dan PNBP dihitung</h3>
               <p>
-                Sisa kuota kapal langsung diperbarui, sementara tarif PNBP dihitung dari bobot ikan dan
-                ukuran GT kapal.
+                Sisa kuota diperbarui, dan PNBP dihitung dari berat ikan serta GT kapal.
               </p>
             </div>
             <div
@@ -72,10 +66,10 @@ export function FlowSection() {
               data-parallax-speed="0.24"
             >
               <div className="steps-num">3</div>
-              <h3>Terjaga dan mudah diperiksa</h3>
+              <h3>Data tidak bisa diubah</h3>
               <p>
-                Riwayat pencatatan dilindungi blockchain sehingga tidak bisa diubah sepihak, dan dapat
-                dicek kapan saja oleh pengawas maupun pemilik kapal.
+                Catatan dikunci dengan blockchain sehingga tidak bisa diubah sepihak dan bisa dicek
+                pengawas maupun pemilik kapal.
               </p>
             </div>
           </div>

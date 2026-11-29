@@ -31,11 +31,10 @@ export function StepReview({
     <div className="flex flex-col gap-5">
       <div>
         <h4 className="m-0 text-sm sm:text-base font-bold text-strong">
-          Tinjau Ringkasan Data
+          Periksa Data Pendaftaran
         </h4>
         <p className="m-0 text-xs text-soft mt-0.5">
-          Pastikan seluruh informasi yang Anda masukkan sudah benar sebelum
-          membuat akun.
+          Pastikan data sudah benar sebelum membuat akun.
         </p>
       </div>
 
@@ -43,7 +42,7 @@ export function StepReview({
       <dl className="m-0 divide-y divide-fco-border-subtle surface-inset border dark:border-fco-border-dark rounded-xl px-3.5 sm:px-4 py-1 text-xs sm:text-sm">
         <div className="grid grid-cols-1 sm:grid-cols-[140px_minmax(0,1fr)] gap-0.5 sm:gap-3 items-baseline py-2.5 sm:py-3">
           <dt className="text-soft font-medium text-2xs sm:text-xs">
-            Peran Terpilih
+            Peran
           </dt>
           <dd className="m-0 font-bold text-fco-blue truncate">
             {roleLabel[role]}
@@ -62,7 +61,7 @@ export function StepReview({
 
         <div className="grid grid-cols-1 sm:grid-cols-[140px_minmax(0,1fr)] gap-0.5 sm:gap-3 items-baseline py-2.5 sm:py-3">
           <dt className="text-soft font-medium text-2xs sm:text-xs">
-            Kontak Aktif
+            Kontak
           </dt>
           <dd className="m-0 font-medium text-strong truncate">
             {email} · {phone}
@@ -81,7 +80,7 @@ export function StepReview({
         {(shipReg || shipName) && (
           <div className="grid grid-cols-1 sm:grid-cols-[140px_minmax(0,1fr)] gap-0.5 sm:gap-3 items-baseline py-2.5 sm:py-3">
             <dt className="text-soft font-medium text-2xs sm:text-xs">
-              Kapal Terdaftar
+              Kapal
             </dt>
             <dd className="m-0 font-semibold text-strong truncate">
               {shipName || "—"} {shipReg ? `(${shipReg})` : ""}

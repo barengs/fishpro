@@ -59,21 +59,21 @@ export const catchStep1Schema = z.object({
 });
 
 export const catchStep2Schema = z.object({
-  fish_species: z.string().trim().min(1, "Pilih spesies ikan terlebih dahulu."),
-  wpp: z.string().trim().min(1, "Pilih wilayah tangkap (WPP)."),
+  fish_species: z.string().trim().min(1, "Pilih spesies ikan."),
+  wpp: z.string().trim().min(1, "Pilih WPP."),
   quantity: z
     .string()
     .trim()
-    .min(1, "Isi berat atau volume tangkapan.")
+    .min(1, "Isi berat tangkapan.")
     .refine((v) => !isNaN(parseFloat(v)) && parseFloat(v) > 0, {
-      message: "Volume tangkapan harus lebih dari 0.",
+      message: "Berat tangkapan harus lebih dari 0.",
     }),
   value: z
     .string()
     .trim()
     .min(1, "Isi perkiraan nilai tangkapan.")
     .refine((v) => !isNaN(parseFloat(v)) && parseFloat(v) >= 0, {
-      message: "Perkiraan nilai harus berupa angka yang valid.",
+      message: "Perkiraan nilai harus berupa angka.",
     }),
 });
 
@@ -82,7 +82,7 @@ export const ownerSchema = z.object({
     .string()
     .trim()
     .min(2, "Nama pemilik atau perusahaan minimal 2 karakter."),
-  email: z.string().trim().email("Format alamat email belum valid.").or(z.literal("")),
+  email: z.string().trim().email("Alamat email tidak valid.").or(z.literal("")),
   phone: z
     .string()
     .trim()
@@ -96,8 +96,8 @@ export const captainSchema = z.object({
     .string()
     .trim()
     .min(3, "Nomor lisensi nahkoda minimal 3 karakter."),
-  owner: z.number().positive("Pilih pemilik kapal terlebih dahulu."),
-  email: z.string().trim().email("Format alamat email belum valid.").or(z.literal("")),
+  owner: z.number().positive("Pilih pemilik kapal."),
+  email: z.string().trim().email("Alamat email tidak valid.").or(z.literal("")),
   phone: z
     .string()
     .trim()
@@ -159,7 +159,7 @@ export const registerStep2Schema = z
         /^[a-zA-Z0-9_.-]+$/,
         "Nama pengguna hanya boleh berisi huruf, angka, titik (.), tanda hubung (-), atau garis bawah (_).",
       ),
-    email: z.string().trim().email("Format alamat email belum valid."),
+    email: z.string().trim().email("Alamat email tidak valid."),
     phone: z.string().trim().min(8, "Nomor telepon minimal 8 digit."),
     password: z.string().min(8, "Kata sandi minimal 8 karakter."),
     passwordConfirm: z
@@ -167,6 +167,6 @@ export const registerStep2Schema = z
       .min(8, "Konfirmasi kata sandi minimal 8 karakter."),
   })
   .refine((data) => data.password === data.passwordConfirm, {
-    message: "Konfirmasi kata sandi belum cocok.",
+    message: "Kata sandi tidak cocok.",
     path: ["passwordConfirm"],
   });

@@ -34,13 +34,13 @@ export function ShipSpecsCard({ specs, shipName }: ShipSpecsCardProps) {
 
         <p className="m-0 text-xs text-subtext dark:text-slate-400 mb-3 leading-relaxed truncate">
           {shipName
-            ? `Spesifikasi teknis fisik ${shipName}.`
-            : "Spesifikasi teknis dan dimensi kapal."}
+            ? `Spesifikasi ${shipName}.`
+            : "Spesifikasi dan dimensi kapal."}
         </p>
 
         {!specs || specs.length === 0 ? (
           <div className="py-6 text-center text-xs text-subtext dark:text-slate-400">
-            Spesifikasi kapal belum tersedia atau kapal belum terhubung.
+            Data kapal belum tersedia.
           </div>
         ) : (
           <div className="flex flex-col divide-y divide-[#E5E7EB] dark:divide-slate-800 text-sm">

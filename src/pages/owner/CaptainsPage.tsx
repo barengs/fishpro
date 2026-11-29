@@ -230,11 +230,11 @@ export function CaptainsPage() {
     <div>
       <PageToolbar
         title="Nahkoda Armada"
-        desc="Kelola nahkoda berlisensi yang bertugas mengoperasikan kapal armada Anda."
+        desc="Kelola nahkoda yang bertugas di kapal Anda."
         searchPlaceholder="Cari nahkoda / lisensi..."
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Tunjuk nahkoda"
+        addLabel="Tambah Nahkoda"
         onAdd={handleOpenAdd}
       />
 
@@ -254,14 +254,14 @@ export function CaptainsPage() {
         rows={rows}
         rowKey={(r) => String(r.id)}
         loading={loading}
-        emptyText="Belum ada nahkoda ditunjuk dalam armada Anda."
+        emptyText="Belum ada nahkoda."
         onRowClick={openDetail}
       />
 
       <DetailModal
         open={isDetailOpen}
         title={selectedCaptain?.full_name || "Detail Nahkoda Armada"}
-        subtitle="Profil nahkoda, nomor lisensi resmi, dan kapal yang dikendalikan."
+        subtitle="Profil nahkoda, nomor lisensi, dan kapal yang dibawa."
         onClose={closeDetail}
         fields={[
           {
@@ -302,7 +302,7 @@ export function CaptainsPage() {
         open={isDeleteOpen}
         title="Hapus Nahkoda dari Armada"
         itemName={deleteTarget?.name}
-        message="Apakah Anda yakin ingin menghapus nahkoda ini? Kapal yang ditugaskan kepada nahkoda ini akan menjadi tanpa nahkoda."
+        message="Hapus nahkoda ini? Kapalnya akan menjadi belum memiliki nahkoda."
         loading={deleting}
         onClose={cancelDelete}
         onConfirm={handleConfirmDelete}

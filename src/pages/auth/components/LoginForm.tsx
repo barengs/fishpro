@@ -50,7 +50,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
         if (key && !errors[key]) errors[key] = issue.message;
       });
       setFieldErrors(errors);
-      const msg = parsed.error.issues[0]?.message || "Input tidak valid.";
+      const msg = parsed.error.issues[0]?.message || "Periksa kembali isian Anda.";
       setErrorMsg(msg);
       toast.warning(msg);
 
@@ -69,7 +69,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
     try {
       const data = await authService.login(parsed.data);
 
-      toast.success(`Berhasil masuk. Halo, ${data.username}!`);
+      toast.success(`Selamat datang, ${data.username}.`);
 
       // Navigate directly to resolved role dashboard or return URL with replace: true to clean history stack
       const targetDashboard = authService.getDashboardUrl();
@@ -114,7 +114,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
             aria-hidden="true"
           />
           <span>
-            Sesi akun Anda telah berakhir. Masuk kembali untuk melanjutkan.
+            Sesi Anda habis. Silakan masuk lagi.
           </span>
         </div>
       )}
@@ -166,7 +166,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
               });
               setErrorMsg(null);
             }}
-            placeholder="REG-0412 atau admin_kkp"
+            placeholder="REG-0412 atau budi_samudera"
             disabled={loading}
             className={`${getFieldCls("username")} pl-10 pr-3.5`}
           />
@@ -212,14 +212,14 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
               });
               setErrorMsg(null);
             }}
-            placeholder="Masukkan kata sandi akun"
+            placeholder="Masukkan kata sandi"
             disabled={loading}
             className={`${getFieldCls("password")} pl-10 pr-10`}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            aria-label={showPassword ? "Sembunyikan sandi" : "Tampilkan sandi"}
+            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
             disabled={loading}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md text-subtext hover:text-ink dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 border-none bg-transparent flex items-center justify-center cursor-pointer transition-colors"
           >
@@ -270,7 +270,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
         {loading && (
           <Loader2 size={16} className="animate-spin" aria-hidden="true" />
         )}
-        <span>{loading ? "Memproses masuk..." : "Masuk"}</span>
+        <span>{loading ? "Sedang masuk..." : "Masuk"}</span>
       </motion.button>
     </form>
   );

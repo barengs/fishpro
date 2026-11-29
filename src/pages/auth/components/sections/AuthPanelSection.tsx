@@ -35,16 +35,16 @@ export function AuthPanelSection({ currentView, onNavigateTo }: AuthPanelSection
       </Suspense>
 
       <div className={`copy ${currentView === "masuk" ? "" : "off"}`} id="copy-masuk">
-        <p className="quote">Timbangan dermaga, armada, dan perizinan dalam satu alur.</p>
+        <p className="quote">Timbangan, armada, dan izin kapal dalam satu sistem.</p>
         <p className="sub">
-          Laporkan hasil bongkar muat dari pelabuhan, pantau masa berlaku izin kapal, dan siapkan rekap tangkapan tanpa tulis ulang.
+          Catat bongkar muat dari pelabuhan dan pantau izin kapal.
         </p>
       </div>
 
       <div className={`copy ${currentView === "daftar" ? "" : "off"}`} id="copy-daftar">
-        <p className="quote">Akun aktif begitu data kapal selesai diverifikasi.</p>
+        <p className="quote">Akun aktif setelah pendaftaran selesai.</p>
         <p className="sub">
-          Setelah mendaftar, lengkapi data kapal dan dokumen perizinan dari dashboard. Sudah terdaftar?
+          Lengkapi data kapal saat mendaftar agar siap dipakai di pelabuhan. Sudah punya akun?
         </p>
         <button className="btn-ghost" type="button" onClick={() => onNavigateTo("/login")}>
           Masuk
@@ -52,12 +52,12 @@ export function AuthPanelSection({ currentView, onNavigateTo }: AuthPanelSection
       </div>
 
       <div className={`copy ${currentView === "lupa" ? "" : "off"}`} id="copy-lupa">
-        <p className="quote">Jaga keamanan akses akun dan data armada Anda.</p>
+        <p className="quote">Atur ulang kata sandi Anda.</p>
         <p className="sub">
-          Demi keamanan operasional kapal, tautan pemulihan hanya berlaku untuk waktu terbatas.
+          Tautan pemulihan hanya berlaku sementara demi keamanan akun.
         </p>
         <button className="btn-ghost" type="button" onClick={() => onNavigateTo("/login")}>
-          Kembali ke Masuk
+          Kembali ke halaman masuk
         </button>
       </div>
     </aside>
