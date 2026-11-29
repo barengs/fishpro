@@ -151,11 +151,11 @@ export function BlockchainGraphCanvas({
         <div className="px-2.5 py-1 rounded-xs bg-[#161d2a]/90 backdrop-blur-md border border-white/10 text-xs font-mono flex items-center gap-2 shadow-xs">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-white/90 font-sans font-semibold">
-            Diagram Interaktif Rantai Blok
+            Grafik Blockchain
           </span>
           <span className="text-white/40">·</span>
           <span className="text-emerald-400">
-            {blocks.length} Blok Tersambung
+            {blocks.length} Blok
           </span>
         </div>
       </div>

@@ -53,7 +53,7 @@ export function FleetPage() {
                   !r.active
                     ? "Nonaktif"
                     : !r.captain
-                      ? "Tanpa nahkoda"
+                      ? "Belum ada nahkoda"
                       : "Aktif"
                 }
                 bg={!r.active || !r.captain ? "#FFF1E0" : undefined}
@@ -77,7 +77,7 @@ export function FleetPage() {
         <span className="text-sm">
           {r.captain_name || (
             <span className="text-amber-600 dark:text-amber-400 font-medium">
-              Belum ditunjuk
+              Belum diatur
             </span>
           )}
         </span>
@@ -106,11 +106,11 @@ export function FleetPage() {
       hideOnMobile: true,
       render: (r) =>
         !r.active ? (
-          <StatusChip label="Nonaktif" fixedWidth="w-[136px]" />
+          <StatusChip label="Nonaktif" fixedWidth="w-[152px]" />
         ) : !r.captain ? (
-          <StatusChip label="Tanpa nahkoda" fixedWidth="w-[136px]" />
+          <StatusChip label="Belum ada nahkoda" fixedWidth="w-[152px]" />
         ) : (
-          <StatusChip label="Aktif" fixedWidth="w-[136px]" />
+          <StatusChip label="Aktif" fixedWidth="w-[152px]" />
         ),
     },
     {
@@ -132,11 +132,11 @@ export function FleetPage() {
     <div>
       <PageToolbar
         title="Armada Kapal"
-        desc="Kelola kapal milik armada Anda (nama, registrasi SIPI, GT, penunjukan nahkoda, status izin)."
+        desc="Kelola kapal, registrasi SIPI, ukuran GT, nahkoda, dan status izin."
         searchPlaceholder="Cari armada..."
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Tambah kapal"
+        addLabel="Tambah Kapal"
         onAdd={handleOpenAdd}
       />
 
@@ -151,14 +151,14 @@ export function FleetPage() {
         rows={rows}
         rowKey={(r) => String(r.id)}
         loading={loading}
-        emptyText="Belum ada kapal terdaftar dalam armada Anda."
+        emptyText="Belum ada kapal."
         onRowClick={openDetail}
       />
 
       <DetailModal
         open={isDetailOpen}
         title={selectedShip?.name || "Detail Kapal Armada"}
-        subtitle="Data registrasi, spesifikasi kapal, dan kesiapan operasi armada Anda."
+        subtitle="Data registrasi, spesifikasi, dan status kapal."
         onClose={closeDetail}
         fields={[
           {
@@ -170,15 +170,15 @@ export function FleetPage() {
             ),
           },
           {
-            label: "Nahkoda Bertugas",
+            label: "Nahkoda",
             value:
               selectedShip?.captain_name ||
               (selectedShip?.captain
                 ? `#${selectedShip?.captain}`
-                : "Belum ditugaskan"),
+                : "Belum diatur"),
           },
           {
-            label: "Gross Tonnage (GT)",
+            label: "Ukuran (GT)",
             value: `${selectedShip?.gross_tonnage ?? "—"} GT`,
           },
           {

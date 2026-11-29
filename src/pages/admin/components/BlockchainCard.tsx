@@ -47,7 +47,7 @@ export function BlockchainCard() {
             Integritas blockchain
           </h2>
           <p className="text-[13px] text-subtext dark:text-[#98a6c0] m-0 mt-0.5">
-            Status rantai transaksi
+            Status catatan blockchain
           </p>
         </div>
 
@@ -60,7 +60,7 @@ export function BlockchainCard() {
             </span>
           </div>
           <div className="flex justify-between items-center py-3.5 border-t border-[#e6e9ef] dark:border-[#1f2a42]">
-            <span className="text-[13.5px] text-subtext dark:text-[#98a6c0]">Transaksi tercatat</span>
+            <span className="text-[13.5px] text-subtext dark:text-[#98a6c0]">Transaksi masuk</span>
             <span className="text-[14px] font-bold text-ink dark:text-white tabular-nums">
               {formatNumber(txCount)}
             </span>
@@ -85,7 +85,7 @@ export function BlockchainCard() {
                   isChainValid ? "bg-emerald-500" : "bg-amber-500"
                 }`}
               />
-              {isChainValid ? "Terverifikasi" : "Perlu validasi"}
+              {isChainValid ? "Valid" : "Perlu dicek"}
             </span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function BlockchainCard() {
           to="/admin/blockchain"
           className="inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 font-semibold text-[13px] no-underline group hover:underline"
         >
-          <span>Buka penjelajah blockchain</span>
+          <span>Lihat catatan blockchain</span>
           <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
         </Link>
       </div>

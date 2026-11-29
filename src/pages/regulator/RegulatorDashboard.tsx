@@ -159,7 +159,7 @@ export function RegulatorDashboard() {
         ),
       );
       setToastMessage(
-        `Kuota kapal ${data.shipReg} berhasil diupdate ke ${data.newQuota.toLocaleString("id-ID")} kg via API backend.`,
+        `Kuota kapal ${data.shipReg} diperbarui ke ${data.newQuota.toLocaleString("id-ID")} kg.`,
       );
       setTimeout(() => setToastMessage(null), 4000);
       setRefreshKey((k) => k + 1);
@@ -167,7 +167,7 @@ export function RegulatorDashboard() {
       alert(
         err instanceof Error
           ? err.message
-          : "Gagal menyesuaikan kuota kapal via API.",
+          : "Gagal mengubah kuota kapal. Coba lagi.",
       );
     }
   };
@@ -177,11 +177,10 @@ export function RegulatorDashboard() {
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <h1 className="m-0 text-[22px] sm:text-[26px] font-bold tracking-tight text-ink dark:text-white">
-          Portal Pengawas & Regulator
+          Beranda Pengawas
         </h1>
         <p className="text-[13px] text-subtext dark:text-slate-400 mt-1">
-          Verifikasi kepatuhan kuota, audit pelaporan tangkapan, dan instrumen
-          penyesuaian manual kuota KKP.
+          Pantau kepatuhan kuota, laporan tangkapan, dan penyesuaian kuota kapal.
         </p>
       </div>
 
@@ -198,16 +197,16 @@ export function RegulatorDashboard() {
         <KpiCard
           label="Total Kapal Diawasi"
           value={formatNumber(totalMonitored)}
-          note="Aktif izin berlayar (SIPI/SIKPI)"
+          note="Izin berlayar aktif (SIPI/SIKPI)"
           color="blue"
           Icon={Ship}
         />
         <KpiCard
-          label="Kapal Over-Quota / Kritis"
+          label="Kuota Habis / Kritis"
           value={`${criticalCount}`}
           delta={
             criticalCount > 0
-              ? "Perlu tindakan override"
+              ? "Perlu penyesuaian kuota"
               : totalMonitored > 0
                 ? "Semua kapal patuh"
                 : "Belum ada kapal"
@@ -221,16 +220,16 @@ export function RegulatorDashboard() {
           value={blockchainValid ? "100%" : "Perlu Cek"}
           note={
             blockchainValid
-              ? "Seluruh tx tersinkronisasi hash"
-              : "Integritas terganggu"
+              ? "Semua catatan blockchain valid"
+              : "Ada catatan bermasalah"
           }
           color="emerald"
           Icon={Link2}
         />
         <KpiCard
-          label="Potensi PNBP Berjalan"
+          label="Tagihan PNBP Berjalan"
           value={pnbpStr}
-          delta="Estimasi penerimaan resmi"
+          delta="Perkiraan penerimaan PNBP"
           color="purple"
           Icon={Coins}
         />

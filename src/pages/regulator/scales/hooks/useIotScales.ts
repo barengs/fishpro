@@ -308,7 +308,7 @@ export function useIotScales() {
 
       setSaveSuccess(res);
       toast.success(
-        `Tangkapan ${res.weight} kg untuk ${res.ship_name} berhasil disimpan ke rantai blok.`,
+        `Tangkapan ${res.weight} kg untuk ${res.ship_name} masuk ke blockchain.`,
       );
       if (res.quota_warning) {
         toast.warning(res.quota_warning);
@@ -356,7 +356,7 @@ export function useIotScales() {
         unit: "kg",
       });
       toast.success(
-        `Sinyal sensor timbangan (${w} kg) berhasil dikirim ke server.`,
+        `Sinyal timbangan (${w} kg) terkirim.`,
       );
       fetchReadings(devId);
     } catch (err: unknown) {

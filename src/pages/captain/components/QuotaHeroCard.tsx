@@ -35,10 +35,10 @@ export function QuotaHeroCard({
       <div>
         <div className="flex items-center justify-between">
           <span className="text-xs sm:text-sm font-medium text-subtext dark:text-slate-400 tracking-tight">
-            Sisa kuota tahun berjalan
+            Sisa kuota tahun ini
           </span>
           <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${tagColor}`}>
-            {percentage}% Tersisa
+            Sisa {percentage}%
           </span>
         </div>
 
@@ -49,7 +49,7 @@ export function QuotaHeroCard({
           <span className="text-sm text-subtext dark:text-slate-400 font-normal">
             {totalKg !== "0 kg"
               ? `dari kuota ${totalKg}`
-              : "kuota belum dialokasikan"}
+              : "kuota belum diatur"}
           </span>
         </div>
 
@@ -68,13 +68,13 @@ export function QuotaHeroCard({
       <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#E5E7EB] dark:border-slate-800 text-xs text-subtext dark:text-slate-400">
         <span>
           {usedKg
-            ? `Realisasi: ${usedKg} terpakai`
-            : `${percentage}% dari batas aman`}
+            ? `Sudah dipakai: ${usedKg}`
+            : `Sisa kuota: ${percentage}%`}
         </span>
         <span className="font-medium text-ink dark:text-white">
           {validUntil !== "—"
             ? `Berlaku s.d. ${validUntil}`
-            : "Menunggu alokasi resmi"}
+            : "Belum diatur"}
         </span>
       </div>
     </section>

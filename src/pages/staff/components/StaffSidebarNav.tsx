@@ -46,7 +46,7 @@ const staffNavGroups: NavGroup[] = [
     title: "Operasional Lapangan",
     items: [
       {
-        label: "Timbangan IoT (Live)",
+        label: "Timbangan IoT",
         to: "/staff/scales",
         Icon: Scale,
         prefetch: () => import("../../regulator/IotScalesPage"),

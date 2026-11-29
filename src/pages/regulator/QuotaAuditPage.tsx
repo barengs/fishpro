@@ -172,10 +172,10 @@ export function QuotaAuditPage() {
             type="button"
             onClick={() => handleOpenAiPrediction(r)}
             className="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1.5 shrink-0"
-            title="Prediksi kuota LSTM + NSGA-III"
+            title="Rekomendasi kuota AI"
           >
             <Brain size={15} aria-hidden="true" />
-            <span className="hidden sm:inline">AI Predict</span>
+            <span className="hidden sm:inline">Prediksi AI</span>
           </button>
           <button
             type="button"
@@ -193,11 +193,11 @@ export function QuotaAuditPage() {
     <div>
       <PageToolbar
         title="Pemantauan Kuota Kapal"
-        desc="Pantau realisasi tangkapan dan sisa kuota armada kapal untuk memastikan tidak ada pelanggaran batas penangkapan."
+        desc="Pantau realisasi tangkapan dan sisa kuota kapal."
         searchPlaceholder="Cari kapal / nomor registrasi..."
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Input Kuota Manual"
+        addLabel="Atur Kuota"
         onAdd={() => handleOpenOverride()}
       />
 
@@ -226,7 +226,7 @@ export function QuotaAuditPage() {
         rows={ships}
         rowKey={(r) => String(r.id)}
         loading={loading}
-        emptyText="Belum ada kapal yang terdaftar."
+        emptyText="Belum ada kapal."
         onRowClick={openAuditDetail}
       />
 
@@ -238,7 +238,7 @@ export function QuotaAuditPage() {
             ? `Audit Kuota: ${selectedAuditShip.name}`
             : "Detail Audit Kuota Kapal"
         }
-        subtitle="Realisasi penangkapan, sisa kuota tahunan, dan status kepatuhan resmi."
+        subtitle="Realisasi tangkapan, sisa kuota tahunan, dan status kepatuhan."
         badge={
           selectedAuditShip
             ? (() => {

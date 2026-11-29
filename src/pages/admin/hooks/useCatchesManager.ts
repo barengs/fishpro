@@ -144,7 +144,7 @@ export function useCatchesManager() {
         await catchesService.createWithDetails(payload);
       }
       setToastMsg(
-        `Laporan tangkapan untuk ${selectedShipReg} berhasil dibuat dan disegel ke blockchain!`,
+        `Laporan tangkapan untuk ${selectedShipReg} berhasil disimpan.`,
       );
       setTimeout(() => setToastMsg(null), 4000);
       closeModal();

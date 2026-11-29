@@ -279,7 +279,7 @@ export function CatchesPage() {
                   },
                   {
                       label: "Catatan Lokasi",
-                      value: selectedCatch?.description || "Operasi penangkapan bulan 08/2026",
+                      value: selectedCatch?.description || "—",
                       fullWidth: true,
                   },
               ]}

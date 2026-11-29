@@ -37,10 +37,10 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    title: "Main Menu",
+    title: "Menu Utama",
     items: [
       {
-        label: "Dashboard",
+        label: "Beranda",
         to: "/admin",
         end: true,
         Icon: LayoutDashboard,

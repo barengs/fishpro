@@ -160,10 +160,10 @@ export function MyCatchesPage() {
         title="Riwayat Tangkapan Kapal"
         desc={
           ship
-            ? `Laporan hasil laut untuk kapal ${ship.name} (${ship.registration_number}).`
-            : "Laporan hasil laut resmi untuk kapal armada Anda."
+            ? `Laporan hasil tangkapan kapal ${ship.name} (${ship.registration_number}).`
+            : "Daftar hasil tangkapan armada Anda."
         }
-        searchPlaceholder="Filter tanggal..."
+        searchPlaceholder="Cari tanggal atau spesies..."
         searchValue={search}
         onSearchChange={setSearch}
       />
@@ -179,7 +179,7 @@ export function MyCatchesPage() {
         rows={rows}
         rowKey={(r) => String(r.id)}
         loading={loading}
-        emptyText="Belum ada riwayat tangkapan tercatat untuk kapal ini."
+        emptyText="Belum ada riwayat tangkapan untuk kapal ini."
         onRowClick={openDetail}
       />
 
@@ -191,11 +191,11 @@ export function MyCatchesPage() {
             ? `Laporan Tangkapan: ${selectedCatch.ship_name || (ship?.name ? ship.name : selectedCatch.catch_date)}`
             : "Detail Tangkapan Ikan"
         }
-        subtitle="Data hasil tangkapan ikan, koordinat penangkapan GPS, dan hitungan PNBP."
+        subtitle="Rincian tangkapan, lokasi GPS, dan tagihan PNBP."
         onClose={closeDetail}
         fields={[
           {
-            label: "Kapal Penangkap",
+            label: "Kapal",
             value:
               selectedCatch?.ship_name ||
               (ship ? `${ship.name} (${ship.registration_number})` : "—"),
@@ -208,14 +208,16 @@ export function MyCatchesPage() {
             label: "Jenis Tangkapan",
             value:
               selectedCatch?.catch_type === "pelagic"
-                ? "PELAGIC"
+                ? "Pelagis"
                 : selectedCatch?.catch_type === "demersal"
-                  ? "DEMERSAL"
-                  : selectedCatch?.catch_type?.toUpperCase() || "PELAGIC",
+                  ? "Demersal"
+                  : selectedCatch?.catch_type === "reef"
+                    ? "Karang"
+                    : selectedCatch?.catch_type || "Pelagis",
           },
           {
             label: "Status",
-            value: "Tercatat Resmi",
+            value: "Sah",
           },
           {
             label: "Koordinat GPS",
@@ -226,14 +228,14 @@ export function MyCatchesPage() {
             ),
           },
           {
-            label: "Rincian Hasil Tangkapan & Spesies",
+            label: "Rincian Spesies",
             fullWidth: true,
             value: (() => {
               const details = selectedCatch?.catch_details || [];
               if (details.length === 0) {
                 return (
                   <span className="text-subtext text-xs">
-                    Belum ada rincian spesifik spesies.
+                    Belum ada rincian spesies.
                   </span>
                 );
               }
@@ -307,7 +309,7 @@ export function MyCatchesPage() {
           },
           {
             label: "Catatan Lokasi",
-            value: selectedCatch?.description || "Operasi penangkapan bulan 08/2026",
+            value: selectedCatch?.description || "—",
             fullWidth: true,
           },
         ]}

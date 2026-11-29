@@ -25,12 +25,11 @@ export function ScaleHeader({
             <Scale size={18} aria-hidden="true" />
           </div>
           <h1 className="m-0 text-2xl sm:text-3xl font-extrabold tracking-tight text-strong">
-            Terminal Timbangan Pintar IoT
+            Timbangan IoT
           </h1>
         </div>
         <p className="m-0 text-sm text-soft">
-          Data berat masuk langsung dari sensor timbangan dermaga dan tercatat
-          ke rantai blok resmi.
+          Data berat masuk dari sensor timbangan dermaga dan dicatat ke blockchain.
         </p>
       </div>
 
@@ -62,13 +61,13 @@ export function ScaleHeader({
               sseConnected ? "bg-white animate-pulse" : "bg-white/80"
             }`}
           />
-          <span>{sseConnected ? "Live Aktif" : "Menghubungkan"}</span>
+          <span>{sseConnected ? "Terhubung" : "Menghubungkan"}</span>
         </span>
 
         <button
           type="button"
           onClick={onRefresh}
-          title="Segarkan Pembacaan"
+          title="Muat Ulang"
           className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-gray-50 dark:bg-card-dark text-soft hover:text-strong flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0"
         >
           <RefreshCw size={15} aria-hidden="true" />

@@ -88,7 +88,7 @@ export function VerifyBlockchainPage() {
     },
     {
       key: "pnbp",
-      header: "PNBP Terhitung",
+      header: "Tagihan PNBP",
       flex: 2,
       align: "right",
       hideOnMobile: true,
@@ -100,7 +100,7 @@ export function VerifyBlockchainPage() {
     },
     {
       key: "st",
-      header: "Status Hash",
+      header: "Status",
       flex: 1,
       minWidth: 112,
       align: "center",
@@ -111,8 +111,8 @@ export function VerifyBlockchainPage() {
   return (
     <div>
       <PageHeader
-        title="Verifikasi Catatan Rantai Blok"
-        desc="Periksa keaslian data timbangan dan laporan tangkapan pelabuhan pada rantai blok resmi."
+        title="Verifikasi Catatan Blockchain"
+        desc="Periksa keaslian data timbangan dan laporan tangkapan di blockchain."
       />
 
       {errorMsg && (
@@ -131,7 +131,7 @@ export function VerifyBlockchainPage() {
         rows={rows}
         rowKey={(r) => String(r.id)}
         loading={loading}
-        emptyText="Belum ada catatan tangkapan di rantai blok."
+        emptyText="Belum ada catatan tangkapan di blockchain."
       />
     </div>
   );

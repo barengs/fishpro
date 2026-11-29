@@ -165,50 +165,50 @@ export function SuperAdminDashboard() {
           <span>Tata Kelola</span>
           <span className="text-slate-300 dark:text-slate-600">/</span>
           <span className="text-ink dark:text-[#e8edf7] font-semibold">
-            Ringkasan Sistem Nasional
+            Ringkasan Nasional
           </span>
         </div>
         <h1 className="m-0 text-[26px] sm:text-[30px] font-extrabold tracking-tight text-ink dark:text-[#e8edf7] leading-tight">
-          Tata Kelola &amp; Regulasi Sistem
+          Beranda Admin
         </h1>
         <p className="m-0 text-[13px] text-subtext dark:text-[#98a6c0] mt-1.5 max-w-2xl">
-          Pemantauan armada nasional, realisasi tangkapan, penerimaan PNBP, dan telemetri timbangan pelabuhan.
+          Ringkasan kapal, tangkapan, PNBP, dan timbangan pelabuhan.
         </p>
       </div>
 
       {/* 4 Cards Tata Kelola — Selaras dengan /api/dashboard/admin/ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          label="Total armada nasional"
+          label="Total kapal"
           value={formatNumber(metrics.totalShipsCount)}
           delta={
             metrics.totalOwnersCount > 0
-              ? `${formatNumber(metrics.totalOwnersCount)} pemilik kapal terdaftar`
-              : "Armada kapal terdaftar"
+              ? `${formatNumber(metrics.totalOwnersCount)} pemilik kapal`
+              : "Kapal aktif"
           }
           showSparkline={false}
           color="blue"
           Icon={Ship}
           loading={loading}
           href="/admin/ships"
-          linkText="Buka daftar armada"
+          linkText="Lihat semua kapal"
         />
         <KpiCard
-          label="Penerimaan PNBP negara"
+          label="Penerimaan PNBP"
           value={metrics.totalPnbpStr}
-          delta="Kalkulasi resmi PP 85/2021"
+          delta="Tarif PNBP PP 85/2021"
           showSparkline={true}
           sparklineData={metrics.pnbpSparkline}
           color="teal"
           Icon={Coins}
           loading={loading}
           href="/admin/quota"
-          linkText="Kebijakan & simulasi AI"
+          linkText="Atur Kuota & PNBP"
         />
         <KpiCard
           label="Total hasil tangkapan"
           value={formatWeight(metrics.totalVolumeKg)}
-          delta={`${formatNumber(metrics.totalCatchesCount)} laporan pendaratan tercatat`}
+          delta={`${formatNumber(metrics.totalCatchesCount)} laporan tangkapan`}
           showSparkline={false}
           color="navy"
           Icon={Fish}
@@ -217,7 +217,7 @@ export function SuperAdminDashboard() {
           linkText="Lihat laporan tangkapan"
         />
         <KpiCard
-          label="Perangkat IoT timbangan"
+          label="Timbangan IoT"
           value={formatNumber(metrics.activeScalesCount)}
           delta={
             metrics.pendingReadingsCount > 0

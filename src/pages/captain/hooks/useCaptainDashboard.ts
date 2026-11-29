@@ -84,7 +84,7 @@ export function useCaptainDashboard() {
           if (dashData.blockchain) {
             setBlockchainStatus({
               valid: true,
-              message: "Rantai blockchain terverifikasi",
+              message: "Blockchain valid",
               block_count: dashData.blockchain.last_block_index + 1,
               transaction_count: dashData.blockchain.total_transactions,
             });
@@ -192,7 +192,7 @@ export function useCaptainDashboard() {
         ],
       });
 
-      setToast(`Laporan tangkapan berhasil dikirim dan disegel ke blockchain!`);
+      setToast("Laporan tangkapan berhasil dikirim ke blockchain.");
       setTimeout(() => setToast(null), 4000);
       closeModal();
       setRefreshKey((k) => k + 1);
@@ -210,7 +210,7 @@ export function useCaptainDashboard() {
   const dynamicSpecs = ship
     ? [
         {
-          label: "Gross tonnage",
+          label: "Ukuran (GT)",
           value: ship.gross_tonnage ? `${ship.gross_tonnage} GT` : "—",
         },
         { label: "Panjang", value: ship.length ? `${ship.length} m` : "—" },
