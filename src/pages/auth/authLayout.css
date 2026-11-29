@@ -152,7 +152,7 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(2, 8, 26, 0.35);
+  box-shadow: 0 1px 3px rgba(2, 8, 26, 0.22);
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
@@ -226,31 +226,32 @@
 
 .captain-bubble {
   position: absolute;
-  left: calc(100% - 14px);
-  top: 34px;
+  left: calc(100% - 20px);
+  top: 28px;
   width: max-content;
-  max-width: 190px;
-  padding: 9px 13px;
-  border-radius: 14px;
+  max-width: 195px;
+  padding: 9px 14px;
+  border-radius: 14px 14px 14px 4px;
   background: #ffffff;
+  border: 1px solid rgba(20, 48, 95, 0.12);
   color: #14305f;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.35;
-  box-shadow: 0 10px 26px rgba(2, 8, 26, 0.4);
+  box-shadow: 0 6px 16px rgba(2, 8, 26, 0.18);
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .captain-bubble::before {
   content: "";
   position: absolute;
-  left: -6px;
-  top: 18px;
-  width: 12px;
-  height: 12px;
-  background: #ffffff;
-  transform: rotate(45deg);
-  border-radius: 2px;
+  left: -7px;
+  bottom: 8px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right: 8px solid #ffffff;
 }
 
 /* Animasi karakter */
@@ -557,10 +558,10 @@
 
 .auth-btn-primary {
   width: 100%;
-  height: 45px;
+  height: 44px;
   border-radius: 12px;
   border: 0;
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  background: #2563eb;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -570,12 +571,12 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
-  transition: filter 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+  box-shadow: 0 1px 2px rgba(2, 8, 26, 0.18);
+  transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
 }
 
 .auth-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background: #1d4ed8;
 }
 
 .auth-btn-primary:active:not(:disabled) {
@@ -669,7 +670,6 @@
 
 .auth-step-item.active .auth-step-bar {
   background: #3b82f6;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
 }
 
 .auth-step-item.done .auth-step-bar {
@@ -762,13 +762,18 @@
     transform: translateX(-50%);
     max-width: 240px;
     text-align: center;
+    border-radius: 14px;
   }
 
   .captain-bubble::before {
     left: 50%;
-    top: auto;
-    bottom: -5px;
-    transform: translateX(-50%) rotate(45deg);
+    bottom: auto;
+    top: 100%;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid #ffffff;
+    border-bottom: 0;
   }
 
   .auth-glass-card {
@@ -810,7 +815,7 @@
   background: rgba(255, 255, 255, 0.78);
   border-color: rgba(255, 255, 255, 0.9);
   color: #0f2347;
-  box-shadow: 0 6px 20px rgba(15, 35, 71, 0.14);
+  box-shadow: 0 1px 3px rgba(15, 35, 71, 0.12);
 }
 
 .auth-stage.is-light .auth-theme-btn:hover,
