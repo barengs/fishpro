@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { useTheme } from "../../../components/theme/useTheme";
+import { detectWebGLSupport } from "./onboarding/scene/types";
 import { createWaterAndSeabed } from "./onboarding/scene/waterAndSeabed";
 
 interface AuthOceanSceneProps {
@@ -127,9 +128,9 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
     const container = containerRef.current;
     if (!container || typeof window === "undefined") return;
 
-    // On mobile (<= 900px), the panel is only a quick sliding curtain without copy; skip WebGL for instant transition
+    // On mobile (<= 900px) or software-only WebGL, keep lightweight coastal gradient
     const desktopMq = window.matchMedia("(min-width: 901px)");
-    if (!desktopMq.matches) return;
+    if (!desktopMq.matches || !detectWebGLSupport()) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -139,6 +140,7 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
         antialias: true,
         powerPreference: "high-performance",
         alpha: false,
+        failIfMajorPerformanceCaveat: true,
       });
     } catch {
       return;

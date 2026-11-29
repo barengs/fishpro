@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { AnimatePresence } from "framer-motion";
 import type { Toast, ToastType } from "./types";
 import { ToastContext } from "./toastContext";
 import { ToastItem } from "./ToastItem";
@@ -62,11 +61,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-label="Notifikasi sistem"
         className="fixed top-5 right-5 z-60 pointer-events-none flex flex-col gap-2.5 items-end max-w-full"
       >
-        <AnimatePresence mode="popLayout">
-          {toasts.map((toast) => (
-            <ToastItem key={toast.id} toast={toast} onDismiss={dismissToast} />
-          ))}
-        </AnimatePresence>
+        {toasts.map((toast) => (
+          <ToastItem key={toast.id} toast={toast} onDismiss={dismissToast} />
+        ))}
       </div>
     </ToastContext.Provider>
   );

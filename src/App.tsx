@@ -8,7 +8,6 @@ import {
   ProtectedRoute,
   BackButtonGuard,
 } from "./components/auth";
-import { initLenis, lenisScrollTo } from "./utils/lenis";
 
 // Lazy-loaded auth pages
 const OnboardingPage = lazy(() =>
@@ -184,18 +183,30 @@ function LenisScrollManager() {
 
   useEffect(() => {
     let cleanupFn: (() => void) | undefined;
-    initLenis().then((cleanup) => {
-      cleanupFn = cleanup;
-    });
+    let cancelled = false;
+
+    const timer = window.setTimeout(() => {
+      import("./utils/lenis").then(({ initLenis }) => {
+        if (cancelled) return;
+        initLenis().then((cleanup) => {
+          if (cancelled) cleanup?.();
+          else cleanupFn = cleanup;
+        });
+      });
+    }, 250);
 
     return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
       cleanupFn?.();
     };
   }, []);
 
   // Saat route berpindah (misal Login ke Register), scroll ke atas secara smooth pakai Lenis
   useEffect(() => {
-    lenisScrollTo(0, { duration: 0.8 });
+    import("./utils/lenis").then(({ lenisScrollTo }) => {
+      lenisScrollTo(0, { duration: 0.8 });
+    });
   }, [location.pathname]);
 
   return null;
