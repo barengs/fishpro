@@ -608,6 +608,107 @@
   gap: 10px;
 }
 
+/* Step Wizard di Kartu Kaca */
+.auth-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.auth-step-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(160, 200, 255, 0.18);
+  transition: background-color 0.25s ease;
+}
+
+.auth-step-item.active .auth-step-bar {
+  background: #3b82f6;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+}
+
+.auth-step-item.done .auth-step-bar {
+  background: #34d399;
+}
+
+.auth-step-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(169, 188, 219, 0.65);
+  white-space: nowrap;
+}
+
+.auth-step-item.active .auth-step-label {
+  color: #eaf2ff;
+}
+
+.auth-step-item.done .auth-step-label {
+  color: #6ee7b7;
+}
+
+.auth-review-list {
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(160, 200, 255, 0.2);
+  background: rgba(2, 8, 26, 0.38);
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-review-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(160, 200, 255, 0.12);
+  font-size: 12.5px;
+}
+
+.auth-review-row:last-child {
+  border-bottom: 0;
+}
+
+.auth-review-row dt {
+  color: #a9bcdb;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.auth-review-row dd {
+  margin: 0;
+  color: #eaf2ff;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+}
+
+.auth-wizard-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.auth-wizard-actions .auth-btn-secondary {
+  width: auto;
+  min-width: 96px;
+  padding: 0 16px;
+}
+
 /* Responsif ponsel (<= 640px) */
 @media (max-width: 640px) {
   .auth-hdr {
