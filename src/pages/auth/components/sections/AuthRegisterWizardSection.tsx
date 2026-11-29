@@ -7,6 +7,18 @@ interface AuthRegisterWizardSectionProps {
   onRegisterSuccess: (username: string) => void;
 }
 
+function RequiredMark() {
+  return (
+    <span
+      className="text-red-500 ml-1 font-bold"
+      aria-label="wajib diisi"
+      title="Wajib diisi"
+    >
+      *
+    </span>
+  );
+}
+
 export function AuthRegisterWizardSection({
   onNavigateTo,
   onRegisterSuccess,
@@ -315,7 +327,10 @@ export function AuthRegisterWizardSection({
               )}
 
               <div className={`field ${fieldErrors.regFullName ? "invalid" : ""}`}>
-                <label htmlFor="d-nama">Nama lengkap</label>
+                <label htmlFor="d-nama">
+                  Nama lengkap
+                  <RequiredMark />
+                </label>
                 <div className="control">
                   <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="8" r="4" />
@@ -347,7 +362,10 @@ export function AuthRegisterWizardSection({
 
               {role === "owner" && ownerType === "badan-usaha" && (
                 <div className={`field ${fieldErrors.regCompanyName ? "invalid" : ""}`} id="wrap-perusahaan">
-                  <label htmlFor="d-perusahaan">Nama perusahaan</label>
+                  <label htmlFor="d-perusahaan">
+                    Nama perusahaan
+                    <RequiredMark />
+                  </label>
                   <div className="control">
                     <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M3 21h18M5 21V7l8-4v18M13 21V3l6 4v14" />
@@ -380,7 +398,10 @@ export function AuthRegisterWizardSection({
             {/* STEP 2: AKUN */}
             <div className={`wiz-step ${wizStep === 2 ? "active" : ""}`} data-wiz="2">
               <div className={`field ${fieldErrors.regUsername ? "invalid" : ""}`}>
-                <label htmlFor="d-user">Nama pengguna</label>
+                <label htmlFor="d-user">
+                  Nama pengguna
+                  <RequiredMark />
+                </label>
                 <div className="control">
                   <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
@@ -414,7 +435,10 @@ export function AuthRegisterWizardSection({
 
               <div className="field-row">
                 <div className={`field ${fieldErrors.regEmail ? "invalid" : ""}`}>
-                  <label htmlFor="d-email">Email</label>
+                  <label htmlFor="d-email">
+                    Email
+                    <RequiredMark />
+                  </label>
                   <div className="control">
                     <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -445,7 +469,10 @@ export function AuthRegisterWizardSection({
                 </div>
 
                 <div className={`field ${fieldErrors.regPhone ? "invalid" : ""}`}>
-                  <label htmlFor="d-telp">Nomor telepon</label>
+                  <label htmlFor="d-telp">
+                    Nomor telepon
+                    <RequiredMark />
+                  </label>
                   <div className="control">
                     <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -476,7 +503,10 @@ export function AuthRegisterWizardSection({
               </div>
 
               <div className={`field ${fieldErrors.regPassword ? "invalid" : ""}`}>
-                <label htmlFor="d-pass">Kata sandi</label>
+                <label htmlFor="d-pass">
+                  Kata sandi
+                  <RequiredMark />
+                </label>
                 <div className="control">
                   <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="4" y="11" width="16" height="10" rx="2" />
@@ -567,7 +597,10 @@ export function AuthRegisterWizardSection({
               </div>
 
               <div className={`field ${fieldErrors.regPasswordConfirm ? "invalid" : ""}`}>
-                <label htmlFor="d-pass2">Ulangi kata sandi</label>
+                <label htmlFor="d-pass2">
+                  Ulangi kata sandi
+                  <RequiredMark />
+                </label>
                 <div className="control">
                   <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="4" y="11" width="16" height="10" rx="2" />
@@ -645,7 +678,10 @@ export function AuthRegisterWizardSection({
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div className="field-row">
                     <div className={`field ${fieldErrors.shipName ? "invalid" : ""}`}>
-                      <label htmlFor="d-kapal">Nama kapal</label>
+                      <label htmlFor="d-kapal">
+                        Nama kapal
+                        <RequiredMark />
+                      </label>
                       <div className="control">
                         <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
@@ -675,7 +711,10 @@ export function AuthRegisterWizardSection({
                     </div>
 
                     <div className={`field ${fieldErrors.shipReg ? "invalid" : ""}`}>
-                      <label htmlFor="d-reg-kapal">Nomor registrasi kapal</label>
+                      <label htmlFor="d-reg-kapal">
+                        Nomor registrasi kapal
+                        <RequiredMark />
+                      </label>
                       <div className="control">
                         <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -706,7 +745,10 @@ export function AuthRegisterWizardSection({
                   </div>
 
                   <div className={`field ${fieldErrors.homePort ? "invalid" : ""}`}>
-                    <label htmlFor="d-pelabuhan">Pelabuhan pangkalan</label>
+                    <label htmlFor="d-pelabuhan">
+                      Pelabuhan pangkalan
+                      <RequiredMark />
+                    </label>
                     <div className="control">
                       <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
@@ -736,7 +778,10 @@ export function AuthRegisterWizardSection({
                   </div>
 
                   <div className={`field ${fieldErrors.wpp ? "invalid" : ""}`}>
-                    <label htmlFor="d-wpp">Wilayah Pengelolaan Perikanan (WPPNRI)</label>
+                    <label htmlFor="d-wpp">
+                      Wilayah Pengelolaan Perikanan (WPPNRI)
+                      <RequiredMark />
+                    </label>
                     <div className="control">
                       <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10" />
@@ -782,7 +827,10 @@ export function AuthRegisterWizardSection({
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div className={`field ${fieldErrors.experienceYears ? "invalid" : ""}`}>
-                    <label htmlFor="d-pengalaman">Pengalaman berlayar (tahun)</label>
+                    <label htmlFor="d-pengalaman">
+                      Pengalaman berlayar (tahun)
+                      <RequiredMark />
+                    </label>
                     <div className="control">
                       <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10" />
@@ -815,7 +863,10 @@ export function AuthRegisterWizardSection({
                   </div>
 
                   <div className={`field ${fieldErrors.licenseNumber ? "invalid" : ""}`}>
-                    <label htmlFor="d-lisensi">Nomor lisensi pelaut / buku pelaut</label>
+                    <label htmlFor="d-lisensi">
+                      Nomor lisensi pelaut / buku pelaut
+                      <RequiredMark />
+                    </label>
                     <div className="control">
                       <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
