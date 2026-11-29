@@ -15,7 +15,7 @@ const OceanScrollCanvas = lazy(() =>
 
 export function OnboardingPage() {
   useEffect(() => {
-    document.title = "FishPro – Pelaporan Tangkapan & Kuota Kapal dari Dermaga";
+    document.title = "FishPro – Pelaporan Tangkapan & PNBP Perikanan";
 
     const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (isReducedMotion) {

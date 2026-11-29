@@ -8,11 +8,11 @@ export function HeroSection() {
       <div className="onboarding-wrap hero-grid">
         <div className="hero-copy" data-parallax data-parallax-speed="0.18">
           <h1 id="hero-title">
-            Laporkan hasil tangkapan langsung dari dermaga
+            Laporkan hasil tangkapan dari dermaga
           </h1>
           <p className="hero-desc">
-            Begitu ikan ditimbang saat bongkar muat, datanya langsung terekam ke sistem. Sisa kuota kapal
-            dan tarif PNBP terhitung seketika tanpa rekap kertas.
+            Hasil timbangan masuk ke sistem saat bongkar muat. Kuota kapal dan PNBP dihitung otomatis,
+            tanpa rekap kertas.
           </p>
           <div className="hero-cta">
             <button
@@ -20,7 +20,7 @@ export function HeroSection() {
               className="onboarding-btn pri"
               onClick={() => navigateWithTransition("/register")}
             >
-              Daftar akun
+              Daftar
             </button>
             <button
               type="button"

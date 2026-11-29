@@ -7,28 +7,28 @@ export function OnboardingFooter() {
     <footer className="onboarding-footer">
       <div className="onboarding-wrap">
         <span>
-          <b>FISHPRO</b> · © 2026 Kementerian Kelautan dan Perikanan RI
+          <b>FishPro</b> · © 2026 Kementerian Kelautan dan Perikanan RI
         </span>
         <button
           type="button"
           onClick={() => navigateWithTransition("/login")}
           className="footer-link"
         >
-          Masuk portal
+          Masuk
         </button>
         <button
           type="button"
           onClick={() => navigateWithTransition("/register")}
           className="footer-link"
         >
-          Registrasi
+          Daftar
         </button>
         <button
           type="button"
           onClick={() => navigateWithTransition("/reset-password")}
           className="footer-link"
         >
-          Bantuan sandi
+          Lupa kata sandi
         </button>
       </div>
     </footer>
