@@ -8,6 +8,8 @@ export interface WaterAndSeabedHandle {
     elapsed: number,
     cameraPos: THREE.Vector3,
     sunDirection: THREE.Vector3,
+    nightFactor?: number,
+    moonDirection?: THREE.Vector3,
   ) => void;
   setSandTextures: (
     albedo: THREE.Texture,
@@ -147,8 +149,10 @@ const WATER_VERTEX_SHADER = /* glsl */ `
 const WATER_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform vec3 uSunDir;
+  uniform vec3 uMoonDir;
   uniform vec3 uCameraPos;
   uniform float uUnderwaterFactor;
+  uniform float uNightFactor;
   varying vec3 vWorldPos;
   varying vec3 vNormal;
   varying float vWaveHeight;
@@ -184,28 +188,51 @@ const WATER_FRAGMENT_SHADER = /* glsl */ `
     vec3 V = normalize(uCameraPos - vWorldPos);
     vec3 L = normalize(uSunDir);
     vec3 H = normalize(L + V);
+    vec3 ML = normalize(uMoonDir);
+    vec3 MH = normalize(ML + V);
 
     float ndotv = clamp(dot(N, V), 0.001, 1.0);
     float fresnel = pow(1.0 - ndotv, 4.2);
 
-    // Clear coastal maritime sky & ocean reflection colors (linear space for ACES + sRGB output)
-    vec3 deepSea = vec3(0.008, 0.036, 0.095);
-    vec3 shallowTeal = vec3(0.022, 0.115, 0.210);
-    vec3 horizonSky = vec3(0.24, 0.48, 0.78);
-    vec3 skyReflect = mix(vec3(0.055, 0.19, 0.46), horizonSky, pow(max(dot(reflect(-V, N), L), 0.0), 3.0));
+    float twilight = sin(clamp(uNightFactor, 0.0, 1.0) * 3.14159265);
+
+    // Day -> Sunset Twilight -> Deep Night water & matching horizon colors
+    vec3 deepDay = vec3(0.008, 0.036, 0.095);
+    vec3 deepNight = vec3(0.002, 0.010, 0.028);
+    vec3 deepSea = mix(deepDay, deepNight, uNightFactor);
+
+    vec3 shallowDay = vec3(0.022, 0.115, 0.210);
+    vec3 shallowNight = vec3(0.006, 0.028, 0.072);
+    vec3 shallowTeal = mix(shallowDay, shallowNight, uNightFactor);
+
+    vec3 horizonDay = vec3(0.24, 0.48, 0.78);
+    vec3 horizonNight = vec3(0.014, 0.042, 0.115);
+    vec3 horizonSky = mix(horizonDay, horizonNight, uNightFactor);
+    horizonSky += vec3(0.42, 0.17, 0.06) * twilight;
+
+    vec3 midReflect = mix(vec3(0.055, 0.19, 0.46), vec3(0.006, 0.018, 0.055), uNightFactor);
+    vec3 skyReflect = mix(midReflect, horizonSky, pow(max(dot(reflect(-V, N), L), 0.0), 3.0));
 
     float crestFactor = smoothstep(-0.2, 0.45, vWaveHeight);
     vec3 waterBody = mix(deepSea, shallowTeal, crestFactor * 0.55);
 
-    // Crisp daylight sun glints across water
+    // Sun glints (day -> warm amber sunset -> fade out below horizon)
+    float sunAbove = smoothstep(-0.08, 0.14, L.y);
     float specSharp = pow(max(dot(N, H), 0.0), 220.0);
     float specBroad = pow(max(dot(N, H), 0.0), 28.0);
-    vec3 sunGlint = vec3(1.0, 0.94, 0.84) * (specSharp * 2.4 + specBroad * 0.22);
+    vec3 sunTint = mix(vec3(1.0, 0.94, 0.84), vec3(1.0, 0.56, 0.24), twilight);
+    vec3 sunGlint = sunTint * (specSharp * 2.4 + specBroad * 0.22) * sunAbove * (1.0 - uNightFactor * 0.55);
 
-    vec3 surfaceColor = mix(waterBody, skyReflect, clamp(fresnel * 0.84 + 0.10, 0.0, 0.92)) + sunGlint;
+    // Moon glints (cool silver-blue reflection rising with moon)
+    float moonAbove = smoothstep(-0.06, 0.16, ML.y);
+    float moonSpecSharp = pow(max(dot(N, MH), 0.0), 180.0);
+    float moonSpecBroad = pow(max(dot(N, MH), 0.0), 24.0);
+    vec3 moonGlint = vec3(0.68, 0.82, 1.0) * (moonSpecSharp * 1.45 + moonSpecBroad * 0.16) * moonAbove * uNightFactor;
+
+    vec3 surfaceColor = mix(waterBody, skyReflect, clamp(fresnel * 0.84 + 0.10, 0.0, 0.92)) + sunGlint + moonGlint;
 
     // Underwater view looking up (Snell's window + deep blue attenuation)
-    vec3 underColor = mix(vec3(0.006, 0.024, 0.058), vec3(0.045, 0.16, 0.28), pow(ndotv, 1.6)) + sunGlint * 0.3;
+    vec3 underColor = mix(vec3(0.006, 0.024, 0.058), vec3(0.045, 0.16, 0.28) * mix(1.0, 0.35, uNightFactor), pow(ndotv, 1.6)) + (sunGlint + moonGlint) * 0.3;
     vec3 finalCol = mix(surfaceColor, underColor, gl_FrontFacing ? uUnderwaterFactor * 0.35 : 0.92);
 
     // Seamless atmospheric horizon blend matching SKY_FRAGMENT_SHADER horizonSky
@@ -251,8 +278,10 @@ export function createWaterAndSeabed(
     uniforms: {
       uTime: { value: 0 },
       uSunDir: { value: new THREE.Vector3(-0.35, 0.14, -0.92).normalize() },
+      uMoonDir: { value: new THREE.Vector3(0.28, 0.42, -0.86).normalize() },
       uCameraPos: { value: new THREE.Vector3() },
       uUnderwaterFactor: { value: 0 },
+      uNightFactor: { value: 0 },
     },
   });
 
@@ -322,10 +351,14 @@ export function createWaterAndSeabed(
     waterMesh,
     seabedMesh,
     particles,
-    update(elapsed, cameraPos, sunDirection) {
+    update(elapsed, cameraPos, sunDirection, nightFactor = 0, moonDirection) {
       waterMat.uniforms.uTime.value = elapsed;
       waterMat.uniforms.uCameraPos.value.copy(cameraPos);
       waterMat.uniforms.uSunDir.value.copy(sunDirection);
+      waterMat.uniforms.uNightFactor.value = nightFactor;
+      if (moonDirection) {
+        waterMat.uniforms.uMoonDir.value.copy(moonDirection);
+      }
       const under = THREE.MathUtils.clamp((-cameraPos.y) / 1.8, 0, 1);
       waterMat.uniforms.uUnderwaterFactor.value = under;
       particleMat.opacity = under * 0.42;

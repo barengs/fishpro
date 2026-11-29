@@ -5,12 +5,19 @@ import { createFishSchool } from "./fishSchool";
 import { initScrollStory } from "./scrollTimeline";
 import { loadRealisticAssets } from "./loadRealisticAssets";
 
+export interface OceanExperienceHandle {
+  setThemeMode: (isDark: boolean) => void;
+  dispose: () => void;
+}
+
 export function mountOceanExperience(
   canvas: HTMLCanvasElement,
   onContextLost: () => void,
-): () => void {
+  initialIsDark = false,
+): OceanExperienceHandle {
   const reduced = prefersReducedMotion();
   const controller = createOceanScene(canvas, reduced, onContextLost);
+  controller.setThemeMode(initialIsDark);
   const harbor = createHarborAndScale();
   const fishSchool = createFishSchool(controller.metrics.fishCount);
 
@@ -32,15 +39,20 @@ export function mountOceanExperience(
 
   window.addEventListener("resize", handleResize, { passive: true });
 
-  return () => {
-    window.removeEventListener("resize", handleResize);
-    unregisterFrame();
-    assets.dispose();
-    story.dispose();
-    controller.scene.remove(harbor.group);
-    controller.scene.remove(fishSchool.group);
-    harbor.dispose();
-    fishSchool.dispose();
-    controller.dispose();
+  return {
+    setThemeMode(isDark: boolean) {
+      controller.setThemeMode(isDark);
+    },
+    dispose() {
+      window.removeEventListener("resize", handleResize);
+      unregisterFrame();
+      assets.dispose();
+      story.dispose();
+      controller.scene.remove(harbor.group);
+      controller.scene.remove(fishSchool.group);
+      harbor.dispose();
+      fishSchool.dispose();
+      controller.dispose();
+    },
   };
 }
