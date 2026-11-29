@@ -147,7 +147,7 @@ export function StepCatchDetails({
             <div className="flex items-center gap-1.5 text-2xs text-emerald-600 dark:text-emerald-400 font-semibold">
               <CheckCircle2 size={13} />
               <span>
-                Angka berat diambil langsung dari sensor timbangan dermaga
+                Berat diambil dari sensor timbangan dermaga
               </span>
             </div>
           )}
@@ -170,12 +170,12 @@ export function StepCatchDetails({
           options={speciesOptions}
         />
         <SelectField
-          label="Wilayah Penangkapan (WPP)"
+          label="WPP"
           id="cr-wpp"
           required
           searchable
-          searchPlaceholder="Cari wilayah WPP..."
-          placeholder={loadingWpp ? "Memuat WPP..." : "— Pilih Wilayah WPP —"}
+          searchPlaceholder="Cari WPP..."
+          placeholder={loadingWpp ? "Memuat WPP..." : "— Pilih WPP —"}
           value={form.wpp}
           onChange={(e) => setForm({ ...form, wpp: e.target.value })}
           options={wppOptions}
@@ -185,7 +185,7 @@ export function StepCatchDetails({
       {/* 4. Volume Tangkapan & Satuan */}
       <div className="grid grid-cols-2 gap-3">
         <TextField
-          label={isIotMode ? "Jumlah (Terkunci IoT)" : "Jumlah"}
+          label={isIotMode ? "Berat (dari IoT)" : "Jumlah"}
           id="cr-q"
           type="number"
           step="0.01"
@@ -214,7 +214,7 @@ export function StepCatchDetails({
         id="cr-v"
         type="number"
         step="0.01"
-        hint="Opsional — tarif PNBP tetap terhitung dari berat tangkapan."
+        hint="PNBP tetap dihitung dari berat tangkapan."
         value={form.value}
         onChange={(e) => setForm({ ...form, value: e.target.value })}
         placeholder="0"

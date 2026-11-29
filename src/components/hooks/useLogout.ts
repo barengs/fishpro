@@ -13,7 +13,7 @@ export function useLogout() {
     setLoggingOut(true);
     try {
       await authService.logout();
-      toast.success("Anda telah berhasil keluar dari akun.");
+      toast.success("Anda sudah keluar.");
       navigate("/login", { replace: true });
     } finally {
       setLoggingOut(false);

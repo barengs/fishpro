@@ -72,7 +72,7 @@ export function useCatchWizard({
       const msg =
         err instanceof Error
           ? err.message
-          : "Lokasi tidak terdeteksi. Isi koordinatnya langsung di bawah.";
+          : "Lokasi tidak ditemukan. Isi koordinat di bawah.";
       setErrorMsg(msg);
     } finally {
       setIsLocating(false);

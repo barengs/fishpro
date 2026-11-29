@@ -153,7 +153,7 @@ export function QuickSearchMenu({
               setQuery("");
               inputRef.current?.focus();
             }}
-            aria-label="Hapus pencarian"
+            aria-label="Bersihkan"
             className="absolute right-2 p-1 text-subtext hover:text-ink dark:hover:text-white border-none bg-transparent cursor-pointer"
           >
             <X size={14} aria-hidden="true" />
@@ -175,14 +175,15 @@ export function QuickSearchMenu({
           <div className="px-2.5 py-1 text-[10.5px] font-semibold text-faint uppercase tracking-wider flex items-center justify-between border-b border-[#E5E7EB] dark:border-slate-800 mb-1">
             <span>Menu</span>
             <span className="text-subtext font-normal normal-case">
-              {filteredItems.length} ditemukan
+              {filteredItems.length} hasil
             </span>
           </div>
 
           {filteredItems.length === 0 ? (
             <div className="px-3 py-4 text-center text-xs text-soft">
-              Tidak ada menu yang cocok dengan{" "}
-              <span className="font-semibold text-strong">"{query}"</span>
+              Menu{" "}
+              <span className="font-semibold text-strong">"{query}"</span>{" "}
+              tidak ada
             </div>
           ) : (
             <div className="flex flex-col gap-0.5">

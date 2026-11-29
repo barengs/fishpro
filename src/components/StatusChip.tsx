@@ -23,6 +23,7 @@ const statusColorMap: Record<string, string> = {
   lolos: "bg-emerald-600 text-white",
   sukses: "bg-emerald-600 text-white",
   valid: "bg-emerald-600 text-white",
+  sah: "bg-emerald-600 text-white",
 
   // Crimson / Red (Pending, Nonaktif, Kritis, Bahaya)
   pending: "bg-rose-500 text-white",
@@ -39,6 +40,7 @@ const statusColorMap: Record<string, string> = {
   menunggu: "bg-amber-500 text-white",
   "menunggu input": "bg-amber-500 text-white",
   "tanpa nahkoda": "bg-amber-500 text-white",
+  "belum ada nahkoda": "bg-amber-500 text-white",
   waspada: "bg-amber-500 text-white",
   peringatan: "bg-amber-500 text-white",
   proses: "bg-amber-500 text-white",

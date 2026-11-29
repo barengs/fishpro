@@ -92,15 +92,15 @@ export function SegmentedControl<T extends string>({
         {required && (
           <span
             className="text-red-500 ml-1 font-bold"
-            aria-label="mandatory"
-            title="Mandatory"
+            aria-label="wajib diisi"
+            title="Wajib diisi"
           >
             *
           </span>
         )}
         {isOptional && (
           <span className="text-soft font-normal text-xs ml-1.5">
-            (optional)
+            (opsional)
           </span>
         )}
       </span>
@@ -151,8 +151,8 @@ export function CrudActions({
         <button
           type="button"
           onClick={onDetail}
-          title="Lihat"
-          aria-label="Lihat"
+          title="Lihat rincian"
+          aria-label="Lihat rincian"
           className="w-9 h-9 rounded-[9px] border-none bg-[#2563eb] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
         >
           <Eye size={16} strokeWidth={2} aria-hidden="true" />
@@ -162,8 +162,8 @@ export function CrudActions({
         <button
           type="button"
           onClick={onEdit}
-          title="Ubah"
-          aria-label="Ubah"
+          title="Ubah data"
+          aria-label="Ubah data"
           className="w-9 h-9 rounded-[9px] border-none bg-[#f59e0b] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
         >
           <Pencil size={15} strokeWidth={2.2} aria-hidden="true" />

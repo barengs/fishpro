@@ -16,7 +16,7 @@ export interface ConfirmDeleteModalProps {
 export function ConfirmDeleteModal({
   open,
   title = "Konfirmasi Hapus",
-  message = "Yakin ingin menghapus data ini? Data yang sudah terhapus tidak bisa dikembalikan.",
+  message = "Hapus data ini? Data yang dihapus tidak bisa dikembalikan.",
   itemName,
   confirmLabel = "Hapus",
   cancelLabel = "Batal",

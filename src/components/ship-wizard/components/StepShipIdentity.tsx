@@ -87,7 +87,7 @@ export function StepShipIdentity({
             value={form.captain || ""}
             onChange={(e) => setForm({ ...form, captain: e.target.value })}
             options={[
-              { value: "", label: "— Tanpa Nahkoda —" },
+              { value: "", label: "— Belum ada nahkoda —" },
               ...captains.map((c) => ({
                 value: c.id,
                 label: `${c.full_name} (${c.license_number})`,

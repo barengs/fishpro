@@ -134,7 +134,7 @@ export function UserProfileBadge({
                   aria-hidden="true"
                 />
               )}
-              <span className="font-semibold">{isLoggingOut ? "Keluar..." : "Keluar dari Akun"}</span>
+              <span className="font-semibold">{isLoggingOut ? "Keluar..." : "Keluar"}</span>
             </button>
           )}
         </div>

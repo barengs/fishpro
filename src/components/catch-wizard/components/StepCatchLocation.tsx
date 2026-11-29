@@ -157,7 +157,7 @@ export function StepCatchLocation({
       <FormField
         label="Catatan lokasi"
         htmlFor="cr-desc"
-        hint="Terisi langsung saat GPS aktif, atau ketik nama perairannya sendiri."
+        hint="Otomatis terisi saat GPS aktif, atau ketik manual."
       >
         <div className="relative">
           <input
