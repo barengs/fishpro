@@ -1,841 +1,1035 @@
 import React, { useState } from "react";
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  Check,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  Mail,
-  MapPin,
-  Phone,
-  Ship,
-  User,
-} from "lucide-react";
 import { useToast } from "../../../../components/toast";
 import { authService } from "../../../../services/auth";
-import type { useCaptainState } from "../../hooks/useCaptainState";
 
 interface AuthRegisterWizardSectionProps {
   onNavigateTo: (path: string) => void;
-  onRegisterSuccess: (username: string, notice?: string) => void;
-  captain?: ReturnType<typeof useCaptainState>;
-}
-
-type RegisterRole = "captain" | "owner";
-
-const WIZARD_STEPS = [
-  { id: 1, label: "Peran" },
-  { id: 2, label: "Akun" },
-  { id: 3, label: "Kapal" },
-  { id: 4, label: "Selesai" },
-] as const;
-
-const WPP_OPTIONS = [
-  "WPPNRI 571 — Selat Malaka & Laut Andaman",
-  "WPPNRI 572 — Samudera Hindia (Barat Sumatera)",
-  "WPPNRI 573 — Samudera Hindia (Selatan Jawa–Nusa Tenggara)",
-  "WPPNRI 711 — Selat Karimata & Laut Natuna",
-  "WPPNRI 712 — Laut Jawa",
-  "WPPNRI 713 — Selat Makassar & Laut Flores",
-  "WPPNRI 714 — Teluk Tolo & Laut Banda",
-  "WPPNRI 715 — Teluk Tomini & Laut Maluku",
-  "WPPNRI 716 — Laut Sulawesi",
-  "WPPNRI 717 — Teluk Cenderawasih & Samudera Pasifik",
-  "WPPNRI 718 — Laut Aru, Laut Arafuru & Laut Timor",
-];
-
-function focusField(id: string) {
-  window.setTimeout(() => {
-    document.getElementById(id)?.focus();
-  }, 20);
+  onRegisterSuccess: (username: string) => void;
 }
 
 export function AuthRegisterWizardSection({
   onNavigateTo,
   onRegisterSuccess,
-  captain,
 }: AuthRegisterWizardSectionProps) {
   const toast = useToast();
 
   const [wizStep, setWizStep] = useState<number>(1);
-  const [role, setRole] = useState<RegisterRole>("owner");
+  const [role, setRole] = useState<"owner" | "captain">("owner");
   const [ownerType, setOwnerType] = useState<"perorangan" | "badan-usaha">("perorangan");
-  const [fullName, setFullName] = useState("");
-  const [companyName, setCompanyName] = useState("");
+  const [regFullName, setRegFullName] = useState("");
+  const [regCompanyName, setRegCompanyName] = useState("");
 
-  // Step 2: Akun
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [showPass, setShowPass] = useState(false);
-  const [showPassConfirm, setShowPassConfirm] = useState(false);
+  const [regUsername, setRegUsername] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regPasswordConfirm, setRegPasswordConfirm] = useState("");
+  const [showRegPass, setShowRegPass] = useState(false);
+  const [showRegPass2, setShowRegPass2] = useState(false);
 
-  // Step 3: Data Kapal
-  const [regNumber, setRegNumber] = useState("");
+  // Operational fields
   const [shipName, setShipName] = useState("");
+  const [shipReg, setShipReg] = useState("");
   const [homePort, setHomePort] = useState("");
   const [wpp, setWpp] = useState("WPPNRI 573");
+  const [experienceYears, setExperienceYears] = useState("5");
+  const [licenseNumber, setLicenseNumber] = useState("");
 
-  // Step 4: Konfirmasi
   const [agreeTerms, setAgreeTerms] = useState(false);
-
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [registerLoading, setRegisterLoading] = useState(false);
 
-  const clearFieldError = (key: string) => {
-    if (fieldErrors[key]) {
+  const clearFieldError = (fieldName: string) => {
+    if (fieldErrors[fieldName]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
-        delete next[key];
+        delete next[fieldName];
         return next;
       });
     }
   };
 
-  const validateCurrentStep = (step: number): boolean => {
+  // Password strength calculation
+  const passHasMinLength = regPassword.length >= 8;
+  const passHasLetter = /[a-zA-Z]/.test(regPassword);
+  const passHasNumber = /[0-9]/.test(regPassword);
+  const passHasSpecial = /[^a-zA-Z0-9]/.test(regPassword);
+
+  const getPasswordStrength = () => {
+    if (!regPassword) return { score: 0, label: "", colorClass: "", textClass: "" };
+    let score = 0;
+    if (passHasMinLength) score += 1;
+    if (passHasLetter) score += 1;
+    if (passHasNumber) score += 1;
+    if (passHasSpecial) score += 1;
+
+    if (score <= 1) return { score: 1, label: "Sangat Lemah", colorClass: "bg-red-500", textClass: "text-red-500" };
+    if (score === 2) return { score: 2, label: "Cukup", colorClass: "bg-amber-500", textClass: "text-amber-500" };
+    if (score === 3) return { score: 3, label: "Kuat", colorClass: "bg-blue-600", textClass: "text-blue-600" };
+    return { score: 4, label: "Sangat Kuat", colorClass: "bg-emerald-600", textClass: "text-emerald-600" };
+  };
+
+  const passStrength = getPasswordStrength();
+  const passwordsMatch = regPasswordConfirm.length > 0 && regPassword === regPasswordConfirm;
+  const passwordsMismatch = regPasswordConfirm.length > 0 && regPassword !== regPasswordConfirm;
+
+  const validateRegisterStep = (step: number): boolean => {
     const errors: Record<string, string> = {};
-    let firstInvalidId = "";
 
     if (step === 1) {
-      if (!fullName.trim()) {
-        errors.fullName = "Lengkapi nama lengkap Anda.";
-        firstInvalidId = firstInvalidId || "d-fullname";
+      if (!regFullName.trim()) {
+        errors.regFullName = "Isi nama lengkap Anda.";
       }
-      if (role === "owner" && ownerType === "badan-usaha" && !companyName.trim()) {
-        errors.companyName = "Isi nama perusahaan atau badan usaha Anda.";
-        firstInvalidId = firstInvalidId || "d-company";
+      if (role === "owner" && ownerType === "badan-usaha" && !regCompanyName.trim()) {
+        errors.regCompanyName = "Isi nama badan usaha atau perusahaan Anda.";
       }
     } else if (step === 2) {
-      if (!username.trim()) {
-        errors.username = "Isi nama pengguna.";
-        firstInvalidId = firstInvalidId || "d-user";
-      } else if (/\s/.test(username)) {
-        errors.username = "Nama pengguna tidak boleh memakai spasi.";
-        firstInvalidId = firstInvalidId || "d-user";
+      if (!regUsername.trim()) {
+        errors.regUsername = "Buat nama pengguna terlebih dahulu.";
+      } else if (/\s/.test(regUsername)) {
+        errors.regUsername = "Nama pengguna tidak boleh memakai spasi.";
       }
 
-      if (!/^[0-9+\-\s]{8,16}$/.test(phone.trim())) {
-        errors.phone = "Nomor telepon minimal 8 digit angka.";
-        firstInvalidId = firstInvalidId || "d-phone";
+      if (!/^\S+@\S+\.\S+$/.test(regEmail.trim())) {
+        errors.regEmail = "Masukkan alamat email yang benar (mis. nama@contoh.com).";
       }
 
-      if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-        errors.email = "Alamat email tidak valid.";
-        firstInvalidId = firstInvalidId || "d-email";
+      if (!/^[0-9+\-\s]{8,16}$/.test(regPhone.trim())) {
+        errors.regPhone = "Masukkan nomor telepon yang valid (mis. 081234567890).";
       }
 
-      if (password.length < 8) {
-        errors.password = "Kata sandi minimal 8 karakter.";
-        firstInvalidId = firstInvalidId || "d-pass";
+      if (regPassword.length < 8) {
+        errors.regPassword = "Kata sandi minimal 8 karakter.";
       }
 
-      if (password !== passwordConfirm) {
-        errors.passwordConfirm = "Kata sandi tidak sama. Ketik ulang.";
-        firstInvalidId = firstInvalidId || "d-pass2";
+      if (regPasswordConfirm !== regPassword) {
+        errors.regPasswordConfirm = "Konfirmasi kata sandi tidak sama.";
       }
     } else if (step === 3) {
-      if (!regNumber.trim()) {
-        errors.regNumber = "Isi nomor registrasi kapal.";
-        firstInvalidId = firstInvalidId || "d-reg";
+      if (role === "owner") {
+        if (!shipName.trim()) {
+          errors.shipName = "Isi nama kapal Anda.";
+        }
+        if (!shipReg.trim()) {
+          errors.shipReg = "Isi nomor registrasi kapal.";
+        }
+        if (!homePort.trim()) {
+          errors.homePort = "Isi pelabuhan pangkalan kapal.";
+        }
+        if (!wpp) {
+          errors.wpp = "Pilih wilayah tangkap (WPPNRI).";
+        }
+      } else {
+        if (experienceYears === "" || Number(experienceYears) < 0) {
+          errors.experienceYears = "Isi pengalaman berlayar dalam tahun.";
+        }
+        if (!licenseNumber.trim()) {
+          errors.licenseNumber = "Isi nomor lisensi atau buku pelaut Anda.";
+        }
       }
     } else if (step === 4) {
       if (!agreeTerms) {
-        errors.agreeTerms = "Centang persetujuan untuk melanjutkan.";
-        firstInvalidId = firstInvalidId || "d-agree";
+        errors.agreeTerms = "Centang persetujuan syarat & ketentuan untuk melanjutkan.";
       }
     }
 
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      captain?.triggerError();
-      if (firstInvalidId) focusField(firstInvalidId);
-      return false;
-    }
-
-    return true;
-  };
-
-  const handleNextStep = () => {
-    if (registerLoading || captain?.isLocked) return;
-    if (validateCurrentStep(wizStep)) {
-      setWizStep((prev) => Math.min(4, prev + 1));
-      captain?.resetToBase();
-    }
-  };
-
-  const handlePrevStep = () => {
-    if (registerLoading) return;
-    setFieldErrors({});
-    setWizStep((prev) => Math.max(1, prev - 1));
-    captain?.resetToBase();
+    return Object.keys(errors).length === 0;
   };
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (registerLoading || captain?.isLocked) return;
-
     if (wizStep < 4) {
-      handleNextStep();
+      if (validateRegisterStep(wizStep)) setWizStep(wizStep + 1);
       return;
     }
-
-    if (!validateCurrentStep(4)) return;
+    if (!validateRegisterStep(4)) return;
 
     setRegisterLoading(true);
-    captain?.triggerLoad();
-
-    const startedAt = Date.now();
     try {
       await authService.register({
-        username: username.trim(),
-        email: email.trim(),
-        password,
-        password_confirm: passwordConfirm,
-        role,
-        full_name:
-          role === "owner" && ownerType === "badan-usaha" && companyName.trim()
-            ? companyName.trim()
-            : fullName.trim(),
-        phone: phone.trim(),
-        contact_info: phone.trim(),
-        owner_type:
-          role === "owner"
-            ? ownerType === "badan-usaha"
-              ? "company"
-              : "individual"
-            : "individual",
-        ship_code: regNumber.trim() || undefined,
-        address: homePort.trim() || undefined,
+        username: regUsername.trim(),
+        email: regEmail.trim(),
+        password: regPassword,
+        password_confirm: regPasswordConfirm,
+        role: role,
+        full_name: (role === "owner" && ownerType === "badan-usaha" && regCompanyName.trim() ? regCompanyName.trim() : regFullName.trim()),
+        phone: regPhone.trim(),
+        contact_info: regPhone.trim(),
+        owner_type: role === "owner" ? (ownerType === "badan-usaha" ? "company" : "individual") : "individual",
+        ship_code: role === "owner" && shipReg.trim() ? shipReg.trim() : undefined,
+        address: role === "owner" && homePort.trim() ? homePort.trim() : undefined,
       });
 
-      const elapsed = Date.now() - startedAt;
-      const minLoadRemaining = Math.max(0, 900 - elapsed);
-
-      window.setTimeout(() => {
-        const successMsg = "Akun berhasil dibuat. Silakan masuk.";
-        toast.success(successMsg);
-        captain?.triggerSuccess(() => {
-          onRegisterSuccess(username.trim(), successMsg);
-          onNavigateTo("/login");
-        }, 1400);
-      }, minLoadRemaining);
+      toast.success("Akun berhasil dibuat. Sekarang Anda bisa masuk.");
+      onRegisterSuccess(regUsername.trim());
+      onNavigateTo("/login");
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Pendaftaran gagal. Periksa lagi data yang Anda isi.";
-      setFieldErrors({ agreeTerms: msg });
+      const msg = err instanceof Error ? err.message : "Pendaftaran gagal. Periksa lagi data yang Anda isi.";
       toast.error(msg);
-      captain?.triggerError();
+    } finally {
       setRegisterLoading(false);
-      focusField("d-agree");
     }
   };
 
-  const roleLabel = role === "captain" ? "Nahkoda" : "Pemilik kapal";
-
-  const renderFieldError = (key: string) =>
-    fieldErrors[key] ? (
-      <p className="auth-field-error" role="alert">
-        <AlertCircle size={13} className="shrink-0" aria-hidden="true" />
-        <span>{fieldErrors[key]}</span>
-      </p>
-    ) : null;
-
   return (
-    <section aria-labelledby="h-daftar">
-      <h1 id="h-daftar" className="auth-card-title">
-        Buat akun FishPro
-      </h1>
-      <p className="auth-card-sub">
-        Pilih peran Anda, lalu isi data akun.
-      </p>
+    <section className="col col-daftar" id="col-daftar" aria-labelledby="h-daftar">
+      <div className="center">
+        <div className="form-wrap">
+          <h1 id="h-daftar" tabIndex={-1}>
+            Buat akun FishPro
+          </h1>
+          <p className="lead">
+            Ikuti 4 langkah singkat untuk membuat akun FishPro.
+          </p>
 
-      <ol className="auth-stepper" aria-label="Tahapan pendaftaran">
-        {WIZARD_STEPS.map((st) => {
-          const isActive = wizStep === st.id;
-          const isDone = wizStep > st.id;
-          return (
-            <li
-              key={st.id}
-              className={`auth-step-item ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
-              aria-current={isActive ? "step" : undefined}
-            >
-              <span className="auth-step-bar" aria-hidden="true" />
-              <span className="auth-step-label">
-                {st.id}. {st.label}
+          {/* Stepper Progress Indicator */}
+          <ol className="stepper" id="wiz-stepper" aria-label="Tahapan pendaftaran">
+            <li className={`step-item ${wizStep === 1 ? "active" : wizStep > 1 ? "done" : ""}`} data-step="1">
+              <span className="step-dot">
+                <span className="step-num">1</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
               </span>
+              <span className="step-label">Identitas</span>
             </li>
-          );
-        })}
-      </ol>
-
-      <form className="auth-form" onSubmit={handleRegisterSubmit} noValidate>
-        {/* LANGKAH 1: PILIH PERAN -> TIPE KEPEMILIKAN -> NAMA */}
-        {wizStep === 1 && (
-          <>
-            <div className="auth-field">
-              <span className="auth-label" id="rg-role-label">
-                Peran
-                <span className="auth-req" aria-hidden="true">*</span>
+            <li className={`step-item ${wizStep === 2 ? "active" : wizStep > 2 ? "done" : ""}`} data-step="2">
+              <span className="step-dot">
+                <span className="step-num">2</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
               </span>
-              <div
-                className="auth-role-grid"
-                role="radiogroup"
-                aria-labelledby="rg-role-label"
-              >
-                {(
-                  [
-                    { value: "captain", label: "Nahkoda" },
-                    { value: "owner", label: "Pemilik kapal" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={role === opt.value}
-                    className={`auth-role-pill ${role === opt.value ? "selected" : ""}`}
-                    onClick={() => {
-                      setRole(opt.value);
-                      setFieldErrors({});
-                    }}
-                    onFocus={() => captain?.onTextFocus()}
-                    onBlur={() => captain?.onFieldBlur()}
-                    disabled={registerLoading}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+              <span className="step-label">Akun</span>
+            </li>
+            <li className={`step-item ${wizStep === 3 ? "active" : wizStep > 3 ? "done" : ""}`} data-step="3">
+              <span className="step-dot">
+                <span className="step-num">3</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+              <span className="step-label">Operasional</span>
+            </li>
+            <li className={`step-item ${wizStep === 4 ? "active" : ""}`} data-step="4">
+              <span className="step-dot">
+                <span className="step-num">4</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+              <span className="step-label">Konfirmasi</span>
+            </li>
+          </ol>
 
-            {role === "owner" && (
-              <div className="auth-field">
-                <span className="auth-label" id="rg-owntype-label">
-                  Tipe kepemilikan
-                  <span className="auth-req" aria-hidden="true">*</span>
-                </span>
-                <div
-                  className="auth-role-grid"
-                  role="radiogroup"
-                  aria-labelledby="rg-owntype-label"
-                >
-                  {(
-                    [
-                      { value: "perorangan", label: "Perorangan" },
-                      { value: "badan-usaha", label: "Badan usaha (PT / CV)" },
-                    ] as const
-                  ).map((opt) => (
+          <form id="form-daftar" onSubmit={handleRegisterSubmit} noValidate>
+            {/* STEP 1: IDENTITAS */}
+            <div className={`wiz-step ${wizStep === 1 ? "active" : ""}`} data-wiz="1">
+              <div className="field">
+                <label>Daftar sebagai</label>
+                <div className="role-grid" role="radiogroup" aria-label="Pilihan peran">
+                  <label
+                    className={`role-card ${role === "owner" ? "selected" : ""}`}
+                    onClick={() => setRole("owner")}
+                  >
+                    <input
+                      type="radio"
+                      name="d-role"
+                      value="owner"
+                      checked={role === "owner"}
+                      onChange={() => setRole("owner")}
+                    />
+                    <div className="role-top">
+                      <span className="role-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+                          <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
+                          <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" />
+                          <path d="M12 10v4" />
+                          <path d="M12 2v3" />
+                        </svg>
+                      </span>
+                      <span className="role-radio" aria-hidden="true" />
+                    </div>
+                    <div className="role-title">Pemilik Kapal</div>
+                    <div className="role-desc">Kelola armada, kuota &amp; PNBP</div>
+                  </label>
+
+                  <label
+                    className={`role-card ${role === "captain" ? "selected" : ""}`}
+                    onClick={() => setRole("captain")}
+                  >
+                    <input
+                      type="radio"
+                      name="d-role"
+                      value="captain"
+                      checked={role === "captain"}
+                      onChange={() => setRole("captain")}
+                    />
+                    <div className="role-top">
+                      <span className="role-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="9" />
+                          <circle cx="12" cy="12" r="2.5" />
+                          <path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M5.6 5.6l4.6 4.6M13.8 13.8l4.6 4.6M18.4 5.6l-4.6 4.6M10.2 13.8l-4.6 4.6" />
+                        </svg>
+                      </span>
+                      <span className="role-radio" aria-hidden="true" />
+                    </div>
+                    <div className="role-title">Nahkoda</div>
+                    <div className="role-desc">Catatan tangkapan &amp; kuota kapal</div>
+                  </label>
+                </div>
+              </div>
+
+              {role === "owner" && (
+                <div className="field" id="own-group">
+                  <span className="lbl" id="l-own">Tipe kepemilikan</span>
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="l-own"
+                    id="seg"
+                    className="seg"
+                  >
                     <button
-                      key={opt.value}
                       type="button"
                       role="radio"
-                      aria-checked={ownerType === opt.value}
-                      className={`auth-role-pill ${ownerType === opt.value ? "selected" : ""}`}
-                      onClick={() => {
-                        setOwnerType(opt.value);
-                        clearFieldError("companyName");
-                      }}
-                      onFocus={() => captain?.onTextFocus()}
-                      onBlur={() => captain?.onFieldBlur()}
-                      disabled={registerLoading}
+                      aria-checked={ownerType === "perorangan"}
+                      data-v="person"
+                      onClick={() => setOwnerType("perorangan")}
                     >
-                      {opt.label}
+                      Perorangan
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={ownerType === "badan-usaha"}
+                      data-v="company"
+                      onClick={() => setOwnerType("badan-usaha")}
+                    >
+                      Badan usaha (PT / CV)
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div className="auth-field">
-              <label htmlFor="d-fullname" className="auth-label">
-                {role === "owner" && ownerType === "badan-usaha"
-                  ? "Nama penanggung jawab"
-                  : "Nama lengkap"}
-                <span className="auth-req" aria-hidden="true">*</span>
-              </label>
-              <div className="auth-input-wrap">
-                <span className="auth-input-icon" aria-hidden="true">
-                  <User size={16} />
-                </span>
-                <input
-                  type="text"
-                  id="d-fullname"
-                  className={`auth-input has-icon ${fieldErrors.fullName ? "invalid" : ""}`}
-                  aria-invalid={Boolean(fieldErrors.fullName)}
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    clearFieldError("fullName");
-                  }}
-                  onFocus={() => captain?.onTextFocus()}
-                  onBlur={() => captain?.onFieldBlur()}
-                  autoComplete="name"
-                  placeholder="Contoh: Budi Santoso"
-                  disabled={registerLoading}
-                />
-              </div>
-              {renderFieldError("fullName")}
-            </div>
-
-            {role === "owner" && ownerType === "badan-usaha" && (
-              <div className="auth-field">
-                <label htmlFor="d-company" className="auth-label">
-                  Nama perusahaan (PT / CV)
-                  <span className="auth-req" aria-hidden="true">*</span>
-                </label>
-                <div className="auth-input-wrap">
-                  <span className="auth-input-icon" aria-hidden="true">
-                    <Building2 size={16} />
-                  </span>
+              <div className={`field ${fieldErrors.regFullName ? "invalid" : ""}`}>
+                <label htmlFor="d-nama">Nama lengkap</label>
+                <div className="control">
+                  <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21a8 8 0 0 1 16 0" />
+                  </svg>
                   <input
                     type="text"
-                    id="d-company"
-                    className={`auth-input has-icon ${fieldErrors.companyName ? "invalid" : ""}`}
-                    aria-invalid={Boolean(fieldErrors.companyName)}
-                    value={companyName}
+                    id="d-nama"
+                    value={regFullName}
                     onChange={(e) => {
-                      setCompanyName(e.target.value);
-                      clearFieldError("companyName");
+                      setRegFullName(e.target.value);
+                      clearFieldError("regFullName");
                     }}
-                    onFocus={() => captain?.onTextFocus()}
-                    onBlur={() => captain?.onFieldBlur()}
-                    placeholder="Contoh: PT Samudra Nusantara"
-                    disabled={registerLoading}
+                    autoComplete="name"
+                    placeholder="Contoh: Budi Santoso"
                   />
                 </div>
-                {renderFieldError("companyName")}
+                {fieldErrors.regFullName && (
+                  <p className="field-error-text">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{fieldErrors.regFullName}</span>
+                  </p>
+                )}
               </div>
-            )}
-          </>
-        )}
 
-        {/* LANGKAH 2: AKUN & KATA SANDI */}
-        {wizStep === 2 && (
-          <>
-            <div className="auth-grid-2">
-              <div className="auth-field">
-                <label htmlFor="d-user" className="auth-label">
-                  Nama pengguna
-                  <span className="auth-req" aria-hidden="true">*</span>
-                </label>
-                <div className="auth-input-wrap">
-                  <span className="auth-input-icon" aria-hidden="true">
-                    <User size={16} />
-                  </span>
+              {role === "owner" && ownerType === "badan-usaha" && (
+                <div className={`field ${fieldErrors.regCompanyName ? "invalid" : ""}`} id="wrap-perusahaan">
+                  <label htmlFor="d-perusahaan">Nama perusahaan</label>
+                  <div className="control">
+                    <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 21h18M5 21V7l8-4v18M13 21V3l6 4v14" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="d-perusahaan"
+                      value={regCompanyName}
+                      onChange={(e) => {
+                        setRegCompanyName(e.target.value);
+                        clearFieldError("regCompanyName");
+                      }}
+                      placeholder="Contoh: PT Samudera Bahari Nusantara"
+                    />
+                  </div>
+                  {fieldErrors.regCompanyName && (
+                    <p className="field-error-text">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      <span>{fieldErrors.regCompanyName}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* STEP 2: AKUN */}
+            <div className={`wiz-step ${wizStep === 2 ? "active" : ""}`} data-wiz="2">
+              <div className={`field ${fieldErrors.regUsername ? "invalid" : ""}`}>
+                <label htmlFor="d-user">Nama pengguna</label>
+                <div className="control">
+                  <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+                  </svg>
                   <input
                     type="text"
                     id="d-user"
-                    className={`auth-input has-icon ${fieldErrors.username ? "invalid" : ""}`}
-                    aria-invalid={Boolean(fieldErrors.username)}
-                    value={username}
+                    value={regUsername}
                     onChange={(e) => {
-                      setUsername(e.target.value.toLowerCase().replace(/\s+/g, ""));
-                      clearFieldError("username");
+                      setRegUsername(e.target.value);
+                      clearFieldError("regUsername");
                     }}
-                    onFocus={() => captain?.onTextFocus()}
-                    onBlur={() => captain?.onFieldBlur()}
                     autoComplete="username"
                     autoCapitalize="none"
                     spellCheck="false"
-                    placeholder="budi_samudera"
-                    disabled={registerLoading}
+                    placeholder="Contoh: budi_samudera"
                   />
                 </div>
-                {renderFieldError("username")}
+                {fieldErrors.regUsername && (
+                  <p className="field-error-text">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{fieldErrors.regUsername}</span>
+                  </p>
+                )}
               </div>
 
-              <div className="auth-field">
-                <label htmlFor="d-phone" className="auth-label">
-                  Nomor telepon
-                  <span className="auth-req" aria-hidden="true">*</span>
-                </label>
-                <div className="auth-input-wrap">
-                  <span className="auth-input-icon" aria-hidden="true">
-                    <Phone size={16} />
-                  </span>
-                  <input
-                    type="tel"
-                    id="d-phone"
-                    className={`auth-input has-icon ${fieldErrors.phone ? "invalid" : ""}`}
-                    aria-invalid={Boolean(fieldErrors.phone)}
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value);
-                      clearFieldError("phone");
-                    }}
-                    onFocus={() => captain?.onTextFocus()}
-                    onBlur={() => captain?.onFieldBlur()}
-                    autoComplete="tel"
-                    placeholder="081234567890"
-                    disabled={registerLoading}
-                  />
+              <div className="field-row">
+                <div className={`field ${fieldErrors.regEmail ? "invalid" : ""}`}>
+                  <label htmlFor="d-email">Email</label>
+                  <div className="control">
+                    <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="m3 7 9 6 9-6" />
+                    </svg>
+                    <input
+                      type="email"
+                      id="d-email"
+                      value={regEmail}
+                      onChange={(e) => {
+                        setRegEmail(e.target.value);
+                        clearFieldError("regEmail");
+                      }}
+                      autoComplete="email"
+                      placeholder="nama@contoh.com"
+                    />
+                  </div>
+                  {fieldErrors.regEmail && (
+                    <p className="field-error-text">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      <span>{fieldErrors.regEmail}</span>
+                    </p>
+                  )}
                 </div>
-                {renderFieldError("phone")}
-              </div>
-            </div>
 
-            <div className="auth-field">
-              <label htmlFor="d-email" className="auth-label">
-                Email
-                <span className="auth-req" aria-hidden="true">*</span>
-              </label>
-              <div className="auth-input-wrap">
-                <span className="auth-input-icon" aria-hidden="true">
-                  <Mail size={16} />
-                </span>
-                <input
-                  type="email"
-                  id="d-email"
-                  className={`auth-input has-icon ${fieldErrors.email ? "invalid" : ""}`}
-                  aria-invalid={Boolean(fieldErrors.email)}
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    clearFieldError("email");
-                  }}
-                  onFocus={() => captain?.onTextFocus()}
-                  onBlur={() => captain?.onFieldBlur()}
-                  autoComplete="email"
-                  placeholder="nama@contoh.com"
-                  disabled={registerLoading}
-                />
+                <div className={`field ${fieldErrors.regPhone ? "invalid" : ""}`}>
+                  <label htmlFor="d-telp">Nomor telepon</label>
+                  <div className="control">
+                    <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    <input
+                      type="tel"
+                      id="d-telp"
+                      value={regPhone}
+                      onChange={(e) => {
+                        setRegPhone(e.target.value);
+                        clearFieldError("regPhone");
+                      }}
+                      autoComplete="tel"
+                      placeholder="081234567890"
+                    />
+                  </div>
+                  {fieldErrors.regPhone && (
+                    <p className="field-error-text">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      <span>{fieldErrors.regPhone}</span>
+                    </p>
+                  )}
+                </div>
               </div>
-              {renderFieldError("email")}
-            </div>
 
-            <div className="auth-grid-2">
-              <div className="auth-field">
-                <label htmlFor="d-pass" className="auth-label">
-                  Kata sandi
-                  <span className="auth-req" aria-hidden="true">*</span>
-                </label>
-                <div className="auth-input-wrap">
-                  <span className="auth-input-icon" aria-hidden="true">
-                    <Lock size={16} />
-                  </span>
+              <div className={`field ${fieldErrors.regPassword ? "invalid" : ""}`}>
+                <label htmlFor="d-pass">Kata sandi</label>
+                <div className="control">
+                  <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
                   <input
-                    type={showPass ? "text" : "password"}
+                    type={showRegPass ? "text" : "password"}
                     id="d-pass"
-                    className={`auth-input has-icon has-toggle ${fieldErrors.password ? "invalid" : ""}`}
-                    aria-invalid={Boolean(fieldErrors.password)}
-                    value={password}
+                    value={regPassword}
                     onChange={(e) => {
-                      setPassword(e.target.value);
-                      clearFieldError("password");
+                      setRegPassword(e.target.value);
+                      clearFieldError("regPassword");
                     }}
-                    onFocus={() => captain?.onPasswordFocus(showPass)}
-                    onBlur={() => captain?.onFieldBlur()}
                     autoComplete="new-password"
-                    placeholder="Minimal 8 karakter"
-                    disabled={registerLoading}
+                    placeholder="Buat kata sandi"
                   />
                   <button
+                    className="toggle"
                     type="button"
-                    className="auth-pass-toggle"
-                    onClick={() => {
-                      const next = !showPass;
-                      setShowPass(next);
-                      captain?.onPasswordToggle(next);
-                    }}
-                    onFocus={() => captain?.onPasswordFocus(showPass)}
-                    onBlur={() => captain?.onFieldBlur()}
-                    aria-label={showPass ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                    aria-pressed={showPass}
-                    disabled={registerLoading}
+                    onClick={() => setShowRegPass(!showRegPass)}
+                    aria-label={showRegPass ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                   >
-                    {showPass ? (
-                      <EyeOff size={16} aria-hidden="true" />
+                    {showRegPass ? (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                        <line x1="2" x2="22" y1="2" y2="22" />
+                      </svg>
                     ) : (
-                      <Eye size={16} aria-hidden="true" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
                     )}
                   </button>
                 </div>
-                {renderFieldError("password")}
+
+                {fieldErrors.regPassword && (
+                  <p className="field-error-text">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{fieldErrors.regPassword}</span>
+                  </p>
+                )}
+
+                {/* 4 Bar Segment Minimalis Sesuai Desain */}
+                <div
+                  className="grid grid-cols-4 gap-2"
+                  style={{ marginTop: "12px", marginBottom: "8px" }}
+                >
+                  <div
+                    className={`h-[3px] rounded-full transition-all duration-200 ${
+                      regPassword && passStrength.score >= 1
+                        ? passStrength.colorClass
+                        : "bg-[#e2e8f0] dark:bg-[#1e293b]"
+                    }`}
+                  />
+                  <div
+                    className={`h-[3px] rounded-full transition-all duration-200 ${
+                      regPassword && passStrength.score >= 2
+                        ? passStrength.colorClass
+                        : "bg-[#e2e8f0] dark:bg-[#1e293b]"
+                    }`}
+                  />
+                  <div
+                    className={`h-[3px] rounded-full transition-all duration-200 ${
+                      regPassword && passStrength.score >= 3
+                        ? passStrength.colorClass
+                        : "bg-[#e2e8f0] dark:bg-[#1e293b]"
+                    }`}
+                  />
+                  <div
+                    className={`h-[3px] rounded-full transition-all duration-200 ${
+                      regPassword && passStrength.score >= 4
+                        ? passStrength.colorClass
+                        : "bg-[#e2e8f0] dark:bg-[#1e293b]"
+                    }`}
+                  />
+                </div>
+
+                <p className="hint" style={{ marginTop: "0px", fontSize: "13px", color: "var(--muted)" }}>
+                  Gunakan min. 8 karakter dengan huruf, angka, dan simbol.
+                </p>
               </div>
 
-              <div className="auth-field">
-                <label htmlFor="d-pass2" className="auth-label">
-                  Ulangi kata sandi
-                  <span className="auth-req" aria-hidden="true">*</span>
-                </label>
-                <div className="auth-input-wrap">
-                  <span className="auth-input-icon" aria-hidden="true">
-                    <Lock size={16} />
-                  </span>
+              <div className={`field ${fieldErrors.regPasswordConfirm ? "invalid" : ""}`}>
+                <label htmlFor="d-pass2">Ulangi kata sandi</label>
+                <div className="control">
+                  <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
                   <input
-                    type={showPassConfirm ? "text" : "password"}
+                    type={showRegPass2 ? "text" : "password"}
                     id="d-pass2"
-                    className={`auth-input has-icon has-toggle ${fieldErrors.passwordConfirm ? "invalid" : ""}`}
-                    aria-invalid={Boolean(fieldErrors.passwordConfirm)}
-                    value={passwordConfirm}
+                    value={regPasswordConfirm}
                     onChange={(e) => {
-                      setPasswordConfirm(e.target.value);
-                      clearFieldError("passwordConfirm");
+                      setRegPasswordConfirm(e.target.value);
+                      clearFieldError("regPasswordConfirm");
                     }}
-                    onFocus={() => captain?.onPasswordFocus(showPassConfirm)}
-                    onBlur={() => captain?.onFieldBlur()}
                     autoComplete="new-password"
-                    placeholder="Ketik ulang"
-                    disabled={registerLoading}
+                    placeholder="Ketik ulang kata sandi"
                   />
                   <button
+                    className="toggle"
                     type="button"
-                    className="auth-pass-toggle"
-                    onClick={() => {
-                      const next = !showPassConfirm;
-                      setShowPassConfirm(next);
-                      captain?.onPasswordToggle(next);
-                    }}
-                    onFocus={() => captain?.onPasswordFocus(showPassConfirm)}
-                    onBlur={() => captain?.onFieldBlur()}
-                    aria-label={
-                      showPassConfirm
-                        ? "Sembunyikan konfirmasi kata sandi"
-                        : "Tampilkan konfirmasi kata sandi"
-                    }
-                    aria-pressed={showPassConfirm}
-                    disabled={registerLoading}
+                    onClick={() => setShowRegPass2(!showRegPass2)}
+                    aria-label={showRegPass2 ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"}
                   >
-                    {showPassConfirm ? (
-                      <EyeOff size={16} aria-hidden="true" />
+                    {showRegPass2 ? (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                        <line x1="2" x2="22" y1="2" y2="22" />
+                      </svg>
                     ) : (
-                      <Eye size={16} aria-hidden="true" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
                     )}
                   </button>
                 </div>
-                {renderFieldError("passwordConfirm")}
+
+                {fieldErrors.regPasswordConfirm && (
+                  <p className="field-error-text">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    <span>{fieldErrors.regPasswordConfirm}</span>
+                  </p>
+                )}
+
+                {/* Password Match Status */}
+                {passwordsMatch && (
+                  <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    Kata sandi cocok
+                  </p>
+                )}
+                {passwordsMismatch && (
+                  <p className="mt-1.5 text-xs text-rose-500 dark:text-rose-400 font-medium flex items-center gap-1.5">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="15" y1="9" x2="9" y2="15" />
+                      <line x1="9" y1="9" x2="15" y2="15" />
+                    </svg>
+                    Kata sandi belum cocok
+                  </p>
+                )}
               </div>
             </div>
-          </>
-        )}
 
-        {/* LANGKAH 3: DATA KAPAL */}
-        {wizStep === 3 && (
-          <>
-            <div className="auth-grid-2">
-              <div className="auth-field">
-                <label htmlFor="d-reg" className="auth-label">
-                  Nomor registrasi kapal
-                  <span className="auth-req" aria-hidden="true">*</span>
-                </label>
-                <div className="auth-input-wrap">
-                  <span className="auth-input-icon" aria-hidden="true">
-                    <Ship size={16} />
-                  </span>
-                  <input
-                    type="text"
-                    id="d-reg"
-                    className={`auth-input has-icon ${fieldErrors.regNumber ? "invalid" : ""}`}
-                    aria-invalid={Boolean(fieldErrors.regNumber)}
-                    value={regNumber}
-                    onChange={(e) => {
-                      setRegNumber(e.target.value);
-                      clearFieldError("regNumber");
-                    }}
-                    onFocus={() => captain?.onTextFocus()}
-                    onBlur={() => captain?.onFieldBlur()}
-                    placeholder="REG-2026-0412"
-                    disabled={registerLoading}
-                  />
+            {/* STEP 3: OPERASIONAL */}
+            <div className={`wiz-step ${wizStep === 3 ? "active" : ""}`} data-wiz="3">
+              {role === "owner" ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  <div className="field-row">
+                    <div className={`field ${fieldErrors.shipName ? "invalid" : ""}`}>
+                      <label htmlFor="d-kapal">Nama kapal</label>
+                      <div className="control">
+                        <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+                          <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
+                        </svg>
+                        <input
+                          type="text"
+                          id="d-kapal"
+                          value={shipName}
+                          onChange={(e) => {
+                            setShipName(e.target.value);
+                            clearFieldError("shipName");
+                          }}
+                          placeholder="Contoh: KM Bahari 01"
+                        />
+                      </div>
+                      {fieldErrors.shipName && (
+                        <p className="field-error-text">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                          </svg>
+                          <span>{fieldErrors.shipName}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div className={`field ${fieldErrors.shipReg ? "invalid" : ""}`}>
+                      <label htmlFor="d-reg-kapal">Nomor registrasi kapal</label>
+                      <div className="control">
+                        <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="16" rx="2" />
+                          <path d="M7 8h10M7 12h10M7 16h6" />
+                        </svg>
+                        <input
+                          type="text"
+                          id="d-reg-kapal"
+                          value={shipReg}
+                          onChange={(e) => {
+                            setShipReg(e.target.value);
+                            clearFieldError("shipReg");
+                          }}
+                          placeholder="Contoh: REG-99421-ID"
+                        />
+                      </div>
+                      {fieldErrors.shipReg && (
+                        <p className="field-error-text">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                          </svg>
+                          <span>{fieldErrors.shipReg}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={`field ${fieldErrors.homePort ? "invalid" : ""}`}>
+                    <label htmlFor="d-pelabuhan">Pelabuhan pangkalan</label>
+                    <div className="control">
+                      <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      <input
+                        type="text"
+                        id="d-pelabuhan"
+                        value={homePort}
+                        onChange={(e) => {
+                          setHomePort(e.target.value);
+                          clearFieldError("homePort");
+                        }}
+                        placeholder="Contoh: Pelabuhan Muara Baru, Jakarta"
+                      />
+                    </div>
+                    {fieldErrors.homePort && (
+                      <p className="field-error-text">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{fieldErrors.homePort}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className={`field ${fieldErrors.wpp ? "invalid" : ""}`}>
+                    <label htmlFor="d-wpp">Wilayah Pengelolaan Perikanan (WPPNRI)</label>
+                    <div className="control">
+                      <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                        <path d="M2 12h20" />
+                      </svg>
+                      <select
+                        id="d-wpp"
+                        value={wpp}
+                        onChange={(e) => {
+                          setWpp(e.target.value);
+                          clearFieldError("wpp");
+                        }}
+                      >
+                        <option value="WPPNRI 571">WPPNRI 571 - Selat Malaka &amp; Laut Andaman</option>
+                        <option value="WPPNRI 572">WPPNRI 572 - Samudera Hindia (Barat Sumatera)</option>
+                        <option value="WPPNRI 573">WPPNRI 573 - Samudera Hindia (Selatan Jawa - Nusa Tenggara)</option>
+                        <option value="WPPNRI 711">WPPNRI 711 - Selat Karimata, Laut Natuna, Laut Natuna Utara</option>
+                        <option value="WPPNRI 712">WPPNRI 712 - Laut Jawa</option>
+                        <option value="WPPNRI 713">WPPNRI 713 - Selat Makassar, Teluk Bone, Laut Flores, Laut Bali</option>
+                        <option value="WPPNRI 714">WPPNRI 714 - Teluk Tolo &amp; Laut Banda</option>
+                        <option value="WPPNRI 715">WPPNRI 715 - Teluk Tomini, Laut Maluku, Laut Halmahera, Laut Seram</option>
+                        <option value="WPPNRI 716">WPPNRI 716 - Laut Sulawesi &amp; Utara Pulau Halmahera</option>
+                        <option value="WPPNRI 717">WPPNRI 717 - Teluk Cendrawasih &amp; Samudera Pasifik</option>
+                        <option value="WPPNRI 718">WPPNRI 718 - Laut Aru, Laut Arafuru, Laut Timor</option>
+                      </select>
+                      <svg className="trail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </div>
+                    {fieldErrors.wpp && (
+                      <p className="field-error-text">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{fieldErrors.wpp}</span>
+                      </p>
+                    )}
+                  </div>
                 </div>
-                {renderFieldError("regNumber")}
-              </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  <div className={`field ${fieldErrors.experienceYears ? "invalid" : ""}`}>
+                    <label htmlFor="d-pengalaman">Pengalaman berlayar (tahun)</label>
+                    <div className="control">
+                      <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <input
+                        type="number"
+                        id="d-pengalaman"
+                        min="0"
+                        max="70"
+                        step="1"
+                        value={experienceYears}
+                        onChange={(e) => {
+                          setExperienceYears(e.target.value);
+                          clearFieldError("experienceYears");
+                        }}
+                        placeholder="Contoh: 5"
+                      />
+                    </div>
+                    {fieldErrors.experienceYears && (
+                      <p className="field-error-text">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{fieldErrors.experienceYears}</span>
+                      </p>
+                    )}
+                  </div>
 
-              <div className="auth-field">
-                <label htmlFor="d-shipname" className="auth-label">
-                  Nama kapal (opsional)
-                </label>
-                <div className="auth-input-wrap">
-                  <span className="auth-input-icon" aria-hidden="true">
-                    <Ship size={16} />
-                  </span>
-                  <input
-                    type="text"
-                    id="d-shipname"
-                    className="auth-input has-icon"
-                    value={shipName}
-                    onChange={(e) => setShipName(e.target.value)}
-                    onFocus={() => captain?.onTextFocus()}
-                    onBlur={() => captain?.onFieldBlur()}
-                    placeholder="KM Bahari 01"
-                    disabled={registerLoading}
-                  />
+                  <div className={`field ${fieldErrors.licenseNumber ? "invalid" : ""}`}>
+                    <label htmlFor="d-lisensi">Nomor lisensi pelaut / buku pelaut</label>
+                    <div className="control">
+                      <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+                        <path d="M6 6h10M6 10h10" />
+                      </svg>
+                      <input
+                        type="text"
+                        id="d-lisensi"
+                        value={licenseNumber}
+                        onChange={(e) => {
+                          setLicenseNumber(e.target.value);
+                          clearFieldError("licenseNumber");
+                        }}
+                        placeholder="Contoh: 62-XXXXX-BST"
+                      />
+                    </div>
+                    {fieldErrors.licenseNumber && (
+                      <p className="field-error-text">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{fieldErrors.licenseNumber}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* STEP 4: KONFIRMASI */}
+            <div className={`wiz-step ${wizStep === 4 ? "active" : ""}`} data-wiz="4">
+              <div className="summary-box" id="d-summary" aria-label="Ringkasan data pendaftaran">
+                <div className="summary-group">
+                  <div className="summary-head">Identitas &amp; Peran</div>
+                  <div className="summary-row">
+                    <span className="summary-label">Peran Akun</span>
+                    <span className="summary-val">{role === "owner" ? "Pemilik Kapal" : "Nahkoda"}</span>
+                  </div>
+                  {role === "owner" && (
+                    <div className="summary-row">
+                      <span className="summary-label">Kepemilikan</span>
+                      <span className="summary-val">{ownerType === "badan-usaha" ? "Badan Usaha" : "Perorangan"}</span>
+                    </div>
+                  )}
+                  <div className="summary-row">
+                    <span className="summary-label">Nama Lengkap</span>
+                    <span className="summary-val">{regFullName || "—"}</span>
+                  </div>
+                  {role === "owner" && ownerType === "badan-usaha" && (
+                    <div className="summary-row">
+                      <span className="summary-label">Perusahaan</span>
+                      <span className="summary-val">{regCompanyName || "—"}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="summary-group">
+                  <div className="summary-head">Akun &amp; Kontak</div>
+                  <div className="summary-row">
+                    <span className="summary-label">Nama Pengguna</span>
+                    <span className="summary-val">{regUsername || "—"}</span>
+                  </div>
+                  <div className="summary-row">
+                    <span className="summary-label">Email</span>
+                    <span className="summary-val">{regEmail || "—"}</span>
+                  </div>
+                  <div className="summary-row">
+                    <span className="summary-label">Nomor Telepon</span>
+                    <span className="summary-val">{regPhone || "—"}</span>
+                  </div>
+                </div>
+
+                <div className="summary-group">
+                  <div className="summary-head">
+                    {role === "owner" ? "Operasional Kapal" : "Operasional Nahkoda"}
+                  </div>
+                  {role === "owner" ? (
+                    <>
+                      <div className="summary-row">
+                        <span className="summary-label">Nama Kapal</span>
+                        <span className="summary-val">{shipName || "—"}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span className="summary-label">No. Registrasi</span>
+                        <span className="summary-val">{shipReg || "—"}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span className="summary-label">Pelabuhan Pangkalan</span>
+                        <span className="summary-val">{homePort || "—"}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span className="summary-label">Wilayah Tangkap</span>
+                        <span className="summary-val">{wpp || "—"}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="summary-row">
+                        <span className="summary-label">Pengalaman Berlayar</span>
+                        <span className="summary-val">{experienceYears} Tahun</span>
+                      </div>
+                      <div className="summary-row">
+                        <span className="summary-label">No. Lisensi / Buku Pelaut</span>
+                        <span className="summary-val">{licenseNumber || "—"}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
-            </div>
 
-            <div className="auth-field">
-              <label htmlFor="d-port" className="auth-label">
-                Pelabuhan pangkalan (opsional)
-              </label>
-              <div className="auth-input-wrap">
-                <span className="auth-input-icon" aria-hidden="true">
-                  <MapPin size={16} />
-                </span>
+              <label className="check">
                 <input
-                  type="text"
-                  id="d-port"
-                  className="auth-input has-icon"
-                  value={homePort}
-                  onChange={(e) => setHomePort(e.target.value)}
-                  onFocus={() => captain?.onTextFocus()}
-                  onBlur={() => captain?.onFieldBlur()}
-                  placeholder="Muara Baru, Jakarta"
-                  disabled={registerLoading}
-                />
-              </div>
-            </div>
-
-            <div className="auth-field">
-              <label htmlFor="d-wpp" className="auth-label">
-                Wilayah pengelolaan perikanan (WPP)
-              </label>
-              <select
-                id="d-wpp"
-                className="auth-select"
-                value={wpp}
-                onChange={(e) => setWpp(e.target.value)}
-                onFocus={() => captain?.onTextFocus()}
-                onBlur={() => captain?.onFieldBlur()}
-                disabled={registerLoading}
-              >
-                {WPP_OPTIONS.map((opt) => {
-                  const code = opt.split(" — ")[0];
-                  return (
-                    <option key={code} value={code}>
-                      {opt}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-          </>
-        )}
-
-        {/* LANGKAH 4: KONFIRMASI */}
-        {wizStep === 4 && (
-          <>
-            <dl className="auth-review-list">
-              <div className="auth-review-row">
-                <dt>Peran</dt>
-                <dd>
-                  {roleLabel}
-                  {role === "owner"
-                    ? ownerType === "badan-usaha"
-                      ? " · Badan usaha"
-                      : " · Perorangan"
-                    : ""}
-                </dd>
-              </div>
-              <div className="auth-review-row">
-                <dt>Nama</dt>
-                <dd>
-                  {fullName}
-                  {role === "owner" && ownerType === "badan-usaha" && companyName
-                    ? ` (${companyName})`
-                    : ""}
-                </dd>
-              </div>
-              <div className="auth-review-row">
-                <dt>Nama pengguna</dt>
-                <dd>{username}</dd>
-              </div>
-              <div className="auth-review-row">
-                <dt>Kontak</dt>
-                <dd>
-                  {email} · {phone}
-                </dd>
-              </div>
-              <div className="auth-review-row">
-                <dt>Kapal / WPP</dt>
-                <dd>
-                  {shipName ? `${shipName} (${regNumber})` : regNumber} · {wpp}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="auth-field">
-              <label className="auth-checkbox-label">
-                <input
-                  id="d-agree"
                   type="checkbox"
-                  className="auth-checkbox"
+                  id="d-setuju"
                   checked={agreeTerms}
-                  aria-invalid={Boolean(fieldErrors.agreeTerms)}
                   onChange={(e) => {
                     setAgreeTerms(e.target.checked);
                     clearFieldError("agreeTerms");
                   }}
-                  disabled={registerLoading}
                 />
                 <span>
-                  Saya menyetujui Syarat &amp; Ketentuan serta Kebijakan Privasi FishPro.
-                  <span className="auth-req" aria-hidden="true">*</span>
+                  Saya menyetujui <a className="link" href="#syarat" onClick={(e) => e.preventDefault()}>Syarat &amp; Ketentuan</a> serta{" "}
+                  <a className="link" href="#privasi" onClick={(e) => e.preventDefault()}>Kebijakan Privasi</a> FishPro.
                 </span>
               </label>
-              {renderFieldError("agreeTerms")}
-            </div>
-          </>
-        )}
 
-        <div className="auth-wizard-actions">
-          {wizStep > 1 && (
-            <button
-              type="button"
-              className="auth-btn-secondary inline-flex items-center justify-center gap-1.5"
-              onClick={handlePrevStep}
-              disabled={registerLoading}
-            >
-              <ArrowLeft size={15} aria-hidden="true" />
-              <span>Kembali</span>
-            </button>
-          )}
-
-          {wizStep < 4 ? (
-            <button
-              type="submit"
-              className="auth-btn-primary"
-              disabled={registerLoading}
-            >
-              <span>Lanjut</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              className="auth-btn-primary"
-              disabled={registerLoading}
-            >
-              {registerLoading ? (
-                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Check size={16} aria-hidden="true" />
+              {fieldErrors.agreeTerms && (
+                <p className="field-error-text" style={{ marginTop: "8px" }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span>{fieldErrors.agreeTerms}</span>
+                </p>
               )}
-              <span>{registerLoading ? "Menyimpan..." : "Daftar"}</span>
-            </button>
-          )}
-        </div>
+            </div>
 
-        <p className="auth-switch-text">
-          Sudah punya akun?{" "}
-          <button
-            type="button"
-            className="auth-link-btn"
-            onClick={() => onNavigateTo("/login")}
-            disabled={registerLoading}
-          >
-            Masuk
-          </button>
-        </p>
-      </form>
+            {/* Navigasi Wizard */}
+            <div className={`wiz-nav ${wizStep > 1 ? "has-back" : ""}`}>
+              {wizStep > 1 && (
+                <button
+                  className="btn-secondary"
+                  type="button"
+                  onClick={() => setWizStep(wizStep - 1)}
+                  disabled={registerLoading}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4"
+                    aria-hidden="true"
+                  >
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                  <span>Kembali</span>
+                </button>
+              )}
+              {wizStep < 4 ? (
+                <button
+                  className="btn-primary"
+                  type="button"
+                  onClick={() => {
+                    if (validateRegisterStep(wizStep)) setWizStep(wizStep + 1);
+                  }}
+                >
+                  <span>Lanjut</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              ) : (
+                <button
+                  className={`btn-primary ${registerLoading ? "busy" : ""}`}
+                  type="submit"
+                  disabled={registerLoading}
+                >
+                  <span className="spinner" aria-hidden="true" />
+                  <span className="label">{registerLoading ? "Memproses..." : "Buat akun"}</span>
+                </button>
+              )}
+            </div>
+
+            <p className="switch">
+              Sudah punya akun?{" "}
+              <button
+                type="button"
+                className="link btn-text-link"
+                onClick={() => onNavigateTo("/login")}
+              >
+                Masuk di sini
+              </button>
+            </p>
+          </form>
+        </div>
+      </div>
+      <footer>
+        <span>&copy; 2026 FishPro</span>
+      </footer>
     </section>
   );
 }

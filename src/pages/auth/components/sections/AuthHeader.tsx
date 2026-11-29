@@ -10,12 +10,12 @@ export function AuthHeader({ onNavigateHome }: AuthHeaderProps) {
   const isDark = theme === "dark";
 
   return (
-    <header className="auth-hdr">
+    <div className="hdr">
       <button
         type="button"
         onClick={onNavigateHome}
-        className="auth-brand"
-        aria-label="FISHPRO, kembali ke Beranda"
+        className="brand bg-transparent border-0 p-0 cursor-pointer font-inherit text-left"
+        aria-label="FishPro"
       >
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <rect className="bg" width="32" height="32" rx="8" />
@@ -25,33 +25,31 @@ export function AuthHeader({ onNavigateHome }: AuthHeaderProps) {
             <path d="M7 21c3-2.5 5-2.5 9 0s6 2.5 9 0" />
           </g>
         </svg>
-        <span>FISHPRO</span>
+        <span>FishPro</span>
       </button>
-
-      <div className="auth-hdr-actions">
+      <div className="actions">
         <button
           type="button"
-          onClick={(e) => toggle(e)}
-          className="auth-theme-btn"
-          aria-label={isDark ? "Beralih ke mode siang" : "Beralih ke mode malam"}
-          title={isDark ? "Mode siang" : "Mode malam"}
+          onClick={toggle}
+          className="btn-theme-toggle cursor-pointer"
+          aria-label={isDark ? "Beralih ke mode terang" : "Beralih ke mode gelap"}
+          title={isDark ? "Mode terang" : "Mode gelap"}
         >
           {isDark ? (
-            <Sun size={17} strokeWidth={1.9} aria-hidden="true" />
+            <Sun size={17} strokeWidth={1.8} aria-hidden="true" />
           ) : (
-            <Moon size={17} strokeWidth={1.9} aria-hidden="true" />
+            <Moon size={17} strokeWidth={1.8} aria-hidden="true" />
           )}
         </button>
-
         <button
           type="button"
-          className="auth-home-btn"
+          className="btn-outline cursor-pointer"
           onClick={onNavigateHome}
         >
-          <Home size={16} strokeWidth={1.9} aria-hidden="true" />
+          <Home size={17} strokeWidth={1.8} aria-hidden="true" />
           <span>Beranda</span>
         </button>
       </div>
-    </header>
+    </div>
   );
 }

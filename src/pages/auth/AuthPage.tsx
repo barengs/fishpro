@@ -1,112 +1,88 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { usePageTransition } from "../../components/PageTransitionContext";
-import { useTheme } from "../../components/theme/useTheme";
-import { NightOceanBackground } from "./components/NightOceanBackground";
-import { Captain } from "./components/Captain";
 import { AuthHeader } from "./components/sections/AuthHeader";
 import { AuthLoginSection } from "./components/sections/AuthLoginSection";
 import { AuthRegisterWizardSection } from "./components/sections/AuthRegisterWizardSection";
 import { AuthResetPasswordSection } from "./components/sections/AuthResetPasswordSection";
-import {
-  useCaptainState,
-  type AuthScreenKind,
-} from "./hooks/useCaptainState";
+import { AuthPanelSection } from "./components/sections/AuthPanelSection";
 import "./authLayout.css";
-
-export type AuthView = "masuk" | "daftar" | "lupa";
 
 export function AuthPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { navigateWithTransition } = usePageTransition();
-  const { theme } = useTheme();
 
-  const currentView: AuthView =
-    location.pathname === "/register"
-      ? "daftar"
-      : location.pathname === "/reset-password"
-        ? "lupa"
-        : "masuk";
-
-  const [registeredUser, setRegisteredUser] = useState<string>("");
-  const [registeredNotice, setRegisteredNotice] = useState<string | null>(null);
-  const [resetSubScreen, setResetSubScreen] = useState<"forgot" | "reset">("forgot");
-  const [diving, setDiving] = useState(false);
-
-  const screenKind: AuthScreenKind =
-    currentView === "masuk"
-      ? "login"
-      : currentView === "daftar"
-        ? "register"
-        : resetSubScreen;
-
-  const captain = useCaptainState({ screen: screenKind });
-
-  useEffect(() => {
-    if (currentView === "masuk") document.title = "Masuk ke FishPro";
-    else if (currentView === "daftar") document.title = "Buat akun FishPro";
-    else {
-      document.title =
-        resetSubScreen === "reset"
-          ? "Atur kata sandi baru – FishPro"
-          : "Lupa kata sandi? – FishPro";
-    }
-  }, [currentView, resetSubScreen]);
-
-  const navigateToView = (path: string) => {
-    if (path !== "/login") {
-      setRegisteredNotice(null);
-    }
-    navigate(path);
+  // Determine current view from pathname
+  const getCurrentView = (): "masuk" | "daftar" | "lupa" => {
+    if (location.pathname === "/register") return "daftar";
+    if (location.pathname === "/reset-password") return "lupa";
+    return "masuk";
   };
 
-  return (
-    <div className={`auth-stage ${theme === "light" ? "is-light" : "is-dark"} ${diving ? "diving" : ""}`}>
-      <NightOceanBackground diving={diving} />
+  const currentView = getCurrentView();
 
+  // Melacak view kanan terakhir (daftar atau lupa) agar form kanan tidak berganti sebelum tertutup panel
+  const [lastRightView, setLastRightView] = useState<"daftar" | "lupa">(() => {
+    return location.pathname === "/reset-password" ? "lupa" : "daftar";
+  });
+
+  const [registeredUser, setRegisteredUser] = useState<string>("");
+
+  useEffect(() => {
+    if (currentView === "daftar" || currentView === "lupa") {
+      setLastRightView(currentView);
+    }
+  }, [currentView]);
+
+  const navigateToView = (path: string) => {
+    const isMobile = window.matchMedia("(max-width: 900px)").matches;
+    if (isMobile) {
+      // Di layar mobile, gunakan transisi tirai atas-bawah
+      navigateWithTransition(path);
+    } else {
+      // Di layar desktop, langsung navigasi URL agar transisi panel geser kiri-kanan berjalan murni tanpa tirai
+      navigate(path);
+    }
+  };
+
+  useEffect(() => {
+    // Sync document title
+    if (currentView === "masuk") document.title = "Masuk – FishPro";
+    if (currentView === "daftar") document.title = "Daftar – FishPro";
+    if (currentView === "lupa") document.title = "Lupa Kata Sandi – FishPro";
+  }, [currentView]);
+
+  return (
+    <main
+      className="auth-layout page"
+      id="page"
+      data-view={currentView}
+      data-right={lastRightView}
+    >
+      {/* Top Header */}
       <AuthHeader onNavigateHome={() => navigateWithTransition("/onboard")} />
 
-      <main className="auth-stage-main">
-        <div className="auth-stage-center">
-          <Captain state={captain.state} bubbleText={captain.bubbleText} />
+      {/* KIRI: Form Masuk */}
+      <AuthLoginSection
+        onNavigateTo={navigateToView}
+        externalLoginUser={registeredUser}
+      />
 
-          <div className="auth-glass-card">
-            {currentView === "masuk" && (
-              <AuthLoginSection
-                key={registeredUser || "login"}
-                onNavigateTo={navigateToView}
-                externalLoginUser={registeredUser}
-                statusNotice={registeredNotice}
-                onDiveStart={() => setDiving(true)}
-                captain={captain}
-              />
-            )}
+      {/* KANAN: Form Daftar (Wizard 4 Langkah) */}
+      <AuthRegisterWizardSection
+        onNavigateTo={navigateToView}
+        onRegisterSuccess={(username) => setRegisteredUser(username)}
+      />
 
-            {currentView === "daftar" && (
-              <AuthRegisterWizardSection
-                onNavigateTo={navigateToView}
-                onRegisterSuccess={(username, notice) => {
-                  setRegisteredUser(username);
-                  setRegisteredNotice(notice || "Akun berhasil dibuat. Silakan masuk.");
-                }}
-                captain={captain}
-              />
-            )}
+      {/* KANAN: Form Lupa Kata Sandi */}
+      <AuthResetPasswordSection onNavigateTo={navigateToView} />
 
-            {currentView === "lupa" && (
-              <AuthResetPasswordSection
-                onNavigateTo={navigateToView}
-                onScreenKindChange={setResetSubScreen}
-                onResetSuccess={(notice) => {
-                  setRegisteredNotice(notice || "Kata sandi diperbarui. Silakan masuk.");
-                }}
-                captain={captain}
-              />
-            )}
-          </div>
-        </div>
-      </main>
-    </div>
+      {/* PANEL SLIDING HERO QUOTE */}
+      <AuthPanelSection
+        currentView={currentView}
+        onNavigateTo={navigateToView}
+      />
+    </main>
   );
 }

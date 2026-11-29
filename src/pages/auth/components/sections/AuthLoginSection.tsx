@@ -1,33 +1,16 @@
-import React, { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, User } from "lucide-react";
+import React, { useState, useEffect } from "react";
 import { useToast } from "../../../../components/toast";
 import { authService } from "../../../../services/auth";
 import { loginSchema } from "../../../../utils/schemas";
 import { resolveSafeRedirect } from "../../../../utils";
-import type { useCaptainState } from "../../hooks/useCaptainState";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 interface AuthLoginSectionProps {
   onNavigateTo: (path: string) => void;
   externalLoginUser?: string;
-  statusNotice?: string | null;
-  onDiveStart?: () => void;
-  captain?: ReturnType<typeof useCaptainState>;
 }
 
-function focusField(id: string) {
-  window.setTimeout(() => {
-    document.getElementById(id)?.focus();
-  }, 20);
-}
-
-export function AuthLoginSection({
-  onNavigateTo,
-  externalLoginUser,
-  statusNotice,
-  onDiveStart,
-  captain,
-}: AuthLoginSectionProps) {
+export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginSectionProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const toast = useToast();
@@ -40,13 +23,20 @@ export function AuthLoginSection({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [capsLockActive, setCapsLockActive] = useState(false);
 
+  // Update loginUser if externalLoginUser changes
+  useEffect(() => {
+    if (externalLoginUser) {
+      setLoginUser(externalLoginUser);
+    }
+  }, [externalLoginUser]);
+
   const redirectTarget = searchParams.get("redirect");
 
-  const clearFieldError = (key: string) => {
-    if (fieldErrors[key]) {
+  const clearFieldError = (field: string) => {
+    if (fieldErrors[field]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
-        delete next[key];
+        delete next[field];
         return next;
       });
     }
@@ -58,24 +48,18 @@ export function AuthLoginSection({
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginLoading || captain?.isLocked) return;
+    setFieldErrors({});
 
     const errors: Record<string, string> = {};
-    let firstInvalidId = "";
-
     if (!loginUser.trim()) {
       errors.loginUser = "Isi nama pengguna atau nomor registrasi.";
-      firstInvalidId = firstInvalidId || "m-user";
     }
     if (!loginPass) {
       errors.loginPass = "Isi kata sandi akun Anda.";
-      firstInvalidId = firstInvalidId || "m-pass";
     }
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
-      captain?.triggerError();
-      focusField(firstInvalidId);
       return;
     }
 
@@ -85,235 +69,224 @@ export function AuthLoginSection({
     });
 
     if (!parsed.success) {
+      const issues = parsed.error.issues;
       const zErrors: Record<string, string> = {};
-      let firstId = "";
-      parsed.error.issues.forEach((issue) => {
+      issues.forEach((issue) => {
         const path = issue.path[0];
-        if (path === "username" && !zErrors.loginUser) {
-          zErrors.loginUser = issue.message;
-          firstId = firstId || "m-user";
-        }
-        if (path === "password" && !zErrors.loginPass) {
-          zErrors.loginPass = issue.message;
-          firstId = firstId || "m-pass";
-        }
+        if (path === "username") zErrors.loginUser = issue.message;
+        if (path === "password") zErrors.loginPass = issue.message;
       });
       setFieldErrors(zErrors);
-      captain?.triggerError();
-      focusField(firstId || "m-user");
       return;
     }
 
-    setFieldErrors({});
     setLoginLoading(true);
-    captain?.triggerLoad();
-
-    const startedAt = Date.now();
     try {
       const data = await authService.login(parsed.data);
-      const elapsed = Date.now() - startedAt;
-      const minLoadRemaining = Math.max(0, 900 - elapsed);
-
+      toast.success(`Selamat datang, ${data.username}.`);
       const targetDashboard = authService.getDashboardUrl();
       const safeRedirect = resolveSafeRedirect(redirectTarget, targetDashboard);
-
-      const reducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      window.setTimeout(() => {
-        toast.success(`Selamat datang, ${data.username}.`);
-        if (reducedMotion) {
-          captain?.triggerSuccess(() => {
-            navigate(safeRedirect, { replace: true });
-          }, 200);
-          return;
-        }
-
-        captain?.triggerSuccess(() => {
-          onDiveStart?.();
-          window.setTimeout(() => {
-            navigate(safeRedirect, { replace: true });
-          }, 650);
-        }, 750);
-      }, minLoadRemaining);
+      navigate(safeRedirect, { replace: true });
     } catch (err: unknown) {
       const message =
         err instanceof Error
           ? err.message
           : "Gagal masuk. Periksa lagi nama pengguna dan kata sandi Anda.";
+      // Tampilkan error login umum di bawah kolom kata sandi
       setFieldErrors({ loginPass: message });
       toast.error(message);
-      captain?.triggerError();
+    } finally {
       setLoginLoading(false);
-      focusField("m-pass");
     }
   };
 
-  const togglePasswordVisibility = () => {
-    const next = !showLoginPass;
-    setShowLoginPass(next);
-    captain?.onPasswordToggle(next);
-  };
-
   return (
-    <section aria-labelledby="h-masuk">
-      <h1 id="h-masuk" className="auth-card-title">
-        Masuk ke FishPro
-      </h1>
-      <p className="auth-card-sub">
-        Masuk dengan nama pengguna atau nomor registrasi.
-      </p>
+    <section className="col col-masuk" id="col-masuk" aria-labelledby="h-masuk">
+      <div className="center">
+        <div className="form-wrap">
+          <h1 id="h-masuk" tabIndex={-1}>
+            Masuk ke FishPro
+          </h1>
+          <p className="lead">
+            Masuk dengan nama pengguna atau nomor registrasi.
+          </p>
 
-      {statusNotice && (
-        <div role="status" className="auth-alert success mb-3.5">
-          <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{statusNotice}</span>
-        </div>
-      )}
-
-      <form className="auth-form" onSubmit={handleLoginSubmit} noValidate>
-        <div className="auth-field">
-          <label htmlFor="m-user" className="auth-label">
-            Nama pengguna atau nomor registrasi
-            <span className="auth-req" aria-hidden="true">*</span>
-          </label>
-          <div className="auth-input-wrap">
-            <span className="auth-input-icon" aria-hidden="true">
-              <User size={16} />
-            </span>
-            <input
-              type="text"
-              id="m-user"
-              className={`auth-input has-icon ${fieldErrors.loginUser ? "invalid" : ""}`}
-              aria-invalid={Boolean(fieldErrors.loginUser)}
-              value={loginUser}
-              onChange={(e) => {
-                setLoginUser(e.target.value);
-                clearFieldError("loginUser");
-              }}
-              onFocus={() => captain?.onTextFocus()}
-              onBlur={() => captain?.onFieldBlur()}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck="false"
-              placeholder="REG-0412 atau budi_samudera"
-              disabled={loginLoading}
-            />
-          </div>
-          {fieldErrors.loginUser && (
-            <p className="auth-field-error" role="alert">
-              <AlertCircle size={13} className="shrink-0" aria-hidden="true" />
-              <span>{fieldErrors.loginUser}</span>
-            </p>
-          )}
-        </div>
-
-        <div className="auth-field">
-          <label htmlFor="m-pass" className="auth-label">
-            Kata sandi
-            <span className="auth-req" aria-hidden="true">*</span>
-          </label>
-          <div className="auth-input-wrap">
-            <span className="auth-input-icon" aria-hidden="true">
-              <Lock size={16} />
-            </span>
-            <input
-              type={showLoginPass ? "text" : "password"}
-              id="m-pass"
-              className={`auth-input has-icon has-toggle ${fieldErrors.loginPass ? "invalid" : ""}`}
-              aria-invalid={Boolean(fieldErrors.loginPass)}
-              value={loginPass}
-              onChange={(e) => {
-                setLoginPass(e.target.value);
-                clearFieldError("loginPass");
-              }}
-              onFocus={() => captain?.onPasswordFocus(showLoginPass)}
-              onBlur={() => captain?.onFieldBlur()}
-              onKeyUp={checkCapsLock}
-              autoComplete="current-password"
-              placeholder="Masukkan kata sandi"
-              disabled={loginLoading}
-            />
-            <button
-              type="button"
-              className="auth-pass-toggle"
-              onClick={togglePasswordVisibility}
-              onFocus={() => captain?.onPasswordFocus(showLoginPass)}
-              onBlur={() => captain?.onFieldBlur()}
-              aria-label={showLoginPass ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-              aria-pressed={showLoginPass}
-              disabled={loginLoading}
-            >
-              {showLoginPass ? (
-                <EyeOff size={16} aria-hidden="true" />
-              ) : (
-                <Eye size={16} aria-hidden="true" />
+          <form id="form-masuk" onSubmit={handleLoginSubmit} noValidate>
+            <div className={`field ${fieldErrors.loginUser ? "invalid" : ""}`}>
+              <label htmlFor="m-user">Nama pengguna atau nomor registrasi</label>
+              <div className="control">
+                <svg
+                  className="lead-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
+                <input
+                  type="text"
+                  id="m-user"
+                  value={loginUser}
+                  onChange={(e) => {
+                    setLoginUser(e.target.value);
+                    clearFieldError("loginUser");
+                  }}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck="false"
+                  placeholder="REG-0412 atau budi_samudera"
+                />
+              </div>
+              {fieldErrors.loginUser && (
+                <p className="field-error-text">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span>{fieldErrors.loginUser}</span>
+                </p>
               )}
+            </div>
+
+            <div className={`field ${fieldErrors.loginPass ? "invalid" : ""}`}>
+              <label htmlFor="m-pass">Kata sandi</label>
+              <div className="control">
+                <svg
+                  className="lead-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                <input
+                  type={showLoginPass ? "text" : "password"}
+                  id="m-pass"
+                  value={loginPass}
+                  onChange={(e) => {
+                    setLoginPass(e.target.value);
+                    clearFieldError("loginPass");
+                  }}
+                  onKeyUp={checkCapsLock}
+                  onKeyDown={checkCapsLock}
+                  autoComplete="current-password"
+                  placeholder="Masukkan kata sandi"
+                  aria-describedby="m-caps"
+                />
+                <button
+                  className="toggle"
+                  type="button"
+                  onClick={() => setShowLoginPass(!showLoginPass)}
+                  aria-label={showLoginPass ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                >
+                  {showLoginPass ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                      <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                      <line x1="2" x2="22" y1="2" y2="22" />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+              {fieldErrors.loginPass && (
+                <p className="field-error-text">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span>{fieldErrors.loginPass}</span>
+                </p>
+              )}
+              <p className={`caps ${capsLockActive ? "show" : ""}`} id="m-caps" aria-live="polite">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3 4 12h4v5h8v-5h4z" />
+                  <path d="M8 21h8" />
+                </svg>
+                Caps Lock aktif
+              </p>
+            </div>
+
+            <div className="row">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />{" "}
+                Ingat saya selama 30 hari
+              </label>
+              <button
+                type="button"
+                className="link btn-text-link"
+                onClick={() => onNavigateTo("/reset-password")}
+              >
+                Lupa kata sandi?
+              </button>
+            </div>
+
+            <button className={`btn-primary ${loginLoading ? "busy" : ""}`} type="submit" disabled={loginLoading}>
+              <span className="spinner" aria-hidden="true" />
+              <span className="label">{loginLoading ? "Sedang masuk..." : "Masuk"}</span>
             </button>
-          </div>
-          {fieldErrors.loginPass && (
-            <p className="auth-field-error" role="alert">
-              <AlertCircle size={13} className="shrink-0" aria-hidden="true" />
-              <span>{fieldErrors.loginPass}</span>
+
+            <p className="switch">
+              Belum punya akun?{" "}
+              <button
+                type="button"
+                className="link btn-text-link"
+                onClick={() => onNavigateTo("/register")}
+              >
+                Daftar
+              </button>
             </p>
-          )}
-          {capsLockActive && (
-            <span className="text-xs text-amber-300 font-medium">
-              Caps Lock sedang aktif.
-            </span>
-          )}
+          </form>
         </div>
-
-        <div className="auth-row-between">
-          <label className="auth-checkbox-label">
-            <input
-              type="checkbox"
-              className="auth-checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              disabled={loginLoading}
-            />
-            <span>Ingat saya selama 30 hari</span>
-          </label>
-
-          <button
-            type="button"
-            className="auth-link-btn"
-            onClick={() => onNavigateTo("/reset-password")}
-            onMouseEnter={() => captain?.onForgotHoverOrFocus()}
-            onMouseLeave={() => captain?.onFieldBlur()}
-            onFocus={() => captain?.onForgotHoverOrFocus()}
-            onBlur={() => captain?.onFieldBlur()}
-            disabled={loginLoading}
-          >
-            Lupa kata sandi?
-          </button>
-        </div>
-
-        <button
-          type="submit"
-          className="auth-btn-primary"
-          disabled={loginLoading}
-        >
-          {loginLoading && (
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-          )}
-          <span>{loginLoading ? "Sedang masuk..." : "Masuk"}</span>
-        </button>
-
-        <p className="auth-switch-text">
-          Belum punya akun?{" "}
-          <button
-            type="button"
-            className="auth-link-btn"
-            onClick={() => onNavigateTo("/register")}
-            disabled={loginLoading}
-          >
-            Daftar sekarang
-          </button>
-        </p>
-      </form>
+      </div>
+      <footer>
+        <span>&copy; 2026 FishPro</span>
+      </footer>
     </section>
   );
 }
