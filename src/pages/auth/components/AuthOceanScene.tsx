@@ -6,6 +6,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { useTheme } from "../../../components/theme/useTheme";
 import { detectWebGLSupport } from "./onboarding/scene/types";
 import { createWaterAndSeabed } from "./onboarding/scene/waterAndSeabed";
+import { createAuthRegisterPeopleScene } from "./authHarborRegisterScene";
 
 interface AuthOceanSceneProps {
   currentView: "masuk" | "daftar" | "lupa";
@@ -109,9 +110,11 @@ function disposeObject3D(obj: THREE.Object3D) {
 export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
-  const targetLookXRef = useRef(0.3);
+  const targetCameraPosRef = useRef(new THREE.Vector3(-1.8, 3.8, 14.5));
+  const targetLookPosRef = useRef(new THREE.Vector3(0.4, 2.0, -11.5));
   const targetNightRef = useRef(theme === "dark" ? 1 : 0);
   const onThemeChangeRef = useRef<(() => void) | null>(null);
+  const onViewChangeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     targetNightRef.current = theme === "dark" ? 1 : 0;
@@ -119,9 +122,18 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
   }, [theme]);
 
   useEffect(() => {
-    if (currentView === "masuk") targetLookXRef.current = 0.35;
-    else if (currentView === "daftar") targetLookXRef.current = -0.35;
-    else targetLookXRef.current = 0.0;
+    if (currentView === "daftar") {
+      // Kamera berpindah mendekat ke dermaga & orang-orang yang sedang mendaftar
+      targetCameraPosRef.current.set(-7.8, 3.3, -1.2);
+      targetLookPosRef.current.set(-11.4, 2.2, -9.6);
+    } else if (currentView === "lupa") {
+      targetCameraPosRef.current.set(-4.8, 4.3, 8.2);
+      targetLookPosRef.current.set(-4.2, 2.0, -10.5);
+    } else {
+      targetCameraPosRef.current.set(-1.8, 3.8, 14.5);
+      targetLookPosRef.current.set(0.4, 2.0, -11.5);
+    }
+    onViewChangeRef.current?.();
   }, [currentView]);
 
   useEffect(() => {
@@ -172,8 +184,8 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
     scene.background = new THREE.Color("#0e1f4d");
 
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.2, 900);
-    camera.position.set(-1.8, 3.8, 14.5);
-    const lookTarget = new THREE.Vector3(targetLookXRef.current, 2.2, -12.0);
+    camera.position.copy(targetCameraPosRef.current);
+    const lookTarget = targetLookPosRef.current.clone();
     camera.lookAt(lookTarget);
 
     const sunDirection = new THREE.Vector3(-0.32, 0.46, -0.83).normalize();
@@ -229,6 +241,10 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
     shipAnchor.position.set(0.6, 0.0, -11.5);
     shipAnchor.rotation.y = -0.52;
     scene.add(shipAnchor);
+
+    // Dermaga pendaftaran & orang-orang yang sedang mendaftar (tujuan kamera saat Register)
+    const registerPeopleScene = createAuthRegisterPeopleScene();
+    scene.add(registerPeopleScene.group);
 
     let disposed = false;
     let shipModel: THREE.Object3D | null = null;
@@ -366,6 +382,10 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
 
     const renderStatic = () => {
       updateAtmosphere(0.8);
+      camera.position.copy(targetCameraPosRef.current);
+      lookTarget.copy(targetLookPosRef.current);
+      camera.lookAt(lookTarget);
+      registerPeopleScene.update(0.8, nightFactor);
       waterAndSeabed.update(0.8, camera.position, sunDirection, nightFactor, moonDirection);
       renderer.render(scene, camera);
     };
@@ -377,18 +397,27 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
       }
     };
 
+    onViewChangeRef.current = () => {
+      if (reducedMotion && !disposed) {
+        renderStatic();
+      }
+    };
+
     const animate = () => {
       if (disposed) return;
       const elapsed = clock.getElapsedTime();
 
       updateAtmosphere(elapsed);
       waterAndSeabed.update(elapsed, camera.position, sunDirection, nightFactor, moonDirection);
+      registerPeopleScene.update(elapsed, nightFactor);
 
       shipAnchor.position.y = Math.sin(elapsed * 1.05) * 0.14;
       shipAnchor.rotation.z = Math.sin(elapsed * 0.85 + 0.6) * 0.025;
       shipAnchor.rotation.x = Math.cos(elapsed * 0.7) * 0.014;
 
-      lookTarget.x += (targetLookXRef.current - lookTarget.x) * 0.05;
+      // Transisi movement kamera halus menuju kapal (Masuk) atau orang mendaftar (Daftar)
+      camera.position.lerp(targetCameraPosRef.current, 0.055);
+      lookTarget.lerp(targetLookPosRef.current, 0.055);
       camera.lookAt(lookTarget);
 
       renderer.render(scene, camera);
@@ -406,12 +435,15 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
     return () => {
       disposed = true;
       onThemeChangeRef.current = null;
+      onViewChangeRef.current = null;
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       if (shipModel) {
         shipAnchor.remove(shipModel);
         disposeObject3D(shipModel);
       }
+      scene.remove(registerPeopleScene.group);
+      registerPeopleScene.dispose();
       waterAndSeabed.dispose();
       skyGeo.dispose();
       skyMat.dispose();
