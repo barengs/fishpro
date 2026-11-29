@@ -7,6 +7,7 @@ import { useTheme } from "../../../components/theme/useTheme";
 import { detectWebGLSupport } from "./onboarding/scene/types";
 import { createWaterAndSeabed } from "./onboarding/scene/waterAndSeabed";
 import { createAuthRegisterPeopleScene } from "./authHarborRegisterScene";
+import { createAuthLighthouseResetScene } from "./authLighthouseResetScene";
 
 interface AuthOceanSceneProps {
   currentView: "masuk" | "daftar" | "lupa";
@@ -127,8 +128,9 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
       targetCameraPosRef.current.set(-7.8, 3.3, -1.2);
       targetLookPosRef.current.set(-11.4, 2.2, -9.6);
     } else if (currentView === "lupa") {
-      targetCameraPosRef.current.set(-4.8, 4.3, 8.2);
-      targetLookPosRef.current.set(-4.2, 2.0, -10.5);
+      // Kamera berpindah menuju mercusuar dengan sorot cahaya berputar (Lupa Sandi)
+      targetCameraPosRef.current.set(-14.2, 4.4, -3.2);
+      targetLookPosRef.current.set(-18.5, 4.2, -14.0);
     } else {
       targetCameraPosRef.current.set(-1.8, 3.8, 14.5);
       targetLookPosRef.current.set(0.4, 2.0, -11.5);
@@ -245,6 +247,10 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
     // Dermaga pendaftaran & orang-orang yang sedang mendaftar (tujuan kamera saat Register)
     const registerPeopleScene = createAuthRegisterPeopleScene();
     scene.add(registerPeopleScene.group);
+
+    // Mercusuar dengan sorot cahaya berputar (tujuan kamera saat Lupa Sandi)
+    const lighthouseResetScene = createAuthLighthouseResetScene();
+    scene.add(lighthouseResetScene.group);
 
     let disposed = false;
     let shipModel: THREE.Object3D | null = null;
@@ -386,6 +392,7 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
       lookTarget.copy(targetLookPosRef.current);
       camera.lookAt(lookTarget);
       registerPeopleScene.update(0.8, nightFactor);
+      lighthouseResetScene.update(0.8, nightFactor);
       waterAndSeabed.update(0.8, camera.position, sunDirection, nightFactor, moonDirection);
       renderer.render(scene, camera);
     };
@@ -410,6 +417,7 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
       updateAtmosphere(elapsed);
       waterAndSeabed.update(elapsed, camera.position, sunDirection, nightFactor, moonDirection);
       registerPeopleScene.update(elapsed, nightFactor);
+      lighthouseResetScene.update(elapsed, nightFactor);
 
       shipAnchor.position.y = Math.sin(elapsed * 1.05) * 0.14;
       shipAnchor.rotation.z = Math.sin(elapsed * 0.85 + 0.6) * 0.025;
@@ -444,6 +452,8 @@ export function AuthOceanScene({ currentView }: AuthOceanSceneProps) {
       }
       scene.remove(registerPeopleScene.group);
       registerPeopleScene.dispose();
+      scene.remove(lighthouseResetScene.group);
+      lighthouseResetScene.dispose();
       waterAndSeabed.dispose();
       skyGeo.dispose();
       skyMat.dispose();
