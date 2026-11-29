@@ -287,6 +287,23 @@
 }
 
 @media (min-width: 901px) {
+  .auth-layout.page {
+    height: 100vh;
+  }
+  .auth-layout .col {
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .auth-layout .center {
+    align-items: flex-start;
+  }
+  .auth-layout .form-wrap {
+    margin: auto 0;
+  }
+  .auth-layout .hdr {
+    background: linear-gradient(to bottom, var(--bg) 68%, transparent);
+  }
   .auth-layout .col-daftar,
   .auth-layout .col-lupa {
     grid-column: 2;
