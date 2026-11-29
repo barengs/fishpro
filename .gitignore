@@ -35,4 +35,9 @@ Thumbs.db
 # Kilo CLI
 .kilo/
 
+# Python cache & temporary agent state
+__pycache__/
+*.py[cod]
+.agents/
+
 /sample

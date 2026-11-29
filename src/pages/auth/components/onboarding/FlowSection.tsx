@@ -25,24 +25,26 @@ export function FlowSection() {
   }, []);
 
   return (
-    <section className="onboarding-section" id="alur">
+    <section className="onboarding-section" id="alur" aria-labelledby="alur-title">
       <div className="onboarding-wrap">
-        <h2 className="rv">Tiga tahap dari dermaga hingga tercatat resmi</h2>
-        <p className="lead rv" style={{ "--d": "0.08s" } as React.CSSProperties}>
-          Setiap kali ikan ditimbang, hasilnya langsung tersimpan utuh di FishPro. Bobot tangkapan,
-          identitas kapal, dan nominal PNBP terdata rapi tanpa risiko selisih.
-        </p>
+        <div className="section-intro-clean" data-parallax data-parallax-speed="0.14">
+          <h2 id="alur-title" className="rv">
+            Tiga tahap dari dermaga hingga tercatat resmi
+          </h2>
+          <p className="lead rv" style={{ "--d": "0.08s" } as React.CSSProperties}>
+            Setiap kali ikan ditimbang, hasilnya langsung tersimpan utuh di FishPro. Bobot tangkapan,
+            identitas kapal, dan nominal PNBP terdata rapi tanpa risiko selisih.
+          </p>
+        </div>
 
         <div className="steps" id="steps" ref={stepsRef}>
-          <div className="steps-line">
-            <svg className="steps-boat" width="28" height="18" viewBox="0 0 28 18">
-              <path d="M2 11h24l-4 6H6z" fill="#2563eb" />
-              <rect x="9" y="5" width="9" height="6" fill="#2563eb" />
-              <line x1="21" y1="1" x2="21" y2="11" stroke="#2563eb" strokeWidth="1.5" />
-            </svg>
-          </div>
+          <div className="steps-line" aria-hidden="true" />
           <div className="steps-cols">
-            <div className={`rv ${progress >= 0.04 ? "on" : ""}`}>
+            <div
+              className={`glass-panel step-card rv ${progress >= 0.04 ? "on" : ""}`}
+              data-parallax
+              data-parallax-speed="0.08"
+            >
               <div className="steps-num">1</div>
               <h3>Timbang saat bongkar muat</h3>
               <p>
@@ -50,7 +52,12 @@ export function FlowSection() {
                 angka berat ke sistem tanpa perlu tulis ulang.
               </p>
             </div>
-            <div className={`rv ${progress >= 1 / 3 + 0.04 ? "on" : ""}`} style={{ "--d": "0.1s" } as React.CSSProperties}>
+            <div
+              className={`glass-panel step-card rv ${progress >= 1 / 3 + 0.04 ? "on" : ""}`}
+              style={{ "--d": "0.1s" } as React.CSSProperties}
+              data-parallax
+              data-parallax-speed="0.16"
+            >
               <div className="steps-num">2</div>
               <h3>Kuota dan PNBP ikut terhitung</h3>
               <p>
@@ -58,7 +65,12 @@ export function FlowSection() {
                 ukuran GT kapal.
               </p>
             </div>
-            <div className={`rv ${progress >= 2 / 3 + 0.04 ? "on" : ""}`} style={{ "--d": "0.2s" } as React.CSSProperties}>
+            <div
+              className={`glass-panel step-card rv ${progress >= 2 / 3 + 0.04 ? "on" : ""}`}
+              style={{ "--d": "0.2s" } as React.CSSProperties}
+              data-parallax
+              data-parallax-speed="0.24"
+            >
               <div className="steps-num">3</div>
               <h3>Terjaga dan mudah diperiksa</h3>
               <p>
