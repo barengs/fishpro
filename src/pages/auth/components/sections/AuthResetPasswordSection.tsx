@@ -8,31 +8,31 @@ interface AuthResetPasswordSectionProps {
 export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSectionProps) {
   const toast = useToast();
 
-  const [lupaInput, setLupaInput] = useState("");
-  const [lupaSent, setLupaSent] = useState(false);
-  const [lupaLoading, setLupaLoading] = useState(false);
-  const [lupaError, setLupaError] = useState<string | null>(null);
+  const [resetInput, setResetInput] = useState("");
+  const [resetSent, setResetSent] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
-  const handleLupaSubmit = (e: React.FormEvent) => {
+  const handleResetSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLupaError(null);
-    if (!lupaInput.trim()) {
-      setLupaError("Masukkan email atau nomor registrasi Anda.");
+    setResetError(null);
+    if (!resetInput.trim()) {
+      setResetError("Masukkan email atau nomor registrasi Anda.");
       return;
     }
 
-    setLupaLoading(true);
+    setResetLoading(true);
     setTimeout(() => {
-      setLupaLoading(false);
-      setLupaSent(true);
+      setResetLoading(false);
+      setResetSent(true);
       toast.success("Tautan pemulihan sudah dikirim.");
     }, 800);
   };
 
-  const handleResendLupa = () => {
-    setLupaSent(false);
-    setLupaInput("");
-    setLupaError(null);
+  const handleResendReset = () => {
+    setResetSent(false);
+    setResetInput("");
+    setResetError(null);
   };
 
   return (
@@ -46,9 +46,9 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
             Masukkan email atau nomor registrasi untuk menerima tautan pemulihan.
           </p>
 
-          {!lupaSent ? (
-            <form id="form-lupa" onSubmit={handleLupaSubmit} noValidate>
-              <div className={`field ${lupaError ? "invalid" : ""}`}>
+          {!resetSent ? (
+            <form id="form-lupa" onSubmit={handleResetSubmit} noValidate>
+              <div className={`field ${resetError ? "invalid" : ""}`}>
                 <label htmlFor="l-email">Email atau nomor registrasi</label>
                 <div className="control">
                   <svg
@@ -67,10 +67,10 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
                   <input
                     type="text"
                     id="l-email"
-                    value={lupaInput}
+                    value={resetInput}
                     onChange={(e) => {
-                      setLupaInput(e.target.value);
-                      setLupaError(null);
+                      setResetInput(e.target.value);
+                      setResetError(null);
                     }}
                     autoComplete="username"
                     autoCapitalize="none"
@@ -78,21 +78,21 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
                     placeholder="nama@contoh.com atau REG-0412"
                   />
                 </div>
-                {lupaError && (
+                {resetError && (
                   <p className="field-error-text">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="12" cy="12" r="10" />
                       <line x1="12" y1="8" x2="12" y2="12" />
                       <line x1="12" y1="16" x2="12.01" y2="16" />
                     </svg>
-                    <span>{lupaError}</span>
+                    <span>{resetError}</span>
                   </p>
                 )}
               </div>
 
-              <button className={`btn-primary ${lupaLoading ? "busy" : ""}`} type="submit" disabled={lupaLoading}>
+              <button className={`btn-primary ${resetLoading ? "busy" : ""}`} type="submit" disabled={resetLoading}>
                 <span className="spinner" aria-hidden="true" />
-                <span className="label">{lupaLoading ? "Mengirim..." : "Kirim tautan pemulihan"}</span>
+                <span className="label">{resetLoading ? "Mengirim..." : "Kirim tautan pemulihan"}</span>
               </button>
 
               <p className="switch">
@@ -117,7 +117,7 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
               <h2 className="success-title">Tautan pemulihan sudah dikirim</h2>
               <p className="success-desc">
                 Tautan pemulihan kata sandi dikirim ke{" "}
-                <strong>{lupaInput}</strong>. Periksa kotak masuk atau folder spam Anda.
+                <strong>{resetInput}</strong>. Periksa kotak masuk atau folder spam Anda.
               </p>
               <div className="success-actions">
                 <button
@@ -128,7 +128,7 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
                 >
                   Kembali ke halaman masuk
                 </button>
-                <button className="btn-secondary" type="button" onClick={handleResendLupa}>
+                <button className="btn-secondary" type="button" onClick={handleResendReset}>
                   Kirim ulang tautan
                 </button>
               </div>
