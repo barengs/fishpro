@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useToast } from "../../../../components/toast";
 import { authService } from "../../../../services/auth";
+import { shipsService } from "../../../../services/ships";
 
 interface AuthRegisterWizardSectionProps {
   onNavigateTo: (path: string) => void;
@@ -50,6 +51,69 @@ export function AuthRegisterWizardSection({
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [registerLoading, setRegisterLoading] = useState(false);
+  const [shipRegCheck, setShipRegCheck] = useState<
+    | { status: "idle" }
+    | { status: "checking" }
+    | { status: "available" }
+    | { status: "unassigned"; shipName: string }
+    | { status: "taken"; shipName: string }
+  >({ status: "idle" });
+
+  useEffect(() => {
+    if (wizStep !== 3 || role !== "owner") return;
+    const trimmed = shipReg.trim();
+    if (trimmed.length < 3) return;
+
+    let cancelled = false;
+
+    const timer = window.setTimeout(async () => {
+      const res = await shipsService.checkRegistration(trimmed);
+      if (cancelled) return;
+
+      if (!res.exists || !res.ship) {
+        setShipRegCheck({ status: "available" });
+        return;
+      }
+
+      const foundShip = res.ship;
+      if (foundShip.name) {
+        setShipName(foundShip.name);
+        setFieldErrors((prev) => {
+          if (!prev.shipName) return prev;
+          const next = { ...prev };
+          delete next.shipName;
+          return next;
+        });
+      }
+      if (foundShip.home_port) {
+        setHomePort((prev) => prev.trim() || foundShip.home_port || "");
+      }
+
+      const hasOwner = Boolean(foundShip.has_owner ?? foundShip.owner);
+      const hasCaptain = Boolean(foundShip.has_captain ?? foundShip.captain);
+
+      if (hasOwner || hasCaptain) {
+        setShipRegCheck({ status: "taken", shipName: foundShip.name });
+        setFieldErrors((prev) => ({
+          ...prev,
+          shipReg: `No. registrasi ini sudah digunakan pada kapal "${foundShip.name}". Mohon gunakan nomor registrasi kapal milik Anda sendiri.`,
+        }));
+      } else {
+        setShipRegCheck({ status: "unassigned", shipName: foundShip.name });
+        setFieldErrors((prev) => {
+          if (!prev.shipReg) return prev;
+          const next = { ...prev };
+          delete next.shipReg;
+          return next;
+        });
+      }
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [shipReg, wizStep, role]);
 
   const clearFieldError = (fieldName: string) => {
     if (fieldErrors[fieldName]) {
@@ -124,6 +188,8 @@ export function AuthRegisterWizardSection({
         }
         if (!shipReg.trim()) {
           errors.shipReg = "Isi nomor registrasi kapal.";
+        } else if (shipRegCheck.status === "taken") {
+          errors.shipReg = `No. registrasi ini sudah digunakan pada kapal "${shipRegCheck.shipName}". Mohon gunakan nomor registrasi kapal milik Anda sendiri.`;
         }
         if (!homePort.trim()) {
           errors.homePort = "Isi pelabuhan pangkalan kapal.";
@@ -725,8 +791,12 @@ export function AuthRegisterWizardSection({
                           id="d-reg-kapal"
                           value={shipReg}
                           onChange={(e) => {
-                            setShipReg(e.target.value);
+                            const val = e.target.value;
+                            setShipReg(val);
                             clearFieldError("shipReg");
+                            setShipRegCheck(
+                              val.trim().length >= 3 ? { status: "checking" } : { status: "idle" }
+                            );
                           }}
                           placeholder="Contoh: REG-99421-ID"
                         />
@@ -739,6 +809,21 @@ export function AuthRegisterWizardSection({
                             <line x1="12" y1="16" x2="12.01" y2="16" />
                           </svg>
                           <span>{fieldErrors.shipReg}</span>
+                        </p>
+                      )}
+                      {!fieldErrors.shipReg && shipRegCheck.status === "checking" && (
+                        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                          Memeriksa ketersediaan nomor registrasi kapal...
+                        </p>
+                      )}
+                      {!fieldErrors.shipReg && shipRegCheck.status === "unassigned" && (
+                        <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                          Kapal "{shipRegCheck.shipName}" ditemukan dan belum memiliki pemilik maupun nahkoda.
+                        </p>
+                      )}
+                      {!fieldErrors.shipReg && shipRegCheck.status === "available" && (
+                        <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                          Nomor registrasi tersedia untuk didaftarkan.
                         </p>
                       )}
                     </div>

@@ -199,12 +199,40 @@ export const shipsService = {
   /**
    * GET /api/ships/check-ship/?registration_number={reg}
    */
-  async checkRegistration(
-    reg: string,
-  ): Promise<{ exists: boolean; ship?: Ship }> {
-    return apiClient<{ exists: boolean; ship?: Ship }>(
-      `${API_ENDPOINTS.SHIPS.CHECK_REGISTRATION}?registration_number=${encodeURIComponent(reg)}`,
-    );
+  async checkRegistration(reg: string): Promise<{
+    exists: boolean;
+    message?: string;
+    ship?: {
+      id: number;
+      name: string;
+      registration_number: string;
+      home_port?: string;
+      owner: string | null;
+      captain: string | null;
+      has_owner: boolean;
+      has_captain: boolean;
+    };
+  }> {
+    try {
+      return await apiClient<{
+        exists: boolean;
+        message?: string;
+        ship?: {
+          id: number;
+          name: string;
+          registration_number: string;
+          home_port?: string;
+          owner: string | null;
+          captain: string | null;
+          has_owner: boolean;
+          has_captain: boolean;
+        };
+      }>(
+        `${API_ENDPOINTS.SHIPS.CHECK_REGISTRATION}?registration_number=${encodeURIComponent(reg)}`,
+      );
+    } catch {
+      return { exists: false };
+    }
   },
 
   /**
