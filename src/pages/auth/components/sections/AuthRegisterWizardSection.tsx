@@ -76,19 +76,6 @@ export function AuthRegisterWizardSection({
       }
 
       const foundShip = res.ship;
-      if (foundShip.name) {
-        setShipName(foundShip.name);
-        setFieldErrors((prev) => {
-          if (!prev.shipName) return prev;
-          const next = { ...prev };
-          delete next.shipName;
-          return next;
-        });
-      }
-      if (foundShip.home_port) {
-        setHomePort((prev) => prev.trim() || foundShip.home_port || "");
-      }
-
       const hasOwner = Boolean(foundShip.has_owner ?? foundShip.owner);
       const hasCaptain = Boolean(foundShip.has_captain ?? foundShip.captain);
 
@@ -96,9 +83,22 @@ export function AuthRegisterWizardSection({
         setShipRegCheck({ status: "taken", shipName: foundShip.name });
         setFieldErrors((prev) => ({
           ...prev,
-          shipReg: `No. registrasi ini sudah digunakan pada kapal "${foundShip.name}". Mohon gunakan nomor registrasi kapal milik Anda sendiri.`,
+          shipReg:
+            "No. registrasi ini sudah digunakan di kapal lain. Mohon gunakan nomor registrasi milik Anda sendiri.",
         }));
       } else {
+        if (foundShip.name) {
+          setShipName(foundShip.name);
+          setFieldErrors((prev) => {
+            if (!prev.shipName) return prev;
+            const next = { ...prev };
+            delete next.shipName;
+            return next;
+          });
+        }
+        if (foundShip.home_port) {
+          setHomePort((prev) => prev.trim() || foundShip.home_port || "");
+        }
         setShipRegCheck({ status: "unassigned", shipName: foundShip.name });
         setFieldErrors((prev) => {
           if (!prev.shipReg) return prev;
@@ -189,7 +189,8 @@ export function AuthRegisterWizardSection({
         if (!shipReg.trim()) {
           errors.shipReg = "Isi nomor registrasi kapal.";
         } else if (shipRegCheck.status === "taken") {
-          errors.shipReg = `No. registrasi ini sudah digunakan pada kapal "${shipRegCheck.shipName}". Mohon gunakan nomor registrasi kapal milik Anda sendiri.`;
+          errors.shipReg =
+            "No. registrasi ini sudah digunakan di kapal lain. Mohon gunakan nomor registrasi milik Anda sendiri.";
         }
         if (!homePort.trim()) {
           errors.homePort = "Isi pelabuhan pangkalan kapal.";
@@ -823,7 +824,7 @@ export function AuthRegisterWizardSection({
                       )}
                       {!fieldErrors.shipReg && shipRegCheck.status === "available" && (
                         <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                          Nomor registrasi tersedia untuk didaftarkan.
+                          Nomor registrasi belum terdaftar dan tersedia untuk didaftarkan.
                         </p>
                       )}
                     </div>
