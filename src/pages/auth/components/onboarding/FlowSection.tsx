@@ -27,8 +27,8 @@ export function FlowSection() {
   return (
     <section className="onboarding-section" id="alur" aria-labelledby="alur-title">
       <div className="onboarding-wrap">
-        <div className="section-intro-clean" data-parallax data-parallax-speed="0.14">
-          <h2 id="alur-title" className="rv">
+        <div className="section-intro-clean">
+          <h2 id="alur-title">
             Dari timbangan sampai laporan resmi
           </h2>
         </div>
@@ -36,35 +36,21 @@ export function FlowSection() {
         <div className="steps" id="steps" ref={stepsRef}>
           <div className="steps-line" aria-hidden="true" />
           <div className="steps-cols">
-            <div
-              className={`glass-panel step-card rv ${progress >= 0.04 ? "on" : ""}`}
-              data-parallax
-              data-parallax-speed="0.08"
-            >
+            <div className={`glass-panel step-card ${progress >= 0.04 ? "on" : ""}`}>
               <div className="steps-num">1</div>
               <h3>Timbang saat bongkar muat</h3>
               <p>
                 Berat ikan dari timbangan digital di pelabuhan masuk ke sistem secara otomatis.
               </p>
             </div>
-            <div
-              className={`glass-panel step-card rv ${progress >= 1 / 3 + 0.04 ? "on" : ""}`}
-              style={{ "--d": "0.1s" } as React.CSSProperties}
-              data-parallax
-              data-parallax-speed="0.16"
-            >
+            <div className={`glass-panel step-card ${progress >= 1 / 3 + 0.04 ? "on" : ""}`}>
               <div className="steps-num">2</div>
               <h3>Kuota dan PNBP dihitung</h3>
               <p>
                 Sisa kuota diperbarui, dan PNBP dihitung dari berat ikan serta GT kapal.
               </p>
             </div>
-            <div
-              className={`glass-panel step-card rv ${progress >= 2 / 3 + 0.04 ? "on" : ""}`}
-              style={{ "--d": "0.2s" } as React.CSSProperties}
-              data-parallax
-              data-parallax-speed="0.24"
-            >
+            <div className={`glass-panel step-card ${progress >= 2 / 3 + 0.04 ? "on" : ""}`}>
               <div className="steps-num">3</div>
               <h3>Data tidak bisa diubah</h3>
               <p>

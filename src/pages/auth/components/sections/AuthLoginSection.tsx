@@ -82,7 +82,10 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
 
     setLoginLoading(true);
     try {
-      const data = await authService.login(parsed.data);
+      const data = await authService.login({
+        ...parsed.data,
+        remember_me: rememberMe,
+      });
       toast.success(`Selamat datang, ${data.username}.`);
       const targetDashboard = authService.getDashboardUrl();
       const safeRedirect = resolveSafeRedirect(redirectTarget, targetDashboard);
@@ -255,7 +258,7 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
                 />{" "}
-                Ingat saya selama 30 hari
+                Ingat saya di perangkat ini
               </label>
               <button
                 type="button"

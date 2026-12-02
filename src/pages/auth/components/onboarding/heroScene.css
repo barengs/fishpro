@@ -298,15 +298,16 @@
 }
 
 .onboarding-btn.pri {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #ffffff;
-  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+  background: #ffffff;
+  border-color: rgba(255, 255, 255, 0.92);
+  color: #1d4ed8;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
 }
 
 .onboarding-btn.pri:hover {
-  background: var(--brand-h);
-  border-color: var(--brand-h);
+  background: #eff6ff;
+  border-color: #ffffff;
+  color: #1e40af;
 }
 
 /* Hero Section (Left column clear of right-side 3D ship & dock) */
@@ -317,6 +318,324 @@
   align-items: center;
   padding: 112px 0 84px;
   color: #ffffff;
+  overflow: hidden;
+}
+
+/* Lightweight 2D SVG Backdrop with smooth underwater scroll dive */
+.hero-art-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  --scroll-dive: 0;
+}
+
+.hero-art-backdrop.is-fixed {
+  position: fixed;
+}
+
+.hero-underwater-layer {
+  position: absolute;
+  inset: 0;
+  opacity: calc(0.15 + var(--scroll-dive, 0) * 0.85);
+  transform: translate3d(0, calc((1 - var(--scroll-dive, 0)) * 12px), 0);
+  will-change: transform, opacity;
+}
+
+.hero-surface-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, calc(var(--scroll-dive, 0) * -100vh), 0);
+  opacity: calc(1 - clamp(0, (var(--scroll-dive, 0) - 0.15) * 1.45, 1));
+  will-change: transform, opacity;
+}
+
+.hero-underwater-rays {
+  opacity: calc(1 - var(--scroll-dive, 0) * 0.55);
+}
+
+.hero-fish-school {
+  animation: heroFishSwim 14s ease-in-out infinite alternate;
+}
+
+.hero-bubbles {
+  animation: heroBubbleRise 9s ease-in-out infinite;
+}
+
+.hero-seabed-shape {
+  transform: translate3d(0, calc((1 - var(--scroll-dive, 0)) * 90px), 0);
+}
+
+.hero-art-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-art-scrim {
+  position: absolute;
+  inset: 0;
+  transition: background 0.9s ease;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 13, 28, 0.68) 0%,
+      rgba(5, 13, 28, 0.36) 44%,
+      rgba(5, 13, 28, 0.06) 76%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(5, 13, 28, 0.22) 0%,
+      rgba(5, 13, 28, 0) 35%,
+      rgba(5, 13, 28, 0.28) 100%
+    );
+}
+
+.hero-art-backdrop.is-day .hero-art-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 28, 64, 0.44) 0%,
+      rgba(8, 28, 64, 0.16) 42%,
+      rgba(8, 28, 64, 0) 70%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 28, 64, 0.12) 0%,
+      rgba(8, 28, 64, 0) 38%,
+      rgba(7, 48, 86, 0.18) 100%
+    );
+}
+
+/* Transisi Siang <-> Malam: matahari & bulan naik/turun dari cakrawala */
+.hero-sky-night-overlay,
+.hero-water-night-overlay,
+.hero-stars-layer,
+.hero-clouds-layer {
+  transition: opacity 0.9s ease;
+}
+
+.hero-art-backdrop.is-day .hero-sky-night-overlay,
+.hero-art-backdrop.is-day .hero-water-night-overlay,
+.hero-art-backdrop.is-day .hero-stars-layer {
+  opacity: 0;
+}
+
+.hero-art-backdrop.is-night .hero-sky-night-overlay,
+.hero-art-backdrop.is-night .hero-water-night-overlay,
+.hero-art-backdrop.is-night .hero-stars-layer {
+  opacity: 1;
+}
+
+.hero-art-backdrop.is-day .hero-clouds-layer {
+  opacity: 1;
+}
+
+.hero-art-backdrop.is-night .hero-clouds-layer {
+  opacity: 0;
+}
+
+@keyframes heroFishSwim {
+  0% {
+    transform: translate3d(-18px, 0, 0);
+  }
+  100% {
+    transform: translate3d(24px, -10px, 0);
+  }
+}
+
+@keyframes heroBubbleRise {
+  0%, 100% {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+    opacity: 0.42;
+  }
+}
+
+.hero-ship-bob {
+  transform-origin: 920px 510px;
+  animation: heroShipBob 5.5s ease-in-out infinite;
+}
+
+.hero-wave-back {
+  animation: heroWaveDrift 18s linear infinite;
+}
+
+.hero-wave-mid {
+  animation: heroWaveDrift 13s linear infinite reverse;
+}
+
+.hero-wave-front {
+  animation: heroWaveDrift 10s linear infinite;
+}
+
+.hero-art-clouds {
+  animation: heroCloudDrift 26s ease-in-out infinite alternate;
+}
+
+@keyframes heroShipBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes heroWaveDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-180px, 0, 0);
+  }
+}
+
+@keyframes heroCloudDrift {
+  0% {
+    transform: translate3d(-14px, 0, 0);
+  }
+  100% {
+    transform: translate3d(18px, 0, 0);
+  }
+}
+
+/* Aktivitas penimbangan IoT & suasana pelabuhan */
+.hero-iot-led {
+  animation: heroIotBlink 1.8s ease-in-out infinite;
+}
+
+.hero-iot-signal {
+  opacity: 0;
+  animation: heroIotSignal 2.4s ease-out infinite;
+}
+
+.hero-iot-signal-1 {
+  animation-delay: 0s;
+}
+
+.hero-iot-signal-2 {
+  animation-delay: 0.45s;
+}
+
+.hero-iot-signal-3 {
+  animation-delay: 0.9s;
+}
+
+.hero-crate-weigh {
+  transform-origin: 175px 65px;
+  animation: heroCrateWeigh 6s ease-in-out infinite;
+}
+
+.hero-officer-check {
+  transform-origin: 126px 84px;
+  animation: heroOfficerCheck 4.2s ease-in-out infinite;
+}
+
+.hero-worker-move {
+  animation: heroWorkerMove 5.4s ease-in-out infinite alternate;
+}
+
+.hero-seagulls {
+  animation: heroSeagullGlide 16s ease-in-out infinite alternate;
+}
+
+@keyframes heroIotBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes heroIotSignal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes heroCrateWeigh {
+  0%, 100% {
+    transform: translate3d(-12px, -5px, 0) rotate(-3deg);
+    opacity: 0.92;
+  }
+  25%, 70% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  86% {
+    transform: translate3d(6px, -3px, 0) rotate(2deg);
+    opacity: 0.96;
+  }
+}
+
+@keyframes heroOfficerCheck {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  40%, 60% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes heroWorkerMove {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(14px, -2px, 0);
+  }
+}
+
+@keyframes heroSeagullGlide {
+  0% {
+    transform: translate3d(-24px, 4px, 0);
+  }
+  50% {
+    transform: translate3d(12px, -8px, 0);
+  }
+  100% {
+    transform: translate3d(42px, 2px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ship-bob,
+  .hero-wave-back,
+  .hero-wave-mid,
+  .hero-wave-front,
+  .hero-art-clouds,
+  .hero-fish-school,
+  .hero-bubbles,
+  .hero-iot-led,
+  .hero-iot-signal,
+  .hero-crate-weigh,
+  .hero-officer-check,
+  .hero-worker-move,
+  .hero-seagulls {
+    animation: none;
+  }
+  .hero-celestial-sun,
+  .hero-celestial-moon,
+  .hero-sky-night-overlay,
+  .hero-water-night-overlay,
+  .hero-stars-layer,
+  .hero-clouds-layer {
+    transition: none;
+  }
 }
 
 .hero-grid {
@@ -413,22 +732,14 @@
   text-shadow: 0 2px 20px rgba(5, 13, 28, 0.88);
 }
 
-.rv {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--d, 0s);
-}
-
+.rv,
 .rv.in {
   opacity: 1;
   transform: none;
 }
 
-/* Parallax text wrapper driven smoothly via CSS var --parallax-y */
 [data-parallax] {
-  transform: translate3d(0, var(--parallax-y, 0px), 0);
-  will-change: transform;
+  transform: none;
 }
 
 /* Steps (Tiga Tahap) */

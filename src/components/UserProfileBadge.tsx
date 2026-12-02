@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Loader2, LogOut, User } from "lucide-react";
-import { RoleBadge } from "./RoleBadge";
 
 interface UserProfileBadgeProps {
   initials: string;
@@ -16,8 +15,6 @@ export function UserProfileBadge({
   initials,
   name,
   role,
-  rawRole,
-  avatarBg: _avatarBg,
   onLogout,
   isLoggingOut: externalLoggingOut,
 }: UserProfileBadgeProps) {
@@ -93,9 +90,6 @@ export function UserProfileBadge({
           <div className="px-3 py-2 border-b border-[#E5E7EB] dark:border-slate-800 mb-1">
             <div className="text-[13px] font-semibold text-ink dark:text-white truncate">
               {name}
-            </div>
-            <div className="mt-1">
-              <RoleBadge role={rawRole || role} size="sm" />
             </div>
           </div>
           <a

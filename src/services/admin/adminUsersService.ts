@@ -6,6 +6,17 @@ import type {
   RegisterRegulatorPayload,
 } from "./types";
 
+export interface PendingAccountItem {
+  id: number;
+  username: string;
+  email: string;
+  role: "owner" | "captain" | string;
+  full_name: string;
+  detail: string;
+  is_active: boolean;
+  date_joined: string | null;
+}
+
 export const adminUsersService = {
   /**
    * GET /api/admin/admin-users/ - Daftar semua pengguna admin
@@ -44,6 +55,36 @@ export const adminUsersService = {
     return apiClient(`${API_ENDPOINTS.ADMIN.ADMIN_USERS}register_regulator/`, {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+  },
+
+  /**
+   * GET /api/admin/admin-users/pending-accounts/ - Daftar akun pemilik/nahkoda untuk verifikasi
+   */
+  async getPendingAccounts(): Promise<PendingAccountItem[]> {
+    const data = await apiClient<{ results: PendingAccountItem[] }>(
+      `${API_ENDPOINTS.ADMIN.ADMIN_USERS}pending-accounts/`,
+    );
+    return data.results || [];
+  },
+
+  /**
+   * POST /api/admin/admin-users/{id}/set-active/ - Aktifkan/nonaktifkan akun dan kirim email notifikasi
+   */
+  async setAccountActive(
+    id: number,
+    isActive: boolean,
+    reason?: string,
+  ): Promise<{
+    message: string;
+    user_id: number;
+    username: string;
+    is_active: boolean;
+    email_sent: boolean;
+  }> {
+    return apiClient(`${API_ENDPOINTS.ADMIN.ADMIN_USERS}${id}/set-active/`, {
+      method: "POST",
+      body: JSON.stringify({ is_active: isActive, reason }),
     });
   },
 };

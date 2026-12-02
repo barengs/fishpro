@@ -197,14 +197,86 @@ export const shipsService = {
   },
 
   /**
-   * GET /api/ships/check-ship/?registration_number={reg}
+   * GET /api/ships/check-ship/?registration_number={reg}&role={role}
    */
   async checkRegistration(
     reg: string,
-  ): Promise<{ exists: boolean; ship?: Ship }> {
-    return apiClient<{ exists: boolean; ship?: Ship }>(
-      `${API_ENDPOINTS.SHIPS.CHECK_REGISTRATION}?registration_number=${encodeURIComponent(reg)}`,
-    );
+    role: "owner" | "captain" = "owner",
+  ): Promise<{
+    exists: boolean;
+    status?: "available" | "unassigned" | "taken";
+    message?: string;
+    ship?: {
+      id: number;
+      name: string;
+      registration_number: string;
+      home_port?: string;
+      owner: string | null;
+      captain: string | null;
+      has_owner: boolean;
+      has_captain: boolean;
+      owner_has_account?: boolean;
+      captain_has_account?: boolean;
+    };
+  }> {
+    try {
+      return await apiClient<{
+        exists: boolean;
+        status?: "available" | "unassigned" | "taken";
+        message?: string;
+        ship?: {
+          id: number;
+          name: string;
+          registration_number: string;
+          home_port?: string;
+          owner: string | null;
+          captain: string | null;
+          has_owner: boolean;
+          has_captain: boolean;
+          owner_has_account?: boolean;
+          captain_has_account?: boolean;
+        };
+      }>(
+        `${API_ENDPOINTS.SHIPS.CHECK_REGISTRATION}?registration_number=${encodeURIComponent(reg)}&role=${encodeURIComponent(role)}`,
+      );
+    } catch {
+      return { exists: false };
+    }
+  },
+
+  /**
+   * GET /api/ships/check-captain/?license_number={licenseNumber}
+   */
+  async checkCaptainLicense(licenseNumber: string): Promise<{
+    exists: boolean;
+    status?: "available" | "unassigned" | "taken";
+    message?: string;
+    captain?: {
+      id: number;
+      full_name: string;
+      license_number: string;
+      years_of_experience?: number | null;
+      has_account: boolean;
+    };
+  }> {
+    try {
+      return await apiClient<{
+        exists: boolean;
+        status?: "available" | "unassigned" | "taken";
+        message?: string;
+        captain?: {
+          id: number;
+          full_name: string;
+          license_number: string;
+          years_of_experience?: number | null;
+          has_account: boolean;
+        };
+      }>(
+        `${API_ENDPOINTS.SHIPS.CHECK_CAPTAIN}?license_number=${encodeURIComponent(licenseNumber)}`,
+      );
+    } catch {
+      return { exists: false };
+    }
   },
 
   /**

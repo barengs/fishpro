@@ -81,9 +81,12 @@ export const authService = {
       },
     );
 
-    if (data.token) {
+    if (data.token && !data.pending_verification) {
       localStorage.setItem("token", data.token);
       localStorage.setItem("auth_token", data.token);
+      if (data.refresh_token) {
+        localStorage.setItem("refresh_token", data.refresh_token);
+      }
       localStorage.setItem("user_as", data.role);
       localStorage.setItem(
         "user",

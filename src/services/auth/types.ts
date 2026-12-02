@@ -1,6 +1,7 @@
 export interface LoginCredentials {
   username: string;
   password: string;
+  remember_me?: boolean;
 }
 
 export interface UserProfile {
@@ -51,11 +52,17 @@ export interface RegisterPayload {
   contact_info?: string;
   address?: string;
   ship_code?: string;
+  license_number?: string;
+  years_of_experience?: number;
   owner_type?: "individual" | "company";
 }
 
 export interface RegisterResponse {
-  token: string;
+  token?: string;
+  refresh_token?: string;
+  pending_verification?: boolean;
+  is_active?: boolean;
+  message?: string;
   user_id: number;
   username: string;
   role: string;

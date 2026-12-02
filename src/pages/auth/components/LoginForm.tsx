@@ -67,7 +67,10 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
     setLoading(true);
 
     try {
-      const data = await authService.login(parsed.data);
+      const data = await authService.login({
+        ...parsed.data,
+        remember_me: rememberMe,
+      });
 
       toast.success(`Selamat datang, ${data.username}.`);
 
@@ -249,7 +252,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
             className="w-4 h-4 rounded border-gray-300 dark:border-slate-700 accent-brand-600 cursor-pointer"
           />
           <span className="text-[12.5px] font-medium text-inkSoft dark:text-slate-300">
-            Ingat saya selama 30 hari
+            Ingat saya di perangkat ini
           </span>
         </label>
         <Link
