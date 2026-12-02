@@ -12,12 +12,12 @@ export function FaqSection() {
   return (
     <section className="onboarding-section" id="tanya" aria-labelledby="tanya-title">
       <div className="onboarding-wrap faqs-layout">
-        <div className="section-intro-clean" data-parallax data-parallax-speed="0.12">
-          <h2 id="tanya-title" className="rv">
+        <div className="section-intro-clean">
+          <h2 id="tanya-title">
             Pertanyaan umum
           </h2>
         </div>
-        <div className="glass-panel faq-list-glass rv" id="faq" data-parallax data-parallax-speed="0.22">
+        <div className="glass-panel faq-list-glass" id="faq">
           <div className={`faq-item ${openIndex === 0 ? "open" : ""}`}>
             <button
               type="button"

@@ -6,14 +6,14 @@ export function RolesSection() {
   return (
     <section className="onboarding-section section-alt" id="peran" aria-labelledby="peran-title">
       <div className="onboarding-wrap">
-        <div className="section-intro-clean" data-parallax data-parallax-speed="0.12">
-          <h2 id="peran-title" className="rv">
+        <div className="section-intro-clean">
+          <h2 id="peran-title">
             Tampilan sesuai peran Anda
           </h2>
         </div>
 
-        <div className="glass-panel roles-panel" data-parallax data-parallax-speed="0.2">
-          <div className="role-row rv">
+        <div className="glass-panel roles-panel">
+          <div className="role-row">
             <div>
               <h3>Nahkoda</h3>
               <small>Nahkoda &amp; awak kapal</small>
@@ -32,7 +32,7 @@ export function RolesSection() {
             </button>
           </div>
 
-          <div className="role-row rv">
+          <div className="role-row">
             <div>
               <h3>Pemilik Kapal</h3>
               <small>Pengusaha &amp; pengelola armada</small>
@@ -51,7 +51,7 @@ export function RolesSection() {
             </button>
           </div>
 
-          <div className="role-row rv">
+          <div className="role-row">
             <div>
               <h3>Pengawas Perikanan</h3>
               <small>Syahbandar &amp; petugas pelabuhan</small>

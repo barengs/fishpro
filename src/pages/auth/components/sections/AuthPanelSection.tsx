@@ -1,8 +1,4 @@
-import { lazy, Suspense } from "react";
-
-const AuthOceanScene = lazy(() =>
-  import("../AuthOceanScene").then((m) => ({ default: m.AuthOceanScene })),
-);
+import { AuthOceanArt2D } from "../AuthOceanArt2D";
 
 interface AuthPanelSectionProps {
   currentView: "masuk" | "daftar" | "lupa";
@@ -16,23 +12,7 @@ export function AuthPanelSection({ currentView, onNavigateTo }: AuthPanelSection
       id="panel"
       aria-label="Tentang FishPro"
     >
-      <Suspense
-        fallback={
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 1,
-              pointerEvents: "none",
-              background:
-                "linear-gradient(180deg, #091a3e 0%, #173a7a 46%, #1f4f94 64%, #0b2452 100%)",
-            }}
-          />
-        }
-      >
-        <AuthOceanScene currentView={currentView} />
-      </Suspense>
+      <AuthOceanArt2D currentView={currentView} />
 
       <div className={`copy ${currentView === "masuk" ? "" : "off"}`} id="copy-masuk">
         <p className="quote">Timbangan, armada, dan izin kapal dalam satu sistem.</p>

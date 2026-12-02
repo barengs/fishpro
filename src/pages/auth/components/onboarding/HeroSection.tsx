@@ -6,7 +6,7 @@ export function HeroSection() {
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="onboarding-wrap hero-grid">
-        <div className="hero-copy" data-parallax data-parallax-speed="0.18">
+        <div className="hero-copy">
           <h1 id="hero-title">
             Laporkan hasil tangkapan dari dermaga
           </h1>
