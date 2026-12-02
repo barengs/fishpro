@@ -305,7 +305,7 @@ export function AuthRegisterWizardSection({
 
     setRegisterLoading(true);
     try {
-      await authService.register({
+      const res = await authService.register({
         username: regUsername.trim(),
         email: regEmail.trim(),
         password: regPassword,
@@ -321,7 +321,14 @@ export function AuthRegisterWizardSection({
         address: role === "owner" && homePort.trim() ? homePort.trim() : undefined,
       });
 
-      toast.success("Akun berhasil dibuat. Sekarang Anda bisa masuk.");
+      if (res.pending_verification) {
+        toast.success(
+          res.message ||
+            "Pendaftaran berhasil dikirim. Akun Anda saat ini dinonaktifkan sementara menunggu verifikasi admin; pemberitahuan akan dikirim ke email Anda.",
+        );
+      } else {
+        toast.success("Akun berhasil dibuat. Sekarang Anda bisa masuk.");
+      }
       onRegisterSuccess(regUsername.trim());
       onNavigateTo("/login");
     } catch (err: unknown) {

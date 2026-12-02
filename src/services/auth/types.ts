@@ -58,7 +58,11 @@ export interface RegisterPayload {
 }
 
 export interface RegisterResponse {
-  token: string;
+  token?: string;
+  refresh_token?: string;
+  pending_verification?: boolean;
+  is_active?: boolean;
+  message?: string;
   user_id: number;
   username: string;
   role: string;
