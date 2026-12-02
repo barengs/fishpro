@@ -44,6 +44,7 @@ export const API_ENDPOINTS = {
   SHIPS: {
     LIST: `${API_BASE_URL}/api/ships/ships/`,
     CHECK_REGISTRATION: `${API_BASE_URL}/api/ships/check-ship/`,
+    CHECK_CAPTAIN: `${API_BASE_URL}/api/ships/check-captain/`,
     AI_RECOMMENDATIONS: `${API_BASE_URL}/api/ships/ai-recommendations/`,
     PREDICT_QUOTA: `${API_BASE_URL}/api/ships/predict-quota/`,
     REGULATOR_MANUAL_QUOTA: `${API_BASE_URL}/api/ships/regulator/manual-quota/`,

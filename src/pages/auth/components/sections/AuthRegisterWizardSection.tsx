@@ -54,9 +54,16 @@ export function AuthRegisterWizardSection({
   const [shipRegCheck, setShipRegCheck] = useState<
     | { status: "idle" }
     | { status: "checking" }
-    | { status: "available" }
-    | { status: "unassigned"; shipName: string }
-    | { status: "taken"; shipName: string }
+    | { status: "available"; message?: string }
+    | { status: "unassigned"; shipName: string; message?: string }
+    | { status: "taken"; shipName: string; message?: string }
+  >({ status: "idle" });
+  const [captainCheck, setCaptainCheck] = useState<
+    | { status: "idle" }
+    | { status: "checking" }
+    | { status: "available"; message?: string }
+    | { status: "unassigned"; fullName: string; message?: string }
+    | { status: "taken"; fullName: string; message?: string }
   >({ status: "idle" });
 
   useEffect(() => {
@@ -67,24 +74,29 @@ export function AuthRegisterWizardSection({
     let cancelled = false;
 
     const timer = window.setTimeout(async () => {
-      const res = await shipsService.checkRegistration(trimmed);
+      const res = await shipsService.checkRegistration(trimmed, role);
       if (cancelled) return;
 
       if (!res.exists || !res.ship) {
-        setShipRegCheck({ status: "available" });
+        setShipRegCheck({ status: "available", message: res.message });
         return;
       }
 
       const foundShip = res.ship;
-      const hasOwner = Boolean(foundShip.has_owner ?? foundShip.owner);
-      const hasCaptain = Boolean(foundShip.has_captain ?? foundShip.captain);
+      const ownerHasAccount = Boolean(foundShip.owner_has_account);
+      const captainHasAccount = Boolean(foundShip.captain_has_account);
+      const isTaken =
+        res.status === "taken" ||
+        (!res.status && (role === "owner" ? ownerHasAccount : captainHasAccount));
 
-      if (hasOwner || hasCaptain) {
-        setShipRegCheck({ status: "taken", shipName: foundShip.name });
+      if (isTaken) {
+        const msg =
+          res.message ||
+          "No. registrasi ini sudah digunakan di kapal lain. Mohon gunakan nomor registrasi milik Anda sendiri.";
+        setShipRegCheck({ status: "taken", shipName: foundShip.name, message: msg });
         setFieldErrors((prev) => ({
           ...prev,
-          shipReg:
-            "No. registrasi ini sudah digunakan di kapal lain. Mohon gunakan nomor registrasi milik Anda sendiri.",
+          shipReg: msg,
         }));
       } else {
         if (foundShip.name) {
@@ -99,7 +111,11 @@ export function AuthRegisterWizardSection({
         if (foundShip.home_port) {
           setHomePort((prev) => prev.trim() || foundShip.home_port || "");
         }
-        setShipRegCheck({ status: "unassigned", shipName: foundShip.name });
+        setShipRegCheck({
+          status: "unassigned",
+          shipName: foundShip.name,
+          message: res.message,
+        });
         setFieldErrors((prev) => {
           if (!prev.shipReg) return prev;
           const next = { ...prev };
@@ -114,6 +130,64 @@ export function AuthRegisterWizardSection({
       window.clearTimeout(timer);
     };
   }, [shipReg, wizStep, role]);
+
+  useEffect(() => {
+    if (wizStep !== 3 || role !== "captain") return;
+    const trimmed = licenseNumber.trim();
+    if (trimmed.length < 3) return;
+
+    let cancelled = false;
+
+    const timer = window.setTimeout(async () => {
+      const res = await shipsService.checkCaptainLicense(trimmed);
+      if (cancelled) return;
+
+      if (!res.exists || !res.captain) {
+        setCaptainCheck({ status: "available", message: res.message });
+        return;
+      }
+
+      const foundCaptain = res.captain;
+      const isTaken = res.status === "taken" || foundCaptain.has_account;
+
+      if (isTaken) {
+        const msg =
+          res.message ||
+          "Akun resmi nahkoda untuk nomor lisensi ini sudah aktif. Silakan masuk atau gunakan nomor lisensi milik Anda sendiri.";
+        setCaptainCheck({ status: "taken", fullName: foundCaptain.full_name, message: msg });
+        setFieldErrors((prev) => ({
+          ...prev,
+          licenseNumber: msg,
+        }));
+      } else {
+        if (foundCaptain.full_name) {
+          setRegFullName((prev) => prev.trim() || foundCaptain.full_name);
+        }
+        if (
+          typeof foundCaptain.years_of_experience === "number" &&
+          foundCaptain.years_of_experience >= 0
+        ) {
+          setExperienceYears(String(foundCaptain.years_of_experience));
+        }
+        setCaptainCheck({
+          status: "unassigned",
+          fullName: foundCaptain.full_name,
+          message: res.message,
+        });
+        setFieldErrors((prev) => {
+          if (!prev.licenseNumber) return prev;
+          const next = { ...prev };
+          delete next.licenseNumber;
+          return next;
+        });
+      }
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [licenseNumber, wizStep, role]);
 
   const clearFieldError = (fieldName: string) => {
     if (fieldErrors[fieldName]) {
@@ -190,6 +264,7 @@ export function AuthRegisterWizardSection({
           errors.shipReg = "Isi nomor registrasi kapal.";
         } else if (shipRegCheck.status === "taken") {
           errors.shipReg =
+            shipRegCheck.message ||
             "No. registrasi ini sudah digunakan di kapal lain. Mohon gunakan nomor registrasi milik Anda sendiri.";
         }
         if (!homePort.trim()) {
@@ -204,6 +279,10 @@ export function AuthRegisterWizardSection({
         }
         if (!licenseNumber.trim()) {
           errors.licenseNumber = "Isi nomor lisensi atau buku pelaut Anda.";
+        } else if (captainCheck.status === "taken") {
+          errors.licenseNumber =
+            captainCheck.message ||
+            "Akun resmi nahkoda untuk nomor lisensi ini sudah aktif. Silakan masuk atau gunakan nomor lisensi milik Anda sendiri.";
         }
       }
     } else if (step === 4) {
@@ -237,6 +316,8 @@ export function AuthRegisterWizardSection({
         contact_info: regPhone.trim(),
         owner_type: role === "owner" ? (ownerType === "badan-usaha" ? "company" : "individual") : "individual",
         ship_code: role === "owner" && shipReg.trim() ? shipReg.trim() : undefined,
+        license_number: role === "captain" && licenseNumber.trim() ? licenseNumber.trim() : undefined,
+        years_of_experience: role === "captain" ? Number(experienceYears) || 0 : undefined,
         address: role === "owner" && homePort.trim() ? homePort.trim() : undefined,
       });
 
@@ -819,12 +900,14 @@ export function AuthRegisterWizardSection({
                       )}
                       {!fieldErrors.shipReg && shipRegCheck.status === "unassigned" && (
                         <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                          Kapal "{shipRegCheck.shipName}" ditemukan dan belum memiliki pemilik maupun nahkoda.
+                          {shipRegCheck.message ||
+                            `Kapal "${shipRegCheck.shipName}" ditemukan dan belum memiliki pemilik maupun nahkoda.`}
                         </p>
                       )}
                       {!fieldErrors.shipReg && shipRegCheck.status === "available" && (
                         <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                          Nomor registrasi belum terdaftar dan tersedia untuk didaftarkan.
+                          {shipRegCheck.message ||
+                            "Nomor registrasi belum terdaftar dan tersedia untuk didaftarkan."}
                         </p>
                       )}
                     </div>
@@ -963,8 +1046,12 @@ export function AuthRegisterWizardSection({
                         id="d-lisensi"
                         value={licenseNumber}
                         onChange={(e) => {
-                          setLicenseNumber(e.target.value);
+                          const val = e.target.value;
+                          setLicenseNumber(val);
                           clearFieldError("licenseNumber");
+                          setCaptainCheck(
+                            val.trim().length >= 3 ? { status: "checking" } : { status: "idle" }
+                          );
                         }}
                         placeholder="Contoh: 62-XXXXX-BST"
                       />
@@ -977,6 +1064,23 @@ export function AuthRegisterWizardSection({
                           <line x1="12" y1="16" x2="12.01" y2="16" />
                         </svg>
                         <span>{fieldErrors.licenseNumber}</span>
+                      </p>
+                    )}
+                    {!fieldErrors.licenseNumber && captainCheck.status === "checking" && (
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        Memeriksa nomor lisensi nahkoda...
+                      </p>
+                    )}
+                    {!fieldErrors.licenseNumber && captainCheck.status === "unassigned" && (
+                      <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                        {captainCheck.message ||
+                          `Profil nahkoda "${captainCheck.fullName}" ditemukan dan akun login belum aktif.`}
+                      </p>
+                    )}
+                    {!fieldErrors.licenseNumber && captainCheck.status === "available" && (
+                      <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                        {captainCheck.message ||
+                          "Nomor lisensi belum terdaftar di sistem dan akan dibuatkan profil baru."}
                       </p>
                     )}
                   </div>

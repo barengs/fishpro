@@ -52,6 +52,8 @@ export interface RegisterPayload {
   contact_info?: string;
   address?: string;
   ship_code?: string;
+  license_number?: string;
+  years_of_experience?: number;
   owner_type?: "individual" | "company";
 }
 
