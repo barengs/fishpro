@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity, ArrowUpRight } from "lucide-react";
-import { Skeleton } from "../../../components/ui/Skeleton";
-import type { FishCatch } from "../../../services/catches";
-import type { ScaleReading } from "../../../services/iot";
+import { Skeleton } from "../ui/Skeleton";
+import type { FishCatch } from "../../services/catches";
+import type { ScaleReading } from "../../services/iot";
 
 interface IotCatchesTrendCardProps {
   catches: FishCatch[];
@@ -13,6 +13,10 @@ interface IotCatchesTrendCardProps {
   activeScalesCount: number;
   totalBlocks: number;
   loading?: boolean;
+  title?: string;
+  detailTo?: string | null;
+  detailLabel?: string;
+  stat4Label?: string;
 }
 
 interface DayBucket {
@@ -51,6 +55,10 @@ export function IotCatchesTrendCard({
   activeScalesCount,
   totalBlocks,
   loading = false,
+  title = "Aktivitas Tangkapan & IoT",
+  detailTo = "/admin/scales",
+  detailLabel = "Lihat semua",
+  stat4Label = "Blok Ledger",
 }: IotCatchesTrendCardProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
@@ -123,17 +131,19 @@ export function IotCatchesTrendCard({
             <Activity size={15} strokeWidth={2} aria-hidden="true" />
           </span>
           <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
-            Aktivitas Tangkapan &amp; IoT
+            {title}
           </h2>
         </div>
 
-        <Link
-          to="/admin/scales"
-          className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
-        >
-          <span>Lihat semua</span>
-          <ArrowUpRight size={13} aria-hidden="true" />
-        </Link>
+        {detailTo && (
+          <Link
+            to={detailTo}
+            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
+          >
+            <span>{detailLabel}</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       {loading ? (
@@ -313,7 +323,7 @@ export function IotCatchesTrendCard({
                 {totalBlocks}
               </div>
               <div className="text-[11px] text-subtext dark:text-slate-400 truncate">
-                Blok Ledger
+                {stat4Label}
               </div>
             </div>
           </div>

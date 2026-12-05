@@ -51,6 +51,9 @@ export default defineConfig({
           ) {
             return 'shared-ui';
           }
+          if (id.includes('/src/components/dashboard/')) {
+            return 'shared-dashboard';
+          }
           if (
             id.includes('/src/utils/') ||
             id.includes('/src/services/') ||

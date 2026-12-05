@@ -1,45 +1,76 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Globe } from "lucide-react";
-import { Skeleton } from "../../../components/ui/Skeleton";
-import type { AdminDashboardData } from "../../../services/dashboard/types";
-import { formatWeight } from "../../../utils";
+import { ArrowUpRight, Globe, type LucideIcon } from "lucide-react";
+import { Skeleton } from "../ui/Skeleton";
+import type { AdminDashboardData } from "../../services/dashboard/types";
+import { formatWeight } from "../../utils";
+
+export interface VerticalBarPoint {
+  label: string;
+  shortLabel: string;
+  value: number;
+  metaText?: string;
+}
 
 interface WppVerticalBarChartProps {
-  distribution: AdminDashboardData["wpp_distribution"];
+  distribution?: AdminDashboardData["wpp_distribution"];
+  customBars?: VerticalBarPoint[];
   loading?: boolean;
+  title?: string;
+  Icon?: LucideIcon;
+  detailTo?: string | null;
+  detailLabel?: string;
+  emptyMessage?: string;
+  valueFormatter?: (value: number) => string;
+  axisFormatter?: (value: number) => string;
 }
+
+const defaultAxisFormatter = (val: number) => {
+  if (val === 0) return "0";
+  if (val >= 1000) return `${(val / 1000).toFixed(val >= 10000 ? 0 : 1)}t`;
+  return `${Math.round(val)}`;
+};
 
 /**
  * Vertical purple bar chart styled after DropX's "Site Traffic" panel,
- * visualizing national catch volume across active WPP zones.
+ * visualizing catch volume across active WPP zones or custom series.
  */
 export function WppVerticalBarChart({
-  distribution,
+  distribution = [],
+  customBars,
   loading = false,
+  title = "Distribusi Wilayah (WPP)",
+  Icon = Globe,
+  detailTo = "/admin/areas",
+  detailLabel = "Detail",
+  emptyMessage = "Belum ada distribusi tangkapan per wilayah WPP.",
+  valueFormatter = formatWeight,
+  axisFormatter = defaultAxisFormatter,
 }: WppVerticalBarChartProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
-  const bars = [...distribution]
-    .filter((d) => Number(d.total_volume_kg) > 0)
-    .sort((a, b) => Number(b.total_volume_kg) - Number(a.total_volume_kg))
-    .slice(0, 7)
-    .map((d) => {
-      const cleanCode = String(d.wpp_code)
-        .toUpperCase()
-        .replace(/WPP|NRI|-|\s+/g, "")
-        .trim();
-      return {
-        label: cleanCode ? `WPP ${cleanCode}` : d.wpp_name,
-        shortLabel: cleanCode || d.wpp_code || "WPP",
-        fullName: d.wpp_name || `WPP ${cleanCode}`,
-        volumeKg: Number(d.total_volume_kg) || 0,
-        txCount: d.transaction_count || 0,
-      };
-    });
+  const bars: VerticalBarPoint[] =
+    customBars !== undefined
+      ? customBars.filter((b) => Number(b.value) > 0).slice(0, 7)
+      : [...distribution]
+          .filter((d) => Number(d.total_volume_kg) > 0)
+          .sort((a, b) => Number(b.total_volume_kg) - Number(a.total_volume_kg))
+          .slice(0, 7)
+          .map((d) => {
+            const cleanCode = String(d.wpp_code)
+              .toUpperCase()
+              .replace(/WPP|NRI|-|\s+/g, "")
+              .trim();
+            return {
+              label: cleanCode ? `WPP ${cleanCode}` : d.wpp_name,
+              shortLabel: cleanCode || d.wpp_code || "WPP",
+              value: Number(d.total_volume_kg) || 0,
+              metaText: `${d.transaction_count || 0} log`,
+            };
+          });
 
-  const maxKg = Math.max(...bars.map((b) => b.volumeKg), 100);
-  const niceMax = Math.ceil(maxKg * 1.15);
+  const maxVal = Math.max(...bars.map((b) => b.value), 100);
+  const niceMax = Math.ceil(maxVal * 1.15);
 
   const svgW = 420;
   const svgH = 235;
@@ -51,31 +82,27 @@ export function WppVerticalBarChart({
   const plotH = svgH - padT - padB;
   const yTicks = [0, niceMax * 0.33, niceMax * 0.66, niceMax];
 
-  const formatAxisWeight = (kg: number) => {
-    if (kg === 0) return "0";
-    if (kg >= 1000) return `${(kg / 1000).toFixed(kg >= 10000 ? 0 : 1)}t`;
-    return `${Math.round(kg)}`;
-  };
-
   return (
     <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl shadow-subtle flex flex-col justify-between h-full">
       <div className="px-5 pt-5 pb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#7C5DFA] dark:text-indigo-400 flex items-center justify-center shrink-0">
-            <Globe size={15} strokeWidth={2} aria-hidden="true" />
+            <Icon size={15} strokeWidth={2} aria-hidden="true" />
           </span>
           <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
-            Distribusi Wilayah (WPP)
+            {title}
           </h2>
         </div>
 
-        <Link
-          to="/admin/areas"
-          className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
-        >
-          <span>Detail</span>
-          <ArrowUpRight size={13} aria-hidden="true" />
-        </Link>
+        {detailTo && (
+          <Link
+            to={detailTo}
+            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
+          >
+            <span>{detailLabel}</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       <div className="px-4 pb-4 pt-1 flex-1 flex items-center justify-center">
@@ -85,7 +112,7 @@ export function WppVerticalBarChart({
           </div>
         ) : bars.length === 0 ? (
           <div className="py-16 text-center text-[13px] text-subtext dark:text-slate-400">
-            Belum ada distribusi tangkapan per wilayah WPP.
+            {emptyMessage}
           </div>
         ) : (
           <div className="w-full relative">
@@ -112,7 +139,7 @@ export function WppVerticalBarChart({
                       textAnchor="end"
                       className="fill-[#9CA3AF] text-[10.5px] font-sans tabular-nums"
                     >
-                      {formatAxisWeight(tick)}
+                      {axisFormatter(tick)}
                     </text>
                   </g>
                 );
@@ -122,7 +149,7 @@ export function WppVerticalBarChart({
                 const slotW = plotW / bars.length;
                 const barW = Math.min(34, slotW * 0.56);
                 const x = padL + idx * slotW + (slotW - barW) / 2;
-                const barH = Math.max(4, (bar.volumeKg / niceMax) * plotH);
+                const barH = Math.max(4, (bar.value / niceMax) * plotH);
                 const y = padT + plotH - barH;
                 const isHover = hoverIdx === idx;
 
@@ -170,10 +197,11 @@ export function WppVerticalBarChart({
                 className="absolute top-2 -translate-x-1/2 pointer-events-none bg-[#0f172a] dark:bg-slate-100 text-white dark:text-slate-900 px-3 py-1.5 rounded-lg shadow-lg text-center whitespace-nowrap z-20"
               >
                 <div className="text-[11px] opacity-80 leading-tight">
-                  {bars[hoverIdx].label} · {bars[hoverIdx].txCount} log
+                  {bars[hoverIdx].label}
+                  {bars[hoverIdx].metaText ? ` · ${bars[hoverIdx].metaText}` : ""}
                 </div>
                 <div className="text-[13px] font-bold tabular-nums leading-tight mt-0.5">
-                  {formatWeight(bars[hoverIdx].volumeKg)}
+                  {valueFormatter(bars[hoverIdx].value)}
                 </div>
               </div>
             )}

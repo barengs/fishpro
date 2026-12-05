@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import {
   Activity,
   ArrowUpRight,
-  BarChart3,
   ClipboardList,
   Cpu,
   Fish,
@@ -12,111 +11,45 @@ import {
   Scale,
   Ship,
   ShoppingBag,
-  Users,
+  type LucideIcon,
 } from "lucide-react";
-import { Skeleton } from "../../../components/ui/Skeleton";
-import type { BlockchainBlock } from "../../../services/blockchain/types";
-import type { FishCatch } from "../../../services/catches";
-import type { AdminDashboardData } from "../../../services/dashboard/types";
-import type { ScaleReading } from "../../../services/iot";
-import type { Ship as ShipType } from "../../../services/ships";
-import { formatNumber, formatRupiah, formatWeight } from "../../../utils";
+import { Skeleton } from "../ui/Skeleton";
+import type { BlockchainBlock } from "../../services/blockchain/types";
+import type { FishCatch } from "../../services/catches";
+import type { AdminDashboardData } from "../../services/dashboard/types";
+import type { ScaleReading } from "../../services/iot";
+import type { Ship as ShipType } from "../../services/ships";
+import { formatNumber, formatRupiah, formatWeight } from "../../utils";
 
 /* -------------------------------------------------------------------------- */
-/* Row 2: 6 Quick Access Module Cards (Analytics / CRM / E-commerce style)    */
-/* -------------------------------------------------------------------------- */
-
-const QUICK_MODULES = [
-  {
-    title: "Armada Kapal",
-    subtitle: "Registrasi & SIPI",
-    to: "/admin/ships",
-    Icon: Ship,
-    iconBg: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
-  },
-  {
-    title: "Timbangan IoT",
-    subtitle: "Live dermaga",
-    to: "/admin/scales",
-    Icon: Scale,
-    iconBg: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
-  },
-  {
-    title: "Tangkapan",
-    subtitle: "Laporan & volume",
-    to: "/admin/catches",
-    Icon: ClipboardList,
-    iconBg: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
-  },
-  {
-    title: "Kuota & PNBP",
-    subtitle: "Kuota, tarif & AI",
-    to: "/admin/quota",
-    Icon: BarChart3,
-    iconBg: "bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400",
-  },
-  {
-    title: "Blockchain",
-    subtitle: "Audit & ledger",
-    to: "/admin/blockchain",
-    Icon: Link2,
-    iconBg: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
-  },
-  {
-    title: "Pengguna",
-    subtitle: "Staf & nahkoda",
-    to: "/admin/users",
-    Icon: Users,
-    iconBg: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
-  },
-];
-
-export function QuickModulesGrid() {
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-      {QUICK_MODULES.map((m) => (
-        <Link
-          key={m.to}
-          to={m.to}
-          className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-4 flex flex-col items-center text-center no-underline transition-all duration-150 hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-500/50 shadow-subtle group"
-        >
-          <span
-            className={`w-9 h-9 rounded-lg flex items-center justify-center mb-2.5 transition-transform duration-150 group-hover:scale-105 ${m.iconBg}`}
-            aria-hidden="true"
-          >
-            <m.Icon size={17} strokeWidth={1.9} />
-          </span>
-          <span className="text-[13px] font-semibold text-ink dark:text-white leading-tight">
-            {m.title}
-          </span>
-          <span className="text-[11px] text-subtext dark:text-slate-400 mt-1 truncate max-w-full">
-            {m.subtitle}
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Row 5 Left: Performa Kuota Kapal (DropX Course Performance table style)    */
+/* Performa Kuota Kapal (DropX Course Performance table style)                */
 /* -------------------------------------------------------------------------- */
 
 interface ShipQuotaPerformanceCardProps {
   ships: ShipType[];
-  criticalShips: AdminDashboardData["critical_quota_ships"];
+  criticalShips?: AdminDashboardData["critical_quota_ships"];
   loading?: boolean;
+  title?: string;
+  detailTo?: string | null;
+  detailLabel?: string;
 }
 
 export function ShipQuotaPerformanceCard({
   ships,
-  criticalShips,
+  criticalShips = [],
   loading = false,
+  title = "Performa Kuota Kapal",
+  detailTo = "/admin/ships",
+  detailLabel = "Lihat kapal",
 }: ShipQuotaPerformanceCardProps) {
   const rows =
     ships.length > 0
       ? [...ships]
-          .filter((s) => s.current_year_quota && typeof s.current_year_quota.quota_percentage === "number")
+          .filter(
+            (s) =>
+              s.current_year_quota &&
+              typeof s.current_year_quota.quota_percentage === "number",
+          )
           .sort(
             (a, b) =>
               (a.current_year_quota?.quota_percentage ?? 100) -
@@ -145,17 +78,19 @@ export function ShipQuotaPerformanceCard({
               <Ship size={15} strokeWidth={2} aria-hidden="true" />
             </span>
             <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
-              Performa Kuota Kapal
+              {title}
             </h2>
           </div>
 
-          <Link
-            to="/admin/ships"
-            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
-          >
-            <span>Lihat kapal</span>
-            <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
+          {detailTo && (
+            <Link
+              to={detailTo}
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
+            >
+              <span>{detailLabel}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         {loading ? (
@@ -220,12 +155,15 @@ export function ShipQuotaPerformanceCard({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Row 5 Right: Progres Wilayah WPP (DropX Project Progress multi-color bars) */
+/* Progres Wilayah WPP (DropX Project Progress multi-color gradient bars)     */
 /* -------------------------------------------------------------------------- */
 
 interface WppProgressListCardProps {
   distribution: AdminDashboardData["wpp_distribution"];
   loading?: boolean;
+  title?: string;
+  detailTo?: string | null;
+  detailLabel?: string;
 }
 
 const PROGRESS_BAR_GRADIENTS = [
@@ -239,6 +177,9 @@ const PROGRESS_BAR_GRADIENTS = [
 export function WppProgressListCard({
   distribution,
   loading = false,
+  title = "Kontribusi Wilayah WPP",
+  detailTo = "/admin/areas",
+  detailLabel = "Lihat semua",
 }: WppProgressListCardProps) {
   const sorted = [...distribution]
     .filter((d) => Number(d.total_volume_kg) > 0)
@@ -259,17 +200,19 @@ export function WppProgressListCard({
               <FolderKanban size={15} strokeWidth={2} aria-hidden="true" />
             </span>
             <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
-              Kontribusi Wilayah WPP
+              {title}
             </h2>
           </div>
 
-          <Link
-            to="/admin/areas"
-            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
-          >
-            <span>Lihat semua</span>
-            <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
+          {detailTo && (
+            <Link
+              to={detailTo}
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
+            >
+              <span>{detailLabel}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         {loading ? (
@@ -292,7 +235,7 @@ export function WppProgressListCard({
                 .toUpperCase()
                 .replace(/WPP|NRI|-|\s+/g, "")
                 .trim();
-              const title = cleanCode
+              const itemTitle = cleanCode
                 ? `WPP ${cleanCode}${item.wpp_name ? ` — ${item.wpp_name}` : ""}`
                 : item.wpp_name;
               const barBackground =
@@ -302,7 +245,7 @@ export function WppProgressListCard({
                 <div key={item.wpp_code + idx} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-3 text-[13px]">
                     <span className="font-semibold text-ink dark:text-slate-100 truncate">
-                      {title}
+                      {itemTitle}
                     </span>
                     <span className="text-[12.5px] font-semibold text-subtext dark:text-slate-300 tabular-nums shrink-0">
                       {sharePct}% · {formatWeight(vol)}
@@ -328,12 +271,26 @@ export function WppProgressListCard({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Row 6 Left: Tangkapan Terbaru (DropX Recent Orders style)                  */
+/* Tangkapan Terbaru (DropX Recent Orders style)                              */
 /* -------------------------------------------------------------------------- */
 
+export interface RecentCatchDisplayItem {
+  id: string | number;
+  title: string;
+  subtitle: string;
+  amountText: string;
+  badgeLabel: string;
+  badgeClasses: string;
+}
+
 interface RecentCatchesDropXCardProps {
-  catches: FishCatch[];
+  catches?: FishCatch[];
+  items?: RecentCatchDisplayItem[];
   loading?: boolean;
+  title?: string;
+  detailTo?: string | null;
+  detailLabel?: string;
+  emptyMessage?: string;
 }
 
 function getShipInitials(name: string): string {
@@ -358,8 +315,7 @@ function getCatchBadgeStyle(catchType: string): {
   if (t === "demersal") {
     return {
       label: "demersal",
-      classes:
-        "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
+      classes: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
     };
   }
   if (t === "reef") {
@@ -377,9 +333,42 @@ function getCatchBadgeStyle(catchType: string): {
 }
 
 export function RecentCatchesDropXCard({
-  catches,
+  catches = [],
+  items,
   loading = false,
+  title = "Tangkapan Terbaru",
+  detailTo = "/admin/catches",
+  detailLabel = "Lihat semua",
+  emptyMessage = "Belum ada laporan tangkapan tercatat.",
 }: RecentCatchesDropXCardProps) {
+  const displayRows: RecentCatchDisplayItem[] =
+    items !== undefined
+      ? items.slice(0, 5)
+      : catches.slice(0, 5).map((c) => {
+          const details = c.catch_details || [];
+          const volume = details.reduce(
+            (s, d) => s + (Number(d.quantity) || 0),
+            0,
+          );
+          const pnbp = details.reduce(
+            (s, d) => s + (Number(d.pnbp) || 0),
+            0,
+          );
+          const shipLabel = c.ship_name || `Kapal #${c.ship}`;
+          const speciesLabel =
+            details[0]?.fish_species_name || "Ikan tangkapan";
+          const badge = getCatchBadgeStyle(c.catch_type);
+
+          return {
+            id: c.id,
+            title: shipLabel,
+            subtitle: `#CTH-${c.id} · ${speciesLabel} · ${c.catch_date || "—"}`,
+            amountText: pnbp > 0 ? formatRupiah(pnbp, true) : formatWeight(volume),
+            badgeLabel: badge.label,
+            badgeClasses: badge.classes,
+          };
+        });
+
   return (
     <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl shadow-subtle flex flex-col justify-between h-full">
       <div>
@@ -389,17 +378,19 @@ export function RecentCatchesDropXCard({
               <ShoppingBag size={15} strokeWidth={2} aria-hidden="true" />
             </span>
             <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
-              Tangkapan Terbaru
+              {title}
             </h2>
           </div>
 
-          <Link
-            to="/admin/catches"
-            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
-          >
-            <span>Lihat semua</span>
-            <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
+          {detailTo && (
+            <Link
+              to={detailTo}
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
+            >
+              <span>{detailLabel}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         {loading ? (
@@ -408,59 +399,43 @@ export function RecentCatchesDropXCard({
             <Skeleton className="h-11 w-full rounded-lg" />
             <Skeleton className="h-11 w-full rounded-lg" />
           </div>
-        ) : catches.length === 0 ? (
+        ) : displayRows.length === 0 ? (
           <div className="px-5 py-12 text-center text-[13px] text-subtext dark:text-slate-400 border-t border-[#F1F5F9] dark:border-slate-800">
-            Belum ada laporan tangkapan tercatat.
+            {emptyMessage}
           </div>
         ) : (
           <div className="px-5 pb-4 divide-y divide-[#F1F5F9] dark:divide-slate-800/80">
-            {catches.slice(0, 5).map((c) => {
-              const details = c.catch_details || [];
-              const volume = details.reduce(
-                (s, d) => s + (Number(d.quantity) || 0),
-                0,
-              );
-              const pnbp = details.reduce(
-                (s, d) => s + (Number(d.pnbp) || 0),
-                0,
-              );
-              const shipLabel = c.ship_name || `Kapal #${c.ship}`;
-              const speciesLabel =
-                details[0]?.fish_species_name || "Ikan tangkapan";
-              const badge = getCatchBadgeStyle(c.catch_type);
-
-              return (
-                <div
-                  key={c.id}
-                  className="py-3 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-9 h-9 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 text-[11.5px] font-bold flex items-center justify-center shrink-0">
-                      {getShipInitials(shipLabel)}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-semibold text-ink dark:text-slate-100 truncate">
-                        {shipLabel}
-                      </div>
-                      <div className="text-[11.5px] text-subtext dark:text-slate-400 truncate">
-                        #CTH-{c.id} · {speciesLabel} · {c.catch_date || "—"}
-                      </div>
+            {displayRows.map((row) => (
+              <div
+                key={row.id}
+                className="py-3 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 text-[11.5px] font-bold flex items-center justify-center shrink-0">
+                    {getShipInitials(row.title)}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold text-ink dark:text-slate-100 truncate">
+                      {row.title}
                     </div>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <div className="text-[13px] font-bold text-ink dark:text-white tabular-nums">
-                      {pnbp > 0 ? formatRupiah(pnbp, true) : formatWeight(volume)}
+                    <div className="text-[11.5px] text-subtext dark:text-slate-400 truncate">
+                      {row.subtitle}
                     </div>
-                    <span
-                      className={`inline-block mt-0.5 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${badge.classes}`}
-                    >
-                      {badge.label}
-                    </span>
                   </div>
                 </div>
-              );
-            })}
+
+                <div className="text-right shrink-0">
+                  <div className="text-[13px] font-bold text-ink dark:text-white tabular-nums">
+                    {row.amountText}
+                  </div>
+                  <span
+                    className={`inline-block mt-0.5 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${row.badgeClasses}`}
+                  >
+                    {row.badgeLabel}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -469,23 +444,25 @@ export function RecentCatchesDropXCard({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Row 6 Right: Aktivitas Sistem (DropX Live Activity feed style)             */
+/* Aktivitas Sistem (DropX Live Activity feed style)                          */
 /* -------------------------------------------------------------------------- */
 
-interface LiveSystemActivityCardProps {
-  catches: FishCatch[];
-  readings: ScaleReading[];
-  blocks: BlockchainBlock[];
-  loading?: boolean;
-}
-
-interface ActivityEntry {
+export interface ActivityEntry {
   id: string;
   text: string;
   timeText: string;
   sortTime: number;
-  Icon: typeof Ship;
+  Icon: LucideIcon;
   iconClasses: string;
+}
+
+interface LiveSystemActivityCardProps {
+  catches?: FishCatch[];
+  readings?: ScaleReading[];
+  blocks?: BlockchainBlock[];
+  extraEntries?: ActivityEntry[];
+  loading?: boolean;
+  title?: string;
 }
 
 function formatActivityDate(raw?: string): string {
@@ -500,12 +477,14 @@ function formatActivityDate(raw?: string): string {
 }
 
 export function LiveSystemActivityCard({
-  catches,
-  readings,
-  blocks,
+  catches = [],
+  readings = [],
+  blocks = [],
+  extraEntries = [],
   loading = false,
+  title = "Aktivitas Sistem",
 }: LiveSystemActivityCardProps) {
-  const entries: ActivityEntry[] = [];
+  const entries: ActivityEntry[] = [...extraEntries];
 
   for (const c of catches.slice(0, 3)) {
     const vol = (c.catch_details || []).reduce(
@@ -563,7 +542,7 @@ export function LiveSystemActivityCard({
               <Activity size={15} strokeWidth={2} aria-hidden="true" />
             </span>
             <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
-              Aktivitas Sistem
+              {title}
             </h2>
           </div>
 
@@ -619,8 +598,55 @@ export function LiveSystemActivityCard({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Row 7: Bottom 4 Compact Mini Metric Strip Cards                            */
+/* Bottom 4 Compact Mini Metric Strip Cards                                   */
 /* -------------------------------------------------------------------------- */
+
+export interface MiniStatItem {
+  label: string;
+  value: string;
+  Icon: LucideIcon;
+  iconBg: string;
+}
+
+interface DropXMiniStatsStripProps {
+  items: MiniStatItem[];
+  loading?: boolean;
+}
+
+export function DropXMiniStatsStrip({
+  items,
+  loading = false,
+}: DropXMiniStatsStripProps) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl px-4 py-3.5 flex items-center gap-3.5 shadow-subtle"
+        >
+          <span
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${item.iconBg}`}
+            aria-hidden="true"
+          >
+            <item.Icon size={18} strokeWidth={1.9} />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-medium text-subtext dark:text-slate-400 truncate">
+              {item.label}
+            </div>
+            {loading ? (
+              <div className="h-5 w-16 rounded bg-slate-100 dark:bg-slate-800 animate-pulse mt-1" />
+            ) : (
+              <div className="text-[17px] font-bold text-ink dark:text-white tabular-nums leading-tight mt-0.5 truncate">
+                {item.value}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface BottomMiniStatsRowProps {
   speciesCount: number;
@@ -639,7 +665,7 @@ export function BottomMiniStatsRow({
   averageQuotaPct,
   loading = false,
 }: BottomMiniStatsRowProps) {
-  const items = [
+  const items: MiniStatItem[] = [
     {
       label: "Katalog Spesies",
       value: `${formatNumber(speciesCount)} Jenis`,
@@ -669,33 +695,5 @@ export function BottomMiniStatsRow({
     },
   ];
 
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {items.map((item) => (
-        <div
-          key={item.label}
-          className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl px-4 py-3.5 flex items-center gap-3.5 shadow-subtle"
-        >
-          <span
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${item.iconBg}`}
-            aria-hidden="true"
-          >
-            <item.Icon size={18} strokeWidth={1.9} />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[11.5px] font-medium text-subtext dark:text-slate-400 truncate">
-              {item.label}
-            </div>
-            {loading ? (
-              <div className="h-5 w-16 rounded bg-slate-100 dark:bg-slate-800 animate-pulse mt-1" />
-            ) : (
-              <div className="text-[17px] font-bold text-ink dark:text-white tabular-nums leading-tight mt-0.5">
-                {item.value}
-              </div>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  return <DropXMiniStatsStrip items={items} loading={loading} />;
 }

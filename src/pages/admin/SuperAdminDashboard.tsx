@@ -1,18 +1,30 @@
 import { useEffect, useState } from "react";
-import { Coins, Cpu, Fish, Home, Ship } from "lucide-react";
-import { DropXGradientKpiCard } from "./components/DropXGradientKpiCard";
-import { PnbpChart } from "./components/PnbpChart";
-import { WppVerticalBarChart } from "./components/WppVerticalBarChart";
-import { QuotaPipelineCard } from "./components/QuotaPipelineCard";
-import { IotCatchesTrendCard } from "./components/IotCatchesTrendCard";
+import {
+  BarChart3,
+  ClipboardList,
+  Coins,
+  Cpu,
+  Fish,
+  Link2,
+  Scale,
+  Ship,
+  Users,
+} from "lucide-react";
 import {
   BottomMiniStatsRow,
+  DashboardPageHeader,
+  DropXGradientKpiCard,
+  IotCatchesTrendCard,
   LiveSystemActivityCard,
+  PnbpChart,
   QuickModulesGrid,
+  type QuickModuleItem,
+  QuotaPipelineCard,
   RecentCatchesDropXCard,
   ShipQuotaPerformanceCard,
   WppProgressListCard,
-} from "./components/DropXDashboardLists";
+  WppVerticalBarChart,
+} from "../../components/dashboard";
 import { blockchainService } from "../../services/blockchain";
 import type { BlockchainBlock } from "../../services/blockchain/types";
 import { catchesService, type FishCatch } from "../../services/catches";
@@ -47,6 +59,51 @@ interface SuperAdminMetrics {
   areasCount: number;
   averageQuotaPct: number;
 }
+
+const ADMIN_QUICK_MODULES: QuickModuleItem[] = [
+  {
+    title: "Armada Kapal",
+    subtitle: "Registrasi & SIPI",
+    to: "/admin/ships",
+    Icon: Ship,
+    iconBg: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
+  },
+  {
+    title: "Timbangan IoT",
+    subtitle: "Live dermaga",
+    to: "/admin/scales",
+    Icon: Scale,
+    iconBg: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+  },
+  {
+    title: "Tangkapan",
+    subtitle: "Laporan & volume",
+    to: "/admin/catches",
+    Icon: ClipboardList,
+    iconBg: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+  },
+  {
+    title: "Kuota & PNBP",
+    subtitle: "Kuota, tarif & AI",
+    to: "/admin/quota",
+    Icon: BarChart3,
+    iconBg: "bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400",
+  },
+  {
+    title: "Blockchain",
+    subtitle: "Audit & ledger",
+    to: "/admin/blockchain",
+    Icon: Link2,
+    iconBg: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
+  },
+  {
+    title: "Pengguna",
+    subtitle: "Staf & nahkoda",
+    to: "/admin/users",
+    Icon: Users,
+    iconBg: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
+  },
+];
 
 export function SuperAdminDashboard() {
   const [loading, setLoading] = useState(true);
@@ -228,21 +285,9 @@ export function SuperAdminDashboard() {
   return (
     <div className="flex flex-col gap-5">
       {/* Header Breadcrumb + Greeting (DropX Dashboard Header) */}
-      <div>
-        <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-subtext dark:text-[#98a6c0] mb-1">
-          <Home size={13} aria-hidden="true" />
-          <span className="text-slate-300 dark:text-slate-600">&gt;</span>
-          <span className="text-ink dark:text-[#e8edf7] font-semibold">
-            Dashboard
-          </span>
-        </div>
-        <h1 className="m-0 text-[22px] sm:text-[25px] font-bold tracking-tight text-ink dark:text-[#e8edf7] leading-tight">
-          Dashboard
-        </h1>
-        <p className="m-0 text-[13px] text-subtext dark:text-[#98a6c0] mt-1">
-          Selamat datang kembali! Berikut ringkasan tata kelola perikanan nasional lintas unit.
-        </p>
-      </div>
+      <DashboardPageHeader
+        subtitle="Selamat datang kembali! Berikut ringkasan tata kelola perikanan nasional lintas unit."
+      />
 
       {/* Row 1: 4 Colorful Gradient KPI Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -289,7 +334,7 @@ export function SuperAdminDashboard() {
       </div>
 
       {/* Row 2: 6 Quick-Access Mini Module Cards */}
-      <QuickModulesGrid />
+      <QuickModulesGrid modules={ADMIN_QUICK_MODULES} />
 
       {/* Row 3: Area Chart (PNBP) + Vertical Bar Chart (Distribusi WPP) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

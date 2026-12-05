@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, TrendingUp } from "lucide-react";
-import { Skeleton } from "../../../components/ui/Skeleton";
-import type { AdminDashboardData } from "../../../services/dashboard/types";
-import { pnbpService, type PnbpHistoryRecord } from "../../../services/pnbp";
-import { formatRupiah } from "../../../utils";
+import { Skeleton } from "../ui/Skeleton";
+import type { AdminDashboardData } from "../../services/dashboard/types";
+import { pnbpService, type PnbpHistoryRecord } from "../../services/pnbp";
+import { formatRupiah } from "../../utils";
 
 interface MonthlyPoint {
   label: string;
@@ -18,6 +18,10 @@ interface PnbpChartProps {
   totalPnbpOverride?: number;
   loading?: boolean;
   compactHeader?: boolean;
+  title?: string;
+  detailTo?: string | null;
+  detailLabel?: string;
+  emptyMessage?: string;
 }
 
 const MONTH_ID: Record<number, string> = {
@@ -58,7 +62,12 @@ export function PnbpChart({
   totalPnbpOverride,
   loading = false,
   compactHeader = false,
+  title,
+  detailTo = "/admin/quota",
+  detailLabel = "Lihat detail",
+  emptyMessage = "Belum ada data histori PNBP bulanan untuk ditampilkan.",
 }: PnbpChartProps) {
+  const gradientId = useId();
   const [fetchedPoints, setFetchedPoints] = useState<MonthlyPoint[]>([]);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
@@ -154,6 +163,7 @@ export function PnbpChart({
       ? monthlySeries.find((m) => /^\d{4}/.test(m.month))?.month.slice(0, 4)
       : undefined;
   const chartYear = yearFromData || String(new Date().getFullYear());
+  const resolvedTitle = title || `Penerimaan PNBP & Proyeksi (${chartYear})`;
 
   // SVG plot geometry
   const svgWidth = 640;
@@ -229,6 +239,7 @@ export function PnbpChart({
       : displayPoints[activeHoverIndex]?.value || 0;
   const currentVal = displayPoints[activeHoverIndex]?.value || 0;
   const deltaPct = prevVal > 0 ? ((currentVal - prevVal) / prevVal) * 100 : 0;
+  const hasPredictionPoints = displayPoints.some((p) => p.isPrediction);
 
   const yTicks = [0, maxVal * 0.25, maxVal * 0.5, maxVal * 0.75, maxVal];
   const labelStep = Math.max(1, Math.ceil((coords.length * 44) / plotWidth));
@@ -243,7 +254,7 @@ export function PnbpChart({
           </span>
           <div className="min-w-0 flex items-center gap-2 flex-wrap">
             <h2 className="text-[15px] font-bold text-ink dark:text-[#e8edf7] m-0 tracking-tight truncate">
-              Penerimaan PNBP &amp; Proyeksi ({chartYear})
+              {resolvedTitle}
             </h2>
             {compactHeader && (
               <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 tabular-nums">
@@ -258,17 +269,21 @@ export function PnbpChart({
             <i className="inline-block w-[16px] h-0 border-t-[2.5px] border-[#4F46E5] rounded-xs" />
             Aktual
           </span>
-          <span className="hidden sm:flex items-center gap-1.5">
-            <i className="inline-block w-[16px] h-0 border-t-[2.5px] border-dashed border-[#94a0b8] rounded-xs" />
-            Proyeksi
-          </span>
-          <Link
-            to="/admin/quota"
-            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
-          >
-            <span>Lihat detail</span>
-            <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
+          {hasPredictionPoints && (
+            <span className="hidden sm:flex items-center gap-1.5">
+              <i className="inline-block w-[16px] h-0 border-t-[2.5px] border-dashed border-[#94a0b8] rounded-xs" />
+              Proyeksi
+            </span>
+          )}
+          {detailTo && (
+            <Link
+              to={detailTo}
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
+            >
+              <span>{detailLabel}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -303,7 +318,7 @@ export function PnbpChart({
         </div>
       ) : displayPoints.length === 0 ? (
         <div className="px-6 py-16 text-center text-[13px] text-[#94a0b8]">
-          Belum ada data histori PNBP bulanan untuk ditampilkan.
+          {emptyMessage}
         </div>
       ) : (
         /* SVG Interactive Plot */
@@ -329,7 +344,7 @@ export function PnbpChart({
           >
             <defs>
               <linearGradient
-                id="pnbpAreaGradient"
+                id={gradientId}
                 x1="0"
                 y1="0"
                 x2="0"
@@ -367,7 +382,7 @@ export function PnbpChart({
             })}
 
             {/* Area under curve */}
-            {basePath && <path d={basePath} fill="url(#pnbpAreaGradient)" />}
+            {basePath && <path d={basePath} fill={`url(#${gradientId})`} />}
 
             {/* Prediction curve (dashed) */}
             {predPath && (

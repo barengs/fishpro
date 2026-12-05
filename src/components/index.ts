@@ -7,6 +7,9 @@ export * from "../hooks";
 // UI Primitives
 export * from "./ui";
 
+// Dashboard DropX Cards & Charts
+export * from "./dashboard";
+
 // Layout & Navigation Shell
 export * from "./layout";
 

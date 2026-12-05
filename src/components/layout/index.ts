@@ -6,6 +6,7 @@ export * from "./PageHeader";
 export * from "./PageToolbar";
 export * from "./PageTransitionContext";
 export * from "./QuickSearchMenu";
+export * from "./RoleShellLayout";
 export * from "./SidebarNavGroups";
 export * from "./usePageTransition";
 export * from "./UserProfileBadge";

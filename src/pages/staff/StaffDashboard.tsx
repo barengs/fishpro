@@ -1,18 +1,45 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import {
+  AlertTriangle,
+  Anchor,
+  Building2,
   ClipboardList,
+  Cpu,
   Fish,
+  MapPin,
   Scale,
   Ship,
 } from "lucide-react";
-import { KpiCard, RoleBadge } from "../../components/ui";
-import { WppBarChart } from "../admin/components/WppBarChart";
-import { shipsService } from "../../services/ships";
-import { catchesService, type FishCatch } from "../../services/catches";
-import { iotService } from "../../services/iot";
-import { dashboardService } from "../../services/dashboard";
+import { RoleBadge } from "../../components/ui";
 import {
+  buildWppDistributionFromCatches,
+  calculateTotalCatchPnbp,
+  countCriticalShips,
+  DashboardPageHeader,
+  DropXGradientKpiCard,
+  DropXMiniStatsStrip,
+  IotCatchesTrendCard,
+  LiveSystemActivityCard,
+  type MiniStatItem,
+  PnbpChart,
+  QuickModulesGrid,
+  type QuickModuleItem,
+  QuotaPipelineCard,
+  RecentCatchesDropXCard,
+  ShipQuotaPerformanceCard,
+  sortCatchesLatest,
+  WppProgressListCard,
+  WppVerticalBarChart,
+} from "../../components/dashboard";
+import { catchesService, type FishCatch } from "../../services/catches";
+import { dashboardService } from "../../services/dashboard";
+import type { AdminDashboardData } from "../../services/dashboard/types";
+import { fishSpeciesService } from "../../services/fish";
+import { iotService, type ScaleReading } from "../../services/iot";
+import { regionsService } from "../../services/regions";
+import { shipsService, type Ship as ShipType } from "../../services/ships";
+import {
+  calculateAverageRemainingQuota,
   calculateCatchTotalVolume,
   formatNumber,
   formatWeight,
@@ -21,243 +48,356 @@ import {
 interface StaffMetrics {
   activeShipsCount: number;
   totalShipsCount: number;
+  totalOwnersCount: number;
   totalCatchesCount: number;
-  totalVolumeStr: string;
-  volumeSparkline?: number[];
-  volumeTrendUp?: boolean;
+  totalVolumeKg: number;
+  rawTotalPnbp: number;
+  iotDevicesCount: number;
   activeScalesCount: number;
+  pendingReadingsCount: number;
+  criticalShipsCount: number;
+  speciesCount: number;
+  areasCount: number;
+  averageQuotaPct: number;
 }
+
+const STAFF_QUICK_MODULES: QuickModuleItem[] = [
+  {
+    title: "Timbangan IoT",
+    subtitle: "Penimbangan dermaga",
+    to: "/staff/scales",
+    Icon: Scale,
+    iconBg: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
+  },
+  {
+    title: "Tangkapan",
+    subtitle: "Laporan & volume",
+    to: "/staff/catches",
+    Icon: ClipboardList,
+    iconBg: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+  },
+  {
+    title: "Kapal",
+    subtitle: "Armada terdaftar",
+    to: "/staff/ships",
+    Icon: Ship,
+    iconBg: "bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400",
+  },
+  {
+    title: "Pemilik Kapal",
+    subtitle: "Mitra & perusahaan",
+    to: "/staff/owners",
+    Icon: Building2,
+    iconBg: "bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400",
+  },
+  {
+    title: "Nahkoda",
+    subtitle: "Lisensi & tugas",
+    to: "/staff/captains",
+    Icon: Anchor,
+    iconBg: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+  },
+  {
+    title: "Wilayah WPP",
+    subtitle: "Zona tangkap",
+    to: "/staff/areas",
+    Icon: MapPin,
+    iconBg: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
+  },
+];
 
 export function StaffDashboard() {
   const [loading, setLoading] = useState(true);
+  const [hasDashboardData, setHasDashboardData] = useState(false);
   const [metrics, setMetrics] = useState<StaffMetrics>({
     activeShipsCount: 0,
     totalShipsCount: 0,
+    totalOwnersCount: 0,
     totalCatchesCount: 0,
-    totalVolumeStr: "0 kg",
+    totalVolumeKg: 0,
+    rawTotalPnbp: 0,
+    iotDevicesCount: 0,
     activeScalesCount: 0,
+    pendingReadingsCount: 0,
+    criticalShipsCount: 0,
+    speciesCount: 0,
+    areasCount: 0,
+    averageQuotaPct: 0,
   });
-  const [recentCatches, setRecentCatches] = useState<FishCatch[]>([]);
+
+  const [monthlySeries, setMonthlySeries] = useState<
+    AdminDashboardData["monthly_pnbp_chart"]
+  >([]);
+  const [wppDistribution, setWppDistribution] = useState<
+    AdminDashboardData["wpp_distribution"]
+  >([]);
+  const [criticalShips, setCriticalShips] = useState<
+    AdminDashboardData["critical_quota_ships"]
+  >([]);
+  const [ships, setShips] = useState<ShipType[]>([]);
+  const [catches, setCatches] = useState<FishCatch[]>([]);
+  const [readings, setReadings] = useState<ScaleReading[]>([]);
 
   useEffect(() => {
+    let ignore = false;
+
     async function loadStaffStats() {
       setLoading(true);
       try {
-        const [dashData, ships, catches, devices] = await Promise.all([
+        const [
+          dashData,
+          allShips,
+          allCatches,
+          iotDevices,
+          allReadings,
+          pendingReadings,
+          speciesList,
+          areasList,
+        ] = await Promise.all([
           dashboardService.getAdminDashboard().catch(() => null),
-          shipsService.getAll().catch(() => []),
-          catchesService.getAll().catch(() => []),
+          shipsService.getAll().catch(() => [] as ShipType[]),
+          catchesService.getAll().catch(() => [] as FishCatch[]),
           iotService.getDevices().catch(() => []),
+          iotService.getReadings().catch(() => [] as ScaleReading[]),
+          iotService
+            .getReadings(undefined, "pending")
+            .catch(() => [] as ScaleReading[]),
+          fishSpeciesService.getAll().catch(() => []),
+          regionsService.getAll().catch(() => []),
         ]);
 
-        const activeShips =
-          dashData?.kpi?.total_ships ??
-          ships.filter((s) => s.active !== false).length;
-        const totalCatches = dashData?.kpi?.total_catches ?? catches.length;
+        if (ignore) return;
 
-        const rawVolume =
-          dashData?.kpi?.total_volume_kg ?? calculateCatchTotalVolume(catches);
-        const totalVolumeStr = formatWeight(rawVolume);
+        const dashOk = Boolean(dashData && dashData.status === "success");
+        setHasDashboardData(dashOk);
 
-        const sortedCatches = [...catches].sort((a, b) => {
-          const tA = a.catch_date ? new Date(a.catch_date).getTime() : 0;
-          const tB = b.catch_date ? new Date(b.catch_date).getTime() : 0;
-          return tB - tA;
-        });
-        setRecentCatches(sortedCatches.slice(0, 6));
-
-        // Generate volume sparkline
-        const volByDate: Record<string, number> = {};
-        for (const c of [...catches].sort(
-          (a, b) =>
-            new Date(a.catch_date || 0).getTime() -
-            new Date(b.catch_date || 0).getTime(),
-        )) {
-          const key = (c.catch_date || "").slice(0, 10);
-          if (key) {
-            const vol = (c.catch_details || []).reduce(
-              (acc, d) => acc + (Number(d.quantity) || 0),
-              0,
-            );
-            volByDate[key] = (volByDate[key] || 0) + vol;
-          }
-        }
-        const volumeSparkline = Object.values(volByDate);
-        const volumeTrendUp =
-          volumeSparkline.length >= 2
-            ? volumeSparkline[volumeSparkline.length - 1] >= volumeSparkline[0]
-            : true;
+        const sortedCatches = sortCatchesLatest(allCatches);
+        const totalVolumeFromCatches = calculateCatchTotalVolume(allCatches);
+        const totalPnbpFromCatches = calculateTotalCatchPnbp(allCatches);
+        const activeScales = iotDevices.filter((d) => d.is_active !== false);
+        const criticalFromDash = dashOk
+          ? dashData!.critical_quota_ships || []
+          : [];
+        const avgQuotaPct =
+          allShips.length > 0 ? calculateAverageRemainingQuota(allShips) : 0;
 
         setMetrics({
-          activeShipsCount: activeShips,
-          totalShipsCount: ships.length || activeShips,
-          totalCatchesCount: totalCatches,
-          totalVolumeStr,
-          volumeSparkline,
-          volumeTrendUp,
-          activeScalesCount: devices.filter((d) => d.is_active !== false).length,
+          activeShipsCount: allShips.filter((s) => s.active !== false).length,
+          totalShipsCount: dashOk
+            ? dashData!.kpi.total_ships
+            : allShips.length,
+          totalOwnersCount: dashOk ? dashData!.kpi.total_owners : 0,
+          totalCatchesCount: dashOk
+            ? dashData!.kpi.total_catches
+            : allCatches.length,
+          totalVolumeKg: dashOk
+            ? dashData!.kpi.total_volume_kg
+            : totalVolumeFromCatches,
+          rawTotalPnbp: dashOk
+            ? dashData!.kpi.total_pnbp
+            : totalPnbpFromCatches,
+          iotDevicesCount: iotDevices.length,
+          activeScalesCount: activeScales.length,
+          pendingReadingsCount: pendingReadings.length,
+          criticalShipsCount: dashOk
+            ? criticalFromDash.filter(
+                (s) => s.status === "Kritis" || s.quota_percentage < 15,
+              ).length
+            : countCriticalShips(allShips),
+          speciesCount: speciesList.length,
+          areasCount: areasList.length,
+          averageQuotaPct: Math.round(avgQuotaPct),
         });
+
+        const wppFromDash = dashOk ? dashData!.wpp_distribution || [] : [];
+        setMonthlySeries(dashOk ? dashData!.monthly_pnbp_chart || [] : []);
+        setWppDistribution(
+          wppFromDash.length > 0
+            ? wppFromDash
+            : buildWppDistributionFromCatches(allCatches),
+        );
+        setCriticalShips(criticalFromDash);
+        setShips(allShips);
+        setCatches(sortedCatches);
+        setReadings(allReadings);
       } catch {
         // Keeps safe default metrics
       } finally {
-        setLoading(false);
+        if (!ignore) setLoading(false);
       }
     }
 
     loadStaffStats();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
+  const useCentralizedSeries = loading || hasDashboardData;
+
+  const bottomMiniItems: MiniStatItem[] = [
+    {
+      label: "Katalog Spesies",
+      value: `${formatNumber(metrics.speciesCount)} Jenis`,
+      Icon: Fish,
+      iconBg:
+        "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
+    },
+    {
+      label: "Wilayah WPP",
+      value: `${formatNumber(metrics.areasCount)} Zona`,
+      Icon: MapPin,
+      iconBg:
+        "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+    },
+    {
+      label: "Pemilik Terdaftar",
+      value: `${formatNumber(metrics.totalOwnersCount)} Mitra`,
+      Icon: Building2,
+      iconBg:
+        "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+    },
+    {
+      label: "Rata-rata Kuota",
+      value: `${metrics.averageQuotaPct}%`,
+      Icon: Cpu,
+      iconBg: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
+    },
+  ];
+
   return (
-    <div>
-      {/* Header Staf Lapangan */}
-      <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-subtext dark:text-slate-400 mb-1">
-            <span>Pelayanan Pelabuhan</span>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            <span className="text-ink dark:text-white font-semibold">Operasional Lapangan</span>
-          </div>
-          <h1 className="m-0 text-[22px] sm:text-[26px] font-bold tracking-tight text-ink dark:text-white">
-            Beranda Staf Pelabuhan
-          </h1>
-          <p className="m-0 text-[13px] text-subtext dark:text-slate-400 mt-1">
-            Penimbangan timbangan IoT di dermaga, data kapal, dan laporan tangkapan.
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      {/* Header Breadcrumb + Greeting (DropX Dashboard Header) */}
+      <DashboardPageHeader
+        title="Dashboard Staf Pelabuhan"
+        subtitle="Selamat datang kembali! Ringkasan operasional dermaga, timbangan IoT, dan tangkapan kapal."
+        badge={<RoleBadge role="admin" label="Staf Operasional" size="sm" />}
+      />
 
-        <div className="flex items-center gap-2.5">
-          <RoleBadge role="admin" label="Staf Pelabuhan" />
-        </div>
-      </div>
-
-      {/* 4 Cards Operasional Lapangan */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <KpiCard
-          label="Timbangan Aktif"
-          value={formatNumber(metrics.activeScalesCount)}
-          delta="Timbangan aktif di dermaga"
-          showSparkline={false}
-          color="blue"
+      {/* Row 1: 4 Colorful Gradient KPI Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <DropXGradientKpiCard
+          label="Timbangan IoT Aktif"
+          value={`${formatNumber(metrics.activeScalesCount)}/${formatNumber(metrics.iotDevicesCount)}`}
+          trendValue={formatNumber(metrics.pendingReadingsCount)}
+          trendLabel="antrean pending"
+          tone="indigo"
           Icon={Scale}
+          to="/staff/scales"
           loading={loading}
-          href="/staff/scales"
-          linkText="Buka Terminal Timbang"
         />
-        <KpiCard
-          label="Laporan Tangkapan Masuk"
-          value={formatNumber(metrics.totalCatchesCount)}
-          delta="Hasil pemeriksaan di pelabuhan"
-          showSparkline={false}
-          color="emerald"
-          Icon={ClipboardList}
-          loading={loading}
-          href="/staff/catches"
-          linkText="Daftar Tangkapan"
-        />
-        <KpiCard
-          label="Total Berat Ditimbang"
-          value={metrics.totalVolumeStr}
-          delta="Total berat tangkapan"
-          showSparkline={true}
-          sparklineData={metrics.volumeSparkline}
-          trendUp={metrics.volumeTrendUp}
-          color="amber"
-          Icon={Fish}
-          loading={loading}
-          href="/staff/catches"
-          linkText="Detail Berat"
-        />
-        <KpiCard
-          label="Kapal Aktif Melaut"
-          value={formatNumber(metrics.activeShipsCount)}
-          delta={`${metrics.totalShipsCount} kapal aktif`}
-          showSparkline={false}
-          color="purple"
+        <DropXGradientKpiCard
+          label="Total Armada Kapal"
+          value={formatNumber(metrics.totalShipsCount)}
+          trendValue={formatNumber(metrics.activeShipsCount)}
+          trendLabel="kapal aktif melaut"
+          tone="emerald"
           Icon={Ship}
+          to="/staff/ships"
           loading={loading}
-          href="/staff/ships"
-          linkText="Data Kapal"
+        />
+        <DropXGradientKpiCard
+          label="Total Berat Tangkapan"
+          value={formatWeight(metrics.totalVolumeKg)}
+          trendValue={formatNumber(metrics.totalCatchesCount)}
+          trendLabel="laporan pemeriksaan"
+          tone="cyan"
+          Icon={Fish}
+          to="/staff/catches"
+          loading={loading}
+        />
+        <DropXGradientKpiCard
+          label="Kuota Kapal Kritis"
+          value={formatNumber(metrics.criticalShipsCount)}
+          trendValue={`${metrics.averageQuotaPct}%`}
+          trendLabel="rata-rata sisa kuota"
+          tone="coral"
+          Icon={AlertTriangle}
+          to="/staff/ships"
+          loading={loading}
         />
       </div>
 
-      {/* Grid: Laporan Tangkapan Masuk + Distribusi WPP */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        {/* Tabel Tangkapan Terbaru */}
-        <div className="lg:col-span-3 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl shadow-subtle overflow-hidden">
-          <div className="p-4 sm:p-5 border-b border-[#E5E7EB] dark:border-slate-800 flex items-center justify-between">
-            <div>
-              <h2 className="m-0 text-[15px] font-bold text-ink dark:text-white">
-                Laporan Tangkapan Masuk
-              </h2>
-              <p className="m-0 text-xs text-subtext dark:text-slate-400 mt-0.5">
-                Daftar laporan tangkapan terbaru dari dermaga
-              </p>
-            </div>
-            <Link
-              to="/staff/catches"
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 no-underline"
-            >
-              Lihat semua &rarr;
-            </Link>
-          </div>
+      {/* Row 2: 6 Quick-Access Mini Module Cards */}
+      <QuickModulesGrid modules={STAFF_QUICK_MODULES} />
 
-          {loading ? (
-            <div className="space-y-3 p-4">
-              {[...Array(4)].map((_, i) => (
-                <div
-                  key={i}
-                  className="h-12 rounded-lg bg-slate-100 dark:bg-slate-800 animate-pulse"
-                />
-              ))}
-            </div>
-          ) : recentCatches.length === 0 ? (
-            <div className="py-10 text-center text-sm text-subtext dark:text-slate-400">
-              Belum ada laporan tangkapan yang masuk.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="bg-[#F9FAFB] dark:bg-slate-800/60 border-b border-[#E5E7EB] dark:border-slate-700 text-[11px] font-semibold uppercase tracking-wider text-subtext dark:text-slate-400">
-                    <th className="py-3 px-4">Tanggal</th>
-                    <th className="py-3 px-4">Nama Kapal</th>
-                    <th className="py-3 px-4">Tipe</th>
-                    <th className="py-3 px-4 text-right">Rincian Spesies</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E5E7EB] dark:divide-slate-800">
-                  {recentCatches.map((c) => (
-                    <tr
-                      key={c.id}
-                      className="hover:bg-[#F9FAFB] dark:hover:bg-slate-800/40 transition-colors"
-                    >
-                      <td className="py-3 px-4 text-subtext dark:text-slate-400 font-mono">
-                        {c.catch_date || "—"}
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-ink dark:text-white">
-                        {c.ship_name || `Kapal #${c.ship}`}
-                      </td>
-                      <td className="py-3 px-4 capitalize text-subtext dark:text-slate-400">
-                        {c.catch_type || "Pelagis"}
-                      </td>
-                      <td className="py-3 px-4 text-right text-ink dark:text-white font-medium">
-                        {c.catch_details?.length
-                          ? `${c.catch_details.length} jenis ikan`
-                          : "1 jenis ikan"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+      {/* Row 3: Area Chart (PNBP) + Vertical Bar Chart (Distribusi WPP) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7">
+          <PnbpChart
+            monthlySeries={useCentralizedSeries ? monthlySeries : undefined}
+            totalPnbpOverride={
+              hasDashboardData ? metrics.rawTotalPnbp : undefined
+            }
+            loading={loading}
+            compactHeader
+            title="Tren PNBP & Tangkapan Pelabuhan"
+            detailTo="/staff/catches"
+            detailLabel="Lihat laporan"
+          />
         </div>
-
-        {/* Distribusi Wilayah Tangkap WPP */}
-        <div className="lg:col-span-2">
-          <WppBarChart />
+        <div className="lg:col-span-5">
+          <WppVerticalBarChart
+            distribution={wppDistribution}
+            loading={loading}
+            detailTo="/staff/areas"
+          />
         </div>
       </div>
+
+      {/* Row 4: Horizontal Quota Pipeline + Dual Spline Catch/IoT Trend */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <QuotaPipelineCard
+          ships={ships}
+          loading={loading}
+          detailTo="/staff/ships"
+          detailLabel="Lihat armada"
+        />
+        <IotCatchesTrendCard
+          catches={catches}
+          readings={readings}
+          pendingCount={metrics.pendingReadingsCount}
+          criticalShipsCount={metrics.criticalShipsCount}
+          activeScalesCount={metrics.activeScalesCount}
+          totalBlocks={readings.length}
+          stat4Label="Total Log IoT"
+          loading={loading}
+          detailTo="/staff/scales"
+        />
+      </div>
+
+      {/* Row 5: Performa Kuota Kapal (Table) + Kontribusi Wilayah WPP (Progress Bars) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <ShipQuotaPerformanceCard
+          ships={ships}
+          criticalShips={criticalShips}
+          loading={loading}
+          detailTo="/staff/ships"
+        />
+        <WppProgressListCard
+          distribution={wppDistribution}
+          loading={loading}
+          detailTo="/staff/areas"
+        />
+      </div>
+
+      {/* Row 6: Tangkapan Terbaru + Aktivitas Pelabuhan Live */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <RecentCatchesDropXCard
+          catches={catches}
+          loading={loading}
+          detailTo="/staff/catches"
+        />
+        <LiveSystemActivityCard
+          catches={catches}
+          readings={readings}
+          loading={loading}
+          title="Aktivitas Pelabuhan"
+        />
+      </div>
+
+      {/* Row 7: Bottom 4 Compact Mini Stats Strip */}
+      <DropXMiniStatsStrip items={bottomMiniItems} loading={loading} />
     </div>
   );
 }

@@ -96,7 +96,7 @@ export function WppPotentialCard({
 
   if (loading && !rankings.length) {
     return (
-      <div className="bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl p-6 shadow-subtle animate-pulse">
+      <div className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-6 shadow-subtle animate-pulse">
         <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded-lg w-1/3 mb-4" />
         <div className="h-28 bg-slate-100 dark:bg-slate-800 rounded-xl" />
       </div>
@@ -104,24 +104,24 @@ export function WppPotentialCard({
   }
 
   return (
-    <div className="bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col gap-5 shadow-subtle">
+    <div className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 flex flex-col gap-5 shadow-subtle">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB] dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#F9FAFB] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 text-charcoal dark:text-slate-200 flex items-center justify-center shrink-0">
-            <Compass size={16} strokeWidth={1.8} aria-hidden="true" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F1F5F9] dark:border-slate-800">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <Compass size={15} strokeWidth={2} aria-hidden="true" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="m-0 text-[15px] font-bold text-ink dark:text-white tracking-tight">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] tracking-tight">
                 Prediksi Potensi Zona Penangkapan (WPP)
               </h2>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-[#F9FAFB] dark:bg-slate-800 text-subtext dark:text-slate-400 border border-[#E5E7EB] dark:border-slate-700">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300">
                 <Sparkles size={11} aria-hidden="true" />
                 AI Real-time
               </span>
             </div>
-            <p className="m-0 text-[12px] text-subtext dark:text-slate-400 mt-0.5">
+            <p className="m-0 text-[12px] text-subtext dark:text-[#98a6c0] mt-0.5">
               Pemetaan zona tangkap paling produktif beserta musim puncaknya dari data lapangan.
             </p>
           </div>
@@ -130,7 +130,13 @@ export function WppPotentialCard({
 
       {/* Top 1 Hotspot Spotlight Card */}
       {topWpp && topWpp.score > 0 ? (
-        <div className="relative overflow-hidden rounded-xl bg-[#09090B] dark:bg-slate-900 border border-slate-800 text-white p-4 sm:p-5 shadow-subtle">
+        <div
+          style={{
+            background: "linear-gradient(135deg, #5B4CF5 0%, #3730A3 100%)",
+            boxShadow: "0 12px 24px -14px rgba(91, 76, 245, 0.5)",
+          }}
+          className="relative overflow-hidden rounded-xl text-white p-4 sm:p-5"
+        >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -205,7 +211,7 @@ export function WppPotentialCard({
           Peringkat 5 Zona WPP Potensi Terbesar Saat Ini
         </h4>
 
-        <div className="border border-[#E5E7EB] dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-[#E5E7EB] dark:divide-slate-800 text-xs">
+        <div className="border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl overflow-hidden divide-y divide-[#F1F5F9] dark:divide-slate-800/80 text-xs">
           {rankings.slice(0, 5).map((w, idx) => (
             <div
               key={w.wpp_code}

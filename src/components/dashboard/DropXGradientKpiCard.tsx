@@ -10,7 +10,7 @@ interface DropXGradientKpiCardProps {
   trendLabel: string;
   tone: DropXGradientTone;
   Icon: LucideIcon;
-  to: string;
+  to?: string;
   loading?: boolean;
 }
 
@@ -37,7 +37,7 @@ const TONE_STYLES: Record<
 };
 
 /**
- * Vibrant gradient KPI stat card matching DropX Admin Dashboard top metric row.
+ * Vibrant gradient KPI stat card matching DropX Dashboard top metric row.
  */
 export function DropXGradientKpiCard({
   label,
@@ -50,13 +50,11 @@ export function DropXGradientKpiCard({
   loading = false,
 }: DropXGradientKpiCardProps) {
   const style = TONE_STYLES[tone];
+  const baseClassName =
+    "relative overflow-hidden rounded-2xl p-5 text-white no-underline flex flex-col justify-between min-h-[126px] transition-all duration-200 hover:-translate-y-0.5 group";
 
-  return (
-    <Link
-      to={to}
-      style={{ background: style.background, boxShadow: style.shadow }}
-      className="relative overflow-hidden rounded-2xl p-5 text-white no-underline flex flex-col justify-between min-h-[126px] transition-all duration-200 hover:-translate-y-0.5 group"
-    >
+  const innerContent = (
+    <>
       {/* Layered decorative circles matching DropX cards */}
       <span
         aria-hidden="true"
@@ -89,13 +87,34 @@ export function DropXGradientKpiCard({
         )}
 
         <div className="mt-2 flex items-center gap-1.5 text-[12px] text-white/85">
-          <span className="inline-flex items-center gap-0.5 font-semibold text-white">
+          <span className="inline-flex items-center gap-0.5 font-semibold text-white shrink-0">
             <ArrowUpRight size={13} strokeWidth={2.3} aria-hidden="true" />
             {trendValue}
           </span>
           <span className="truncate text-white/80">{trendLabel}</span>
         </div>
       </div>
+    </>
+  );
+
+  if (!to) {
+    return (
+      <div
+        style={{ background: style.background, boxShadow: style.shadow }}
+        className={baseClassName}
+      >
+        {innerContent}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      to={to}
+      style={{ background: style.background, boxShadow: style.shadow }}
+      className={baseClassName}
+    >
+      {innerContent}
     </Link>
   );
 }
