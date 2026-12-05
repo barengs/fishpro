@@ -16,6 +16,7 @@ import { Logo } from "../../../components/Logo";
 import { UserProfileBadge } from "../../../components/UserProfileBadge";
 import { ThemeToggle } from "../../../components/ThemeToggle";
 import { FullscreenToggle } from "../../../components/FullscreenToggle";
+import { NotificationBell } from "../../../components/NotificationBell";
 import { RoleBadge } from "../../../components/RoleBadge";
 import {
   QuickSearchMenu,
@@ -277,6 +278,7 @@ export function StaffSidebar() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <FullscreenToggle compact />
             <ThemeToggle compact />
+            <NotificationBell />
             <div className="h-5 w-px bg-[#E5E7EB] dark:bg-slate-700 mx-1 hidden sm:block" />
             <UserProfileBadge
               initials={userInfo.initials}

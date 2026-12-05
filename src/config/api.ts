@@ -100,6 +100,13 @@ export const API_ENDPOINTS = {
     SAVE_CATCH: `${API_BASE_URL}/api/iot/save-catch/`,
   },
 
+  // 10. Notifications
+  NOTIFICATIONS: {
+    LIST: `${API_BASE_URL}/api/notifications/`,
+    MARK_READ: (id: number) => `${API_BASE_URL}/api/notifications/${id}/read/`,
+    READ_ALL: `${API_BASE_URL}/api/notifications/read-all/`,
+  },
+
   // Documentation & Schema
   DOCS: {
     SCHEMA: `${API_BASE_URL}/api/schema/`,

@@ -3,7 +3,6 @@ import { Link, Navigate, Outlet, useNavigate } from "react-router-dom";
 import {
   Anchor,
   BarChart3,
-  Bell,
   Building2,
   ClipboardList,
   Cpu,
@@ -18,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "../../../components/Logo";
+import { NotificationBell } from "../../../components/NotificationBell";
 import { UserProfileBadge } from "../../../components/UserProfileBadge";
 import { ThemeToggle } from "../../../components/ThemeToggle";
 import { FullscreenToggle } from "../../../components/FullscreenToggle";
@@ -336,15 +336,7 @@ export function AdminLayout() {
           <div className="flex items-center gap-2 shrink-0">
             <FullscreenToggle compact bordered />
             <ThemeToggle compact bordered />
-            <Link
-              to="/admin/quota"
-              title="Peringatan Kuota & Antrean IoT"
-              aria-label="Notifikasi"
-              className="relative w-9 h-9 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800 flex items-center justify-center text-charcoal dark:text-slate-300 transition-colors no-underline"
-            >
-              <Bell size={16} strokeWidth={1.85} aria-hidden="true" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#0f1729]" />
-            </Link>
+            <NotificationBell bordered />
             <UserProfileBadge
               initials={userInfo.initials}
               name={userInfo.name}
