@@ -222,14 +222,15 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
     {
       key: "status",
       header: "Status Akun",
-      flex: 1.5,
+      flex: 1.4,
+      minWidth: 128,
       align: "center",
       render: (r) => <AccountStatusCell row={r} />,
     },
     {
       key: "aksi",
       header: "Aksi",
-      flex: isSuperAdmin ? 2 : 1.2,
+      minWidth: isSuperAdmin ? 188 : 136,
       align: "right",
       render: (r) => (
         <div className="flex items-center gap-2 justify-end">
@@ -289,6 +290,7 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
         rowKey={(r) => String(r.id)}
         loading={loading}
         emptyText="Belum ada pemilik kapal yang terdaftar."
+        minWidthClassName="min-w-[820px]"
         onRowClick={openDetail}
       />
 

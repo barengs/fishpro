@@ -89,25 +89,45 @@ export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {
       ),
     },
     {
-      key: "phone",
-      header: "Telepon",
+      key: "email",
+      header: "Email",
       flex: 2,
       hideOnMobile: true,
       render: (r) => (
-        <span className="text-sm tabular-nums">{r.phone || "—"}</span>
+        <span
+          className="text-sm truncate block max-w-full"
+          title={r.email || ""}
+        >
+          {r.email || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "phone",
+      header: "Telepon",
+      flex: 1.8,
+      hideOnMobile: true,
+      render: (r) => (
+        <span
+          className="text-sm tabular-nums truncate block max-w-full"
+          title={r.phone || ""}
+        >
+          {r.phone || "—"}
+        </span>
       ),
     },
     {
       key: "status",
       header: "Status Akun",
-      flex: 1.5,
+      flex: 1.4,
+      minWidth: 128,
       align: "center",
       render: (r) => <AccountStatusCell row={r} />,
     },
     {
       key: "aksi",
       header: "Aksi",
-      flex: isSuperAdmin ? 2 : 1.2,
+      minWidth: isSuperAdmin ? 188 : 136,
       align: "right",
       render: (r) => (
         <div className="flex items-center gap-2 justify-end">
@@ -167,6 +187,7 @@ export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {
         rowKey={(r) => String(r.id)}
         loading={loading}
         emptyText="Belum ada nahkoda yang terdaftar."
+        minWidthClassName="min-w-[900px]"
         onRowClick={openDetail}
       />
 

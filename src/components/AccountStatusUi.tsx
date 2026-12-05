@@ -45,22 +45,18 @@ export function AccountQuickToggleButton({
         onToggle();
       }}
       title={willActivate ? "Aktifkan akun" : "Nonaktifkan akun"}
-      className={`h-9 px-2.5 rounded-[9px] text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0 ${
-        willActivate
-          ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800"
-          : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800"
+      aria-label={willActivate ? "Aktifkan akun" : "Nonaktifkan akun"}
+      className={`w-9 h-9 rounded-[9px] border-none text-white flex items-center justify-center cursor-pointer transition-all shadow-none hover:brightness-110 active:scale-95 disabled:opacity-50 shrink-0 ${
+        willActivate ? "bg-emerald-600" : "bg-slate-600"
       }`}
     >
       {loading ? (
-        <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+        <Loader2 size={15} className="animate-spin" aria-hidden="true" />
       ) : willActivate ? (
-        <CheckCircle2 size={13} aria-hidden="true" />
+        <CheckCircle2 size={16} strokeWidth={2.2} aria-hidden="true" />
       ) : (
-        <PowerOff size={13} aria-hidden="true" />
+        <PowerOff size={15} strokeWidth={2.2} aria-hidden="true" />
       )}
-      <span className="hidden sm:inline">
-        {loading ? "Proses..." : willActivate ? "Aktifkan" : "Nonaktifkan"}
-      </span>
     </button>
   );
 }

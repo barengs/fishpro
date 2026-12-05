@@ -54,7 +54,7 @@ export function AuthRegisterWizardSection({
   const [shipRegCheck, setShipRegCheck] = useState<
     | { status: "idle" }
     | { status: "checking" }
-    | { status: "available"; message?: string }
+    | { status: "not_found"; message: string }
     | { status: "unassigned"; shipName: string; message?: string }
     | { status: "taken"; shipName: string; message?: string }
   >({ status: "idle" });
@@ -66,69 +66,81 @@ export function AuthRegisterWizardSection({
     | { status: "taken"; fullName: string; message?: string }
   >({ status: "idle" });
 
+  const applyShipCheckResult = (
+    res: Awaited<ReturnType<typeof shipsService.checkRegistration>>,
+  ): { ok: boolean; errorMsg?: string } => {
+    if (!res.exists || !res.ship) {
+      const msg =
+        res.message ||
+        "Nomor registrasi kapal tidak ditemukan di sistem. Data kapal harus didaftarkan terlebih dahulu oleh Super Admin atau Staf Pelabuhan.";
+      setShipRegCheck({ status: "not_found", message: msg });
+      setFieldErrors((prev) => ({ ...prev, shipReg: msg }));
+      return { ok: false, errorMsg: msg };
+    }
+
+    const foundShip = res.ship;
+    const ownerHasAccount = Boolean(foundShip.owner_has_account);
+    const captainHasAccount = Boolean(foundShip.captain_has_account);
+    const isTaken =
+      res.status === "taken" ||
+      (!res.status && (role === "owner" ? ownerHasAccount : captainHasAccount));
+
+    if (isTaken) {
+      const msg =
+        res.message ||
+        "No. registrasi ini sudah digunakan di kapal lain. Mohon gunakan nomor registrasi milik Anda sendiri.";
+      setShipRegCheck({ status: "taken", shipName: foundShip.name, message: msg });
+      setFieldErrors((prev) => ({
+        ...prev,
+        shipReg: msg,
+      }));
+      return { ok: false, errorMsg: msg };
+    }
+
+    if (foundShip.name) {
+      setShipName(foundShip.name);
+      setFieldErrors((prev) => {
+        if (!prev.shipName) return prev;
+        const next = { ...prev };
+        delete next.shipName;
+        return next;
+      });
+    }
+    if (foundShip.home_port) {
+      setHomePort((prev) => prev.trim() || foundShip.home_port || "");
+    }
+    setShipRegCheck({
+      status: "unassigned",
+      shipName: foundShip.name,
+      message: res.message,
+    });
+    setFieldErrors((prev) => {
+      if (!prev.shipReg) return prev;
+      const next = { ...prev };
+      delete next.shipReg;
+      return next;
+    });
+    return { ok: true };
+  };
+
   useEffect(() => {
-    if (wizStep !== 3 || role !== "owner") return;
+    if (wizStep !== 3) return;
     const trimmed = shipReg.trim();
-    if (trimmed.length < 3) return;
+    if (!trimmed) return;
 
     let cancelled = false;
 
     const timer = window.setTimeout(async () => {
       const res = await shipsService.checkRegistration(trimmed, role);
       if (cancelled) return;
-
-      if (!res.exists || !res.ship) {
-        setShipRegCheck({ status: "available", message: res.message });
-        return;
-      }
-
-      const foundShip = res.ship;
-      const ownerHasAccount = Boolean(foundShip.owner_has_account);
-      const captainHasAccount = Boolean(foundShip.captain_has_account);
-      const isTaken =
-        res.status === "taken" ||
-        (!res.status && (role === "owner" ? ownerHasAccount : captainHasAccount));
-
-      if (isTaken) {
-        const msg =
-          res.message ||
-          "No. registrasi ini sudah digunakan di kapal lain. Mohon gunakan nomor registrasi milik Anda sendiri.";
-        setShipRegCheck({ status: "taken", shipName: foundShip.name, message: msg });
-        setFieldErrors((prev) => ({
-          ...prev,
-          shipReg: msg,
-        }));
-      } else {
-        if (foundShip.name) {
-          setShipName(foundShip.name);
-          setFieldErrors((prev) => {
-            if (!prev.shipName) return prev;
-            const next = { ...prev };
-            delete next.shipName;
-            return next;
-          });
-        }
-        if (foundShip.home_port) {
-          setHomePort((prev) => prev.trim() || foundShip.home_port || "");
-        }
-        setShipRegCheck({
-          status: "unassigned",
-          shipName: foundShip.name,
-          message: res.message,
-        });
-        setFieldErrors((prev) => {
-          if (!prev.shipReg) return prev;
-          const next = { ...prev };
-          delete next.shipReg;
-          return next;
-        });
-      }
+      applyShipCheckResult(res);
     }, 450);
 
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shipReg, wizStep, role]);
 
   useEffect(() => {
@@ -262,6 +274,8 @@ export function AuthRegisterWizardSection({
         }
         if (!shipReg.trim()) {
           errors.shipReg = "Isi nomor registrasi kapal.";
+        } else if (shipRegCheck.status === "not_found") {
+          errors.shipReg = shipRegCheck.message;
         } else if (shipRegCheck.status === "taken") {
           errors.shipReg =
             shipRegCheck.message ||
@@ -274,6 +288,15 @@ export function AuthRegisterWizardSection({
           errors.wpp = "Pilih wilayah tangkap (WPPNRI).";
         }
       } else {
+        if (!shipReg.trim()) {
+          errors.shipReg = "Isi nomor registrasi kapal yang Anda nahkodai.";
+        } else if (shipRegCheck.status === "not_found") {
+          errors.shipReg = shipRegCheck.message;
+        } else if (shipRegCheck.status === "taken") {
+          errors.shipReg =
+            shipRegCheck.message ||
+            "Akun resmi nahkoda untuk nomor registrasi kapal ini sudah aktif.";
+        }
         if (experienceYears === "" || Number(experienceYears) < 0) {
           errors.experienceYears = "Isi pengalaman berlayar dalam tahun.";
         }
@@ -298,7 +321,14 @@ export function AuthRegisterWizardSection({
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (wizStep < 4) {
-      if (validateRegisterStep(wizStep)) setWizStep(wizStep + 1);
+      if (!validateRegisterStep(wizStep)) return;
+      if (wizStep === 3 && shipRegCheck.status !== "unassigned") {
+        setShipRegCheck({ status: "checking" });
+        const res = await shipsService.checkRegistration(shipReg.trim(), role);
+        const check = applyShipCheckResult(res);
+        if (!check.ok) return;
+      }
+      setWizStep(wizStep + 1);
       return;
     }
     if (!validateRegisterStep(4)) return;
@@ -315,7 +345,7 @@ export function AuthRegisterWizardSection({
         phone: regPhone.trim(),
         contact_info: regPhone.trim(),
         owner_type: role === "owner" ? (ownerType === "badan-usaha" ? "company" : "individual") : "individual",
-        ship_code: role === "owner" && shipReg.trim() ? shipReg.trim() : undefined,
+        ship_code: shipReg.trim() ? shipReg.trim() : undefined,
         license_number: role === "captain" && licenseNumber.trim() ? licenseNumber.trim() : undefined,
         years_of_experience: role === "captain" ? Number(experienceYears) || 0 : undefined,
         address: role === "owner" && homePort.trim() ? homePort.trim() : undefined,
@@ -883,9 +913,9 @@ export function AuthRegisterWizardSection({
                             const val = e.target.value;
                             setShipReg(val);
                             clearFieldError("shipReg");
-                            setShipRegCheck(
-                              val.trim().length >= 3 ? { status: "checking" } : { status: "idle" }
-                            );
+                          setShipRegCheck(
+                            val.trim().length > 0 ? { status: "checking" } : { status: "idle" }
+                          );
                           }}
                           placeholder="Contoh: REG-99421-ID"
                         />
@@ -902,19 +932,13 @@ export function AuthRegisterWizardSection({
                       )}
                       {!fieldErrors.shipReg && shipRegCheck.status === "checking" && (
                         <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                          Memeriksa ketersediaan nomor registrasi kapal...
+                          Memeriksa nomor registrasi kapal di database...
                         </p>
                       )}
                       {!fieldErrors.shipReg && shipRegCheck.status === "unassigned" && (
                         <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                           {shipRegCheck.message ||
-                            `Kapal "${shipRegCheck.shipName}" ditemukan dan belum memiliki pemilik maupun nahkoda.`}
-                        </p>
-                      )}
-                      {!fieldErrors.shipReg && shipRegCheck.status === "available" && (
-                        <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                          {shipRegCheck.message ||
-                            "Nomor registrasi belum terdaftar dan tersedia untuk didaftarkan."}
+                            `Kapal "${shipRegCheck.shipName}" ditemukan. Setelah mendaftar, akun pemilik kapal akan berstatus Diproses menunggu konfirmasi Super Admin.`}
                         </p>
                       )}
                     </div>
@@ -1002,6 +1026,54 @@ export function AuthRegisterWizardSection({
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  <div className={`field ${fieldErrors.shipReg ? "invalid" : ""}`}>
+                    <label htmlFor="d-reg-kapal-nahkoda">
+                      Nomor registrasi kapal yang dinahkodai
+                      <RequiredMark />
+                    </label>
+                    <div className="control">
+                      <svg className="lead-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path d="M7 8h10M7 12h10M7 16h6" />
+                      </svg>
+                      <input
+                        type="text"
+                        id="d-reg-kapal-nahkoda"
+                        value={shipReg}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setShipReg(val);
+                          clearFieldError("shipReg");
+                          setShipRegCheck(
+                            val.trim().length > 0 ? { status: "checking" } : { status: "idle" }
+                          );
+                        }}
+                        placeholder="Contoh: REG-99421-ID"
+                      />
+                    </div>
+                    {fieldErrors.shipReg && (
+                      <p className="field-error-text">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{fieldErrors.shipReg}</span>
+                      </p>
+                    )}
+                    {!fieldErrors.shipReg && shipRegCheck.status === "checking" && (
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        Memeriksa nomor registrasi kapal di database...
+                      </p>
+                    )}
+                    {!fieldErrors.shipReg && shipRegCheck.status === "unassigned" && (
+                      <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                        {shipRegCheck.message ||
+                          `Kapal "${shipRegCheck.shipName}" ditemukan. Setelah mendaftar, akun nahkoda akan berstatus Diproses menunggu konfirmasi Super Admin.`}
+                      </p>
+                    )}
+                  </div>
+
                   <div className={`field ${fieldErrors.experienceYears ? "invalid" : ""}`}>
                     <label htmlFor="d-pengalaman">
                       Pengalaman berlayar (tahun)
@@ -1085,9 +1157,9 @@ export function AuthRegisterWizardSection({
                       </p>
                     )}
                     {!fieldErrors.licenseNumber && captainCheck.status === "available" && (
-                      <p className="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                         {captainCheck.message ||
-                          "Nomor lisensi belum terdaftar di sistem dan akan dibuatkan profil baru."}
+                          "Nomor lisensi belum terdaftar di sistem dan akan dibuatkan profil baru menunggu konfirmasi Super Admin."}
                       </p>
                     )}
                   </div>
@@ -1163,6 +1235,10 @@ export function AuthRegisterWizardSection({
                     </>
                   ) : (
                     <>
+                      <div className="summary-row">
+                        <span className="summary-label">No. Registrasi Kapal</span>
+                        <span className="summary-val">{shipReg || "—"}</span>
+                      </div>
                       <div className="summary-row">
                         <span className="summary-label">Pengalaman Berlayar</span>
                         <span className="summary-val">{experienceYears} Tahun</span>

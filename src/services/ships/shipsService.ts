@@ -204,7 +204,7 @@ export const shipsService = {
     role: "owner" | "captain" = "owner",
   ): Promise<{
     exists: boolean;
-    status?: "available" | "unassigned" | "taken";
+    status?: "not_found" | "available" | "unassigned" | "taken";
     message?: string;
     ship?: {
       id: number;
@@ -222,7 +222,7 @@ export const shipsService = {
     try {
       return await apiClient<{
         exists: boolean;
-        status?: "available" | "unassigned" | "taken";
+        status?: "not_found" | "available" | "unassigned" | "taken";
         message?: string;
         ship?: {
           id: number;
@@ -240,7 +240,11 @@ export const shipsService = {
         `${API_ENDPOINTS.SHIPS.CHECK_REGISTRATION}?registration_number=${encodeURIComponent(reg)}&role=${encodeURIComponent(role)}`,
       );
     } catch {
-      return { exists: false };
+      return {
+        exists: false,
+        status: "not_found",
+        message: "Gagal memeriksa nomor registrasi kapal. Silakan coba lagi.",
+      };
     }
   },
 

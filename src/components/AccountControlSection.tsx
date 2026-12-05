@@ -1,51 +1,202 @@
+import { useState } from "react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
+import { FormField, inputCls } from "./FormField";
 import { SelectField, TextField } from "./ui";
-import { StatusChip } from "./StatusChip";
 import type { AccountStatus } from "../services/owners/types";
-import type { AccountFormDraft } from "./accountStatusHelpers";
+import {
+  shouldCreateAccount,
+  type AccountFormDraft,
+} from "./accountStatusHelpers";
 
 interface AccountControlSectionProps {
   roleLabel: string;
   hasAccount: boolean;
   linkedUsername?: string | null;
   currentStatus: AccountStatus;
-  currentStatusLabel: string;
   draft: AccountFormDraft;
+  email: string;
+  phone: string;
+  emailPlaceholder?: string;
   disabled?: boolean;
   onChange: (next: AccountFormDraft) => void;
+  onContactChange: (patch: { email?: string; phone?: string }) => void;
+}
+
+function PasswordInput({
+  id,
+  label,
+  required,
+  optional,
+  value,
+  placeholder,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  optional?: boolean;
+  value: string;
+  placeholder: string;
+  disabled?: boolean;
+  onChange: (val: string) => void;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <FormField label={label} htmlFor={id} required={required} optional={optional}>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          autoComplete="new-password"
+          required={required}
+          disabled={disabled}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={`${inputCls} pr-10`}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((prev) => !prev)}
+          disabled={disabled}
+          aria-label={visible ? "Sembunyikan kata sandi" : "Lihat kata sandi"}
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-soft hover:text-strong border-none bg-transparent cursor-pointer disabled:opacity-50"
+        >
+          {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+        </button>
+      </div>
+    </FormField>
+  );
 }
 
 /**
- * SuperAdmin-only dropdown section inside OwnerModal and CaptainModal
- * for creating login credentials directly or toggling account status.
+ * Flat SuperAdmin contact & optional account creation/confirmation section in Step 2.
+ * Leaving username/password empty lets users self-register via /register; filling them creates an account directly.
  */
 export function AccountControlSection({
   roleLabel,
   hasAccount,
   linkedUsername,
   currentStatus,
-  currentStatusLabel,
   draft,
+  email,
+  phone,
+  emailPlaceholder = "nama@email.com",
   disabled = false,
   onChange,
+  onContactChange,
 }: AccountControlSectionProps) {
-  const createModeValue = !draft.createAccount
-    ? "none"
-    : draft.accountStatus === "inactive"
-      ? "inactive"
-      : "active";
-
   if (hasAccount) {
     return (
-      <div className="space-y-3 pt-1">
-        <div className="flex items-center justify-between text-xs text-subtext dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#131d33] px-3.5 py-2.5 rounded-[10px] border border-[#E5E7EB] dark:border-[#23304c]">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-medium">Akun tertaut:</span>
-            <span className="font-mono font-semibold text-ink dark:text-white truncate">
-              @{linkedUsername}
-            </span>
-          </div>
-          <StatusChip label={currentStatusLabel} size="sm" />
+      <div className="flex flex-col gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <TextField
+            id="modal-linked-username"
+            label="Username (Akun Tertaut)"
+            disabled
+            value={linkedUsername ? `@${linkedUsername}` : "—"}
+          />
+
+          <SelectField
+            id="modal-account-status"
+            label={`Status Akun (${roleLabel})`}
+            disabled={disabled}
+            value={draft.accountStatus}
+            onChange={(e) =>
+              onChange({
+                ...draft,
+                accountStatus: e.target.value as AccountStatus,
+              })
+            }
+            options={[
+              ...(currentStatus === "pending"
+                ? [
+                    {
+                      value: "pending",
+                      label: "Diproses (Menunggu Aktivasi)",
+                    },
+                  ]
+                : []),
+              { value: "active", label: "Aktif (Diaktifkan)" },
+              { value: "inactive", label: "Nonaktif" },
+            ]}
+          />
         </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <TextField
+            id="modal-account-email"
+            label="Email"
+            type="email"
+            optional
+            disabled={disabled}
+            value={email}
+            onChange={(e) => onContactChange({ email: e.target.value })}
+            placeholder={emailPlaceholder}
+          />
+          <TextField
+            id="modal-account-phone"
+            label="Telepon / WhatsApp"
+            type="tel"
+            optional
+            disabled={disabled}
+            value={phone}
+            onChange={(e) => onContactChange({ phone: e.target.value })}
+            placeholder="08xxxxxxxxxx"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const requireCredentials = shouldCreateAccount(false, draft);
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <TextField
+          id="modal-account-username"
+          label="Username akun"
+          required={requireCredentials}
+          optional={!requireCredentials}
+          disabled={disabled}
+          value={draft.username}
+          onChange={(e) =>
+            onChange({
+              ...draft,
+              username: e.target.value.toLowerCase().replace(/\s+/g, ""),
+            })
+          }
+          placeholder="Contoh: kapalsamudera"
+        />
+
+        <TextField
+          id="modal-account-phone"
+          label="Nomor WhatsApp / Telepon"
+          type="tel"
+          required={requireCredentials}
+          optional={!requireCredentials}
+          disabled={disabled}
+          value={phone}
+          onChange={(e) => onContactChange({ phone: e.target.value })}
+          placeholder="081234567890"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <TextField
+          id="modal-account-email"
+          label="Alamat Email"
+          type="email"
+          required={requireCredentials}
+          optional={!requireCredentials}
+          disabled={disabled}
+          value={email}
+          onChange={(e) => onContactChange({ email: e.target.value })}
+          placeholder={emailPlaceholder}
+        />
 
         <SelectField
           id="modal-account-status"
@@ -59,78 +210,55 @@ export function AccountControlSection({
             })
           }
           options={[
-            ...(currentStatus === "pending"
-              ? [
-                  {
-                    value: "pending",
-                    label: "Diproses (Menunggu Aktivasi)",
-                  },
-                ]
-              : []),
-            { value: "active", label: "Aktif (Diaktifkan)" },
-            { value: "inactive", label: "Nonaktif" },
+            {
+              value: "inactive",
+              label: "Nonaktif (Daftar sendiri / Nonaktif)",
+            },
+            { value: "active", label: "Aktif (Langsung diaktifkan)" },
           ]}
         />
       </div>
-    );
-  }
 
-  return (
-    <div className="space-y-3">
-      <SelectField
-        id="modal-account-mode"
-        label={`Akun Login & Status (${roleLabel})`}
-        disabled={disabled}
-        value={createModeValue}
-        onChange={(e) => {
-          const val = e.target.value;
-          if (val === "none") {
-            onChange({ ...draft, createAccount: false, accountStatus: "active" });
-          } else {
-            onChange({
-              ...draft,
-              createAccount: true,
-              accountStatus: val === "inactive" ? "inactive" : "active",
-            });
-          }
-        }}
-        options={[
-          {
-            value: "none",
-            label: "Belum dibuat — Status Nonaktif (user daftar sendiri)",
-          },
-          {
-            value: "active",
-            label: "Buatkan akun login — Langsung Aktif",
-          },
-          {
-            value: "inactive",
-            label: "Buatkan akun login — Status Nonaktif",
-          },
-        ]}
-      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <PasswordInput
+          id="modal-account-password"
+          label="Kata sandi akun"
+          required={requireCredentials}
+          optional={!requireCredentials}
+          value={draft.password}
+          placeholder="Minimal 8 karakter"
+          disabled={disabled}
+          onChange={(val) => onChange({ ...draft, password: val })}
+        />
+        <PasswordInput
+          id="modal-account-password-confirm"
+          label="Konfirmasi kata sandi"
+          required={requireCredentials}
+          optional={!requireCredentials}
+          value={draft.passwordConfirm}
+          placeholder="Ulangi kata sandi"
+          disabled={disabled}
+          onChange={(val) => onChange({ ...draft, passwordConfirm: val })}
+        />
+      </div>
 
-      {draft.createAccount && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[#E5E7EB] dark:border-[#2a3753] bg-[#F8FAFC] dark:bg-[#131d33] p-3.5">
-          <TextField
-            id="modal-account-username"
-            label="Username akun"
-            required
-            disabled={disabled}
-            value={draft.username}
-            onChange={(e) => onChange({ ...draft, username: e.target.value })}
-            placeholder="Tanpa spasi (mis. budi_kapal)"
+      {!requireCredentials && (
+        <div
+          role="note"
+          className="flex items-start gap-2.5 rounded-xl border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/90 dark:bg-blue-950/30 px-3.5 py-2.5 text-xs leading-relaxed text-blue-800 dark:text-blue-200"
+        >
+          <AlertCircle
+            size={16}
+            className="shrink-0 mt-0.5 text-blue-600 dark:text-blue-400"
+            aria-hidden="true"
           />
-          <TextField
-            id="modal-account-password"
-            type="password"
-            label="Kata sandi akun"
-            required
-            disabled={disabled}
-            value={draft.password}
-            onChange={(e) => onChange({ ...draft, password: e.target.value })}
-            placeholder="Minimal 8 karakter"
-          />
+          <span>
+            Biarkan username dan kata sandi kosong jika{" "}
+            {roleLabel.toLowerCase()} ingin mendaftar sendiri. Saat mendaftar dan
+            menautkan nomor registrasi kapalnya, akun akan berstatus{" "}
+            <strong className="font-semibold">Diproses</strong> dan menunggu
+            konfirmasi Anda.
+          </span>
         </div>
       )}
     </div>

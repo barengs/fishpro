@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { CrudModal } from "./CrudModal";
+import { WizardModalForm, WizardReviewList } from "./WizardModalForm";
 import { SelectField, TextField, TextareaField } from "../ui";
 import { AccountControlSection } from "../AccountControlSection";
+import { StatusChip } from "../StatusChip";
 import {
   buildAccountPayload,
+  getAccountPreviewSummary,
   getAccountStatusDisplay,
   validateAccountDraft,
   type AccountFormDraft,
@@ -11,7 +14,6 @@ import {
 import { authService } from "../../services/auth";
 import { type CreateOwnerPayload, type Owner } from "../../services/owners";
 import { ownerSchema } from "../../utils/schemas";
-import { AlertCircle, Loader2 } from "lucide-react";
 
 interface OwnerModalProps {
   open: boolean;
@@ -20,7 +22,7 @@ interface OwnerModalProps {
   editingOwner?: Owner | null;
 }
 
-function OwnerForm({
+function OwnerWizard({
   editingOwner,
   onClose,
   onSubmit,
@@ -33,8 +35,9 @@ function OwnerForm({
   const hasAccount = Boolean(editingOwner?.has_account);
   const currentAcc = editingOwner
     ? getAccountStatusDisplay(editingOwner)
-    : { status: "active" as const, label: "Aktif" };
+    : { status: "inactive" as const, label: "Nonaktif" };
 
+  const [currentStep, setCurrentStep] = useState(1);
   const [form, setForm] = useState<CreateOwnerPayload>({
     full_name: editingOwner?.full_name || "",
     owner_type:
@@ -45,16 +48,64 @@ function OwnerForm({
     address: editingOwner?.address || "",
   });
   const [accountDraft, setAccountDraft] = useState<AccountFormDraft>({
-    createAccount: false,
-    username: editingOwner?.username || "",
+    username: "",
     password: "",
+    passwordConfirm: "",
     accountStatus: currentAcc.status,
   });
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const steps = [
+    { num: 1, title: "Identitas" },
+    { num: 2, title: isSuperAdmin ? "Akun" : "Kontak" },
+    { num: 3, title: "Konfirmasi" },
+  ];
+
+  const handleNext = () => {
+    setErrorMsg(null);
+    if (currentStep === 1) {
+      const parsed = ownerSchema.pick({ full_name: true }).safeParse({
+        full_name: form.full_name,
+      });
+      if (!parsed.success) {
+        setErrorMsg(
+          parsed.error.issues[0]?.message || "Nama pemilik tidak valid.",
+        );
+        return;
+      }
+    }
+
+    if (currentStep === 2) {
+      const parsedContact = ownerSchema
+        .pick({ email: true, phone: true })
+        .safeParse({
+          email: form.email || "",
+          phone: form.phone || "",
+        });
+      if (!parsedContact.success) {
+        setErrorMsg(
+          parsedContact.error.issues[0]?.message ||
+            "Email atau telepon tidak valid.",
+        );
+        return;
+      }
+      if (isSuperAdmin) {
+        const accountErr = validateAccountDraft(hasAccount, accountDraft, {
+          email: form.email || "",
+          phone: form.phone || "",
+        });
+        if (accountErr) {
+          setErrorMsg(accountErr);
+          return;
+        }
+      }
+    }
+
+    setCurrentStep((prev) => Math.min(3, prev + 1));
+  };
+
+  const handleSubmit = async () => {
     const parsed = ownerSchema.safeParse(form);
     if (!parsed.success) {
       setErrorMsg(
@@ -63,12 +114,16 @@ function OwnerForm({
       return;
     }
     if (isSuperAdmin) {
-      const accountErr = validateAccountDraft(hasAccount, accountDraft);
+      const accountErr = validateAccountDraft(hasAccount, accountDraft, {
+        email: form.email || "",
+        phone: form.phone || "",
+      });
       if (accountErr) {
         setErrorMsg(accountErr);
         return;
       }
     }
+
     setSubmitting(true);
     setErrorMsg(null);
     try {
@@ -77,6 +132,7 @@ function OwnerForm({
         currentAcc.status,
         accountDraft,
         isSuperAdmin,
+        form.email || "",
       );
       await onSubmit({ ...form, ...accountPayload });
       onClose();
@@ -89,131 +145,181 @@ function OwnerForm({
     }
   };
 
+  const previewAcc = getAccountPreviewSummary({
+    hasAccount,
+    linkedUsername: editingOwner?.username,
+    currentLabel: currentAcc.label,
+    draft: accountDraft,
+  });
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {errorMsg && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 p-3 px-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold mb-1 border border-red-200 dark:border-red-500/20"
-        >
-          <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
-          <span>{errorMsg}</span>
+    <WizardModalForm
+      steps={steps}
+      currentStep={currentStep}
+      errorMsg={errorMsg}
+      submitting={submitting}
+      loadingLabel="Menyimpan data pemilik..."
+      submitLabel={editingOwner ? "Perbarui Pemilik" : "Simpan Pemilik"}
+      onClose={onClose}
+      onPrev={() => {
+        setErrorMsg(null);
+        setCurrentStep((prev) => Math.max(1, prev - 1));
+      }}
+      onNext={handleNext}
+      onSubmit={() => {
+        void handleSubmit();
+      }}
+    >
+      {currentStep === 1 && (
+        <div className="flex flex-col gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <TextField
+              label={
+                form.owner_type === "company"
+                  ? "Nama Perusahaan / PJ"
+                  : "Nama Lengkap Pemilik"
+              }
+              id="o-name"
+              required
+              disabled={submitting}
+              value={form.full_name}
+              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+              placeholder={
+                form.owner_type === "company"
+                  ? "Contoh: PT Samudra Makmur"
+                  : "Contoh: Budi Santoso"
+              }
+            />
+
+            <SelectField
+              label="Tipe pemilik"
+              id="o-type"
+              required
+              disabled={submitting}
+              value={form.owner_type}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  owner_type: e.target.value as "individual" | "company",
+                })
+              }
+              options={[
+                { value: "individual", label: "Perorangan" },
+                { value: "company", label: "Badan Usaha / Perusahaan" },
+              ]}
+            />
+          </div>
+
+          <TextField
+            label="Kontak tambahan"
+            id="o-contact"
+            optional
+            disabled={submitting}
+            value={form.contact_info || ""}
+            onChange={(e) => setForm({ ...form, contact_info: e.target.value })}
+            placeholder="WhatsApp / Telepon kantor alternatif"
+          />
+
+          <TextareaField
+            label="Alamat / Pelabuhan Pangkalan"
+            id="o-addr"
+            rows={2}
+            optional
+            disabled={submitting}
+            value={form.address || ""}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            placeholder="Alamat domisili, kantor, atau pelabuhan pangkalan"
+          />
         </div>
       )}
 
-      <TextField
-        label="Nama lengkap / Perusahaan"
-        id="o-name"
-        required
-        disabled={submitting}
-        value={form.full_name}
-        onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-        placeholder="Contoh: PT Samudra Makmur atau H. Ahmad"
-      />
+      {currentStep === 2 &&
+        (isSuperAdmin ? (
+          <AccountControlSection
+            roleLabel="Pemilik Kapal"
+            hasAccount={hasAccount}
+            linkedUsername={editingOwner?.username}
+            currentStatus={currentAcc.status}
+            draft={accountDraft}
+            email={form.email || ""}
+            phone={form.phone || ""}
+            emailPlaceholder="pemilik@samudera.co.id"
+            disabled={submitting}
+            onChange={setAccountDraft}
+            onContactChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <TextField
+              label="Email"
+              id="o-email"
+              type="email"
+              optional
+              disabled={submitting}
+              value={form.email || ""}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="nama@email.com"
+            />
 
-      <SelectField
-        label="Tipe pemilik"
-        id="o-type"
-        required
-        disabled={submitting}
-        value={form.owner_type}
-        onChange={(e) =>
-          setForm({
-            ...form,
-            owner_type: e.target.value as "individual" | "company",
-          })
-        }
-        options={[
-          { value: "individual", label: "Perorangan" },
-          { value: "company", label: "Badan Usaha / Perusahaan" },
-        ]}
-      />
+            <TextField
+              label="Telepon / WhatsApp"
+              id="o-phone"
+              type="tel"
+              optional
+              disabled={submitting}
+              value={form.phone || ""}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="08xxxxxxxxxx"
+            />
+          </div>
+        ))}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <TextField
-          label="Email"
-          id="o-email"
-          type="email"
-          optional
-          disabled={submitting}
-          value={form.email || ""}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-          placeholder="nama@email.com"
-        />
-
-        <TextField
-          label="Telepon"
-          id="o-phone"
-          optional
-          disabled={submitting}
-          value={form.phone || ""}
-          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          placeholder="08xxxxxxxxxx"
-        />
-      </div>
-
-      <TextField
-        label="Kontak tambahan"
-        id="o-contact"
-        optional
-        disabled={submitting}
-        value={form.contact_info || ""}
-        onChange={(e) => setForm({ ...form, contact_info: e.target.value })}
-        placeholder="WhatsApp / Telepon kantor alternatif"
-      />
-
-      <TextareaField
-        label="Alamat"
-        id="o-addr"
-        rows={2}
-        optional
-        disabled={submitting}
-        value={form.address || ""}
-        onChange={(e) => setForm({ ...form, address: e.target.value })}
-        placeholder="Alamat kantor / domisili pemilik"
-      />
-
-      {isSuperAdmin && (
-        <AccountControlSection
-          roleLabel="Pemilik Kapal"
-          hasAccount={hasAccount}
-          linkedUsername={editingOwner?.username}
-          currentStatus={currentAcc.status}
-          currentStatusLabel={currentAcc.label}
-          draft={accountDraft}
-          disabled={submitting}
-          onChange={setAccountDraft}
+      {currentStep === 3 && (
+        <WizardReviewList
+          rows={[
+            {
+              label: "Nama / Perusahaan",
+              value: form.full_name || "—",
+            },
+            {
+              label: "Tipe Pemilik",
+              value:
+                form.owner_type === "company"
+                  ? "Badan Usaha / Perusahaan"
+                  : "Perorangan",
+            },
+            {
+              label: "Email",
+              value: form.email || "—",
+            },
+            {
+              label: "Telepon / WhatsApp",
+              value: form.phone || "—",
+            },
+            {
+              label: "Kontak Tambahan",
+              value: form.contact_info || "—",
+            },
+            {
+              label: "Alamat / Pangkalan",
+              value: form.address || "—",
+            },
+            ...(isSuperAdmin
+              ? [
+                  {
+                    label: "Username Akun",
+                    value: previewAcc.usernameText,
+                  },
+                  {
+                    label: "Status Akun",
+                    value: <StatusChip label={previewAcc.statusLabel} size="sm" />,
+                  },
+                ]
+              : []),
+          ]}
         />
       )}
-
-      {submitting && (
-        <div className="flex items-center justify-center gap-2 text-sm text-fco-blue pt-1">
-          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-          <span>Menyimpan data pemilik...</span>
-        </div>
-      )}
-
-      <div className="flex gap-3 mt-2 pt-4 border-t border-[#e8ebf0] dark:border-[#1f2a42]">
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex-1 h-[44px] rounded-[10px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors"
-        >
-          Batal
-        </button>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60"
-        >
-          {submitting
-            ? "Menyimpan..."
-            : editingOwner
-              ? "Perbarui Pemilik"
-              : "Simpan Pemilik"}
-        </button>
-      </div>
-    </form>
+    </WizardModalForm>
   );
 }
 
@@ -231,13 +337,13 @@ export function OwnerModal({
       title={editingOwner ? "Ubah Data Pemilik" : "Tambah Pemilik Baru"}
       subtitle={
         editingOwner
-          ? "Perbarui informasi profil pemilik kapal."
-          : "Daftarkan pemilik kapal perorangan atau perusahaan."
+          ? "3 langkah: identitas, akun & kontak, konfirmasi pembaruan."
+          : "3 langkah: identitas, akun & kontak, konfirmasi pendaftaran."
       }
       onClose={onClose}
       hideFooter
     >
-      <OwnerForm
+      <OwnerWizard
         key={editingOwner ? String(editingOwner.id) : "new-owner"}
         editingOwner={editingOwner}
         onClose={onClose}
