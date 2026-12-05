@@ -4,6 +4,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Logo } from "../../components/ui";
 import { useToast } from "../../components/toast";
 import { authService, getUserDisplayInfo } from "../../services/auth";
+import { parseLoginAccountBlock } from "./components/loginAccountFeedback";
 
 /**
  * Full-screen session lock view styled after DropX Admin's Lock Screen,
@@ -46,8 +47,13 @@ export function LockScreenPage() {
       authService.clearScreenLock();
       toast.success("Sesi berhasil dibuka kembali.");
       navigate(target, { replace: true });
-    } catch {
-      setErrorMsg("Kata sandi tidak sesuai. Silakan coba lagi.");
+    } catch (err: unknown) {
+      const blocked = parseLoginAccountBlock(err);
+      setErrorMsg(
+        blocked
+          ? blocked.message
+          : "Kata sandi tidak sesuai. Silakan coba lagi.",
+      );
     } finally {
       setSubmitting(false);
     }

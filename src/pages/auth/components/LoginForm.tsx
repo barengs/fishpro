@@ -7,6 +7,14 @@ import { useToast } from "../../../components/toast";
 import { loginSchema } from "../../../utils/schemas";
 import { resolveSafeRedirect } from "../../../utils";
 import { buttonTapVariants } from "../../../utils/motionVariants";
+import {
+  parseLoginAccountBlock,
+  type LoginAccountBlockState,
+} from "./loginAccountFeedback";
+import {
+  InactiveAccountPopup,
+  PendingVerificationNotice,
+} from "./LoginAccountFeedback";
 
 interface LoginFormProps {
   demoCredentials?: { username: string; password: string } | null;
@@ -19,6 +27,8 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [accountBlock, setAccountBlock] =
+    useState<LoginAccountBlockState | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [searchParams] = useSearchParams();
   const isSessionExpired = searchParams.get("expired") === "1";
@@ -64,6 +74,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
 
     setFieldErrors({});
     setErrorMsg(null);
+    setAccountBlock(null);
     setLoading(true);
 
     try {
@@ -79,6 +90,15 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       const safeRedirect = resolveSafeRedirect(redirectTarget, targetDashboard);
       navigate(safeRedirect, { replace: true });
     } catch (err: unknown) {
+      const blocked = parseLoginAccountBlock(err);
+      if (blocked) {
+        setAccountBlock(blocked);
+        if (blocked.kind === "pending") {
+          toast.warning(blocked.message);
+        }
+        return;
+      }
+
       const message =
         err instanceof Error
           ? err.message
@@ -120,6 +140,15 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
             Sesi Anda habis. Silakan masuk lagi.
           </span>
         </div>
+      )}
+
+      {accountBlock?.kind === "pending" && (
+        <PendingVerificationNotice
+          title={accountBlock.title}
+          username={accountBlock.username}
+          message={accountBlock.message}
+          onClose={() => setAccountBlock(null)}
+        />
       )}
 
       {errorMsg && Object.keys(fieldErrors).length === 0 && (
@@ -275,6 +304,10 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
         )}
         <span>{loading ? "Sedang masuk..." : "Masuk"}</span>
       </motion.button>
+      <InactiveAccountPopup
+        state={accountBlock?.kind === "inactive" ? accountBlock : null}
+        onClose={() => setAccountBlock(null)}
+      />
     </form>
   );
 }

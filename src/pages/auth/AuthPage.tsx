@@ -28,6 +28,10 @@ export function AuthPage() {
   });
 
   const [registeredUser, setRegisteredUser] = useState<string>("");
+  const [pendingNotice, setPendingNotice] = useState<{
+    username: string;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     if (currentView === "daftar" || currentView === "lupa") {
@@ -67,12 +71,26 @@ export function AuthPage() {
       <AuthLoginSection
         onNavigateTo={navigateToView}
         externalLoginUser={registeredUser}
+        pendingRegistration={pendingNotice}
+        onDismissPendingRegistration={() => setPendingNotice(null)}
       />
 
       {/* KANAN: Form Daftar (Wizard 4 Langkah) */}
       <AuthRegisterWizardSection
         onNavigateTo={navigateToView}
-        onRegisterSuccess={(username) => setRegisteredUser(username)}
+        onRegisterSuccess={(username, options) => {
+          setRegisteredUser(username);
+          if (options?.pendingVerification) {
+            setPendingNotice({
+              username,
+              message:
+                options.message ||
+                "Akun Anda masih dalam tahap proses verifikasi admin/staf pelabuhan.",
+            });
+          } else {
+            setPendingNotice(null);
+          }
+        }}
       />
 
       {/* KANAN: Form Lupa Kata Sandi */}

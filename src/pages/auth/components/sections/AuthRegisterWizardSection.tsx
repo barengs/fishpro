@@ -10,7 +10,10 @@ import { shipsService } from "../../../../services/ships";
 
 interface AuthRegisterWizardSectionProps {
   onNavigateTo: (path: string) => void;
-  onRegisterSuccess: (username: string) => void;
+  onRegisterSuccess: (
+    username: string,
+    options?: { pendingVerification?: boolean; message?: string },
+  ) => void;
 }
 
 function RequiredMark() {
@@ -397,14 +400,18 @@ export function AuthRegisterWizardSection({
       });
 
       if (res.pending_verification) {
-        toast.success(
+        const pendingMsg =
           res.message ||
-            "Pendaftaran berhasil dikirim. Akun Anda saat ini dinonaktifkan sementara menunggu verifikasi admin; pemberitahuan akan dikirim ke email Anda.",
-        );
+          "Pendaftaran berhasil dikirim. Akun Anda saat ini berada dalam tahap proses verifikasi admin; pemberitahuan akan dikirim ke email Anda.";
+        toast.success(pendingMsg);
+        onRegisterSuccess(regUsername.trim(), {
+          pendingVerification: true,
+          message: pendingMsg,
+        });
       } else {
         toast.success("Akun berhasil dibuat. Sekarang Anda bisa masuk.");
+        onRegisterSuccess(regUsername.trim(), { pendingVerification: false });
       }
-      onRegisterSuccess(regUsername.trim());
       onNavigateTo("/login");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Pendaftaran gagal. Periksa lagi data yang Anda isi.";

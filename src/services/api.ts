@@ -1,5 +1,28 @@
 import { API_BASE_URL, API_ENDPOINTS, getApiUrl } from "../config/api";
 
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  accountStatus?: string;
+  username?: string;
+  data?: unknown;
+
+  constructor(message: string, status: number, data?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.data = data;
+    if (data && typeof data === "object") {
+      const obj = data as Record<string, unknown>;
+      if (typeof obj.error_code === "string") this.code = obj.error_code;
+      if (typeof obj.account_status === "string") {
+        this.accountStatus = obj.account_status;
+      }
+      if (typeof obj.username === "string") this.username = obj.username;
+    }
+  }
+}
+
 interface RequestOptions extends RequestInit {
   token?: string | null;
   bypassCache?: boolean;
@@ -240,7 +263,7 @@ export async function apiClient<T = unknown>(
       const parsed = parseErrorMessage(data);
       const errorMsg =
         parsed || `HTTP Error ${response.status}: ${response.statusText}`;
-      throw new Error(errorMsg);
+      throw new ApiError(errorMsg, response.status, data);
     }
 
     // Cache successful GET requests
