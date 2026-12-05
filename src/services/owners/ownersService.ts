@@ -10,12 +10,17 @@ export const ownersService = {
   /**
    * GET /api/owners/owners/ - Mengambil daftar semua pemilik kapal
    */
-  async getAll(search?: string, accountStatus?: string): Promise<Owner[]> {
+  async getAll(
+    search?: string,
+    accountStatus?: string,
+    all?: boolean,
+  ): Promise<Owner[]> {
     const params = new URLSearchParams();
     if (search) params.append("search", search);
     if (accountStatus && accountStatus !== "all") {
       params.append("account_status", accountStatus);
     }
+    if (all) params.append("all", "true");
     const qs = params.toString();
     const url = qs
       ? `${API_ENDPOINTS.OWNERS.LIST}?${qs}`

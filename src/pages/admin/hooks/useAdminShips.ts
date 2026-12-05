@@ -113,6 +113,7 @@ export function useAdminShips() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Gagal menyimpan kapal";
       setErrorMsg(msg);
+      throw err;
     }
   };
 

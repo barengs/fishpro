@@ -12,6 +12,7 @@ export const captainsService = {
     search?: string,
     ownerId?: number,
     accountStatus?: string,
+    all?: boolean,
   ): Promise<Captain[]> {
     const params = new URLSearchParams();
     if (search) params.append("search", search);
@@ -19,6 +20,7 @@ export const captainsService = {
     if (accountStatus && accountStatus !== "all") {
       params.append("account_status", accountStatus);
     }
+    if (all) params.append("all", "true");
 
     const queryString = params.toString();
     const url = queryString

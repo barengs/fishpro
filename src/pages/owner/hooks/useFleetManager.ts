@@ -123,6 +123,7 @@ export function useFleetManager() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Gagal menyimpan kapal";
       toast.error(msg);
+      throw err;
     }
   };
 

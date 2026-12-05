@@ -15,7 +15,7 @@ const steps = [
 ];
 
 export interface ShipFormWizardProps {
-  onSubmit: (data: ShipFormData) => void;
+  onSubmit: (data: ShipFormData) => Promise<void> | void;
   fixedOwnerId?: number;
   initialData?: Ship | null;
   submitLabel?: string;
@@ -34,6 +34,9 @@ export function ShipFormWizard({
     errorMsg,
     owners,
     captains,
+    loadingOptions,
+    submitting,
+    editingShipId,
     handleNext,
     handlePrev,
     handleSubmit,
@@ -77,6 +80,8 @@ export function ShipFormWizard({
               setForm={setForm}
               owners={owners}
               captains={captains}
+              loadingOptions={loadingOptions}
+              editingShipId={editingShipId}
               fixedOwnerId={fixedOwnerId}
             />
           )}
@@ -115,11 +120,15 @@ export function ShipFormWizard({
         ) : (
           <motion.button
             type="button"
+            disabled={submitting}
             onClick={handleSubmit}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 h-[44px] rounded-[10px] text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors"
+            className="flex-1 h-[44px] rounded-[10px] text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors disabled:opacity-60"
           >
-            {submitLabel || (initialData ? "Perbarui Kapal" : "Simpan Kapal")}
+            {submitting
+              ? "Menyimpan..."
+              : submitLabel ||
+                (initialData ? "Perbarui Kapal" : "Simpan Kapal")}
           </motion.button>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { TextField, ToggleSwitch } from "../../ui";
+import { TextField, ToggleSwitch, YearPickerField } from "../../ui";
 import { type ShipFormData } from "../../shipFormTypes";
 
 interface StepShipSpecsProps {
@@ -47,14 +47,12 @@ export function StepShipSpecs({ form, setForm }: StepShipSpecsProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <TextField
+        <YearPickerField
           label="Tahun dibuat"
           id="wz-year"
-          type="number"
-          formatThousand={false}
           value={form.year_built}
-          onChange={(e) => setForm({ ...form, year_built: e.target.value })}
-          placeholder="2018"
+          onChange={(nextYear) => setForm({ ...form, year_built: nextYear })}
+          placeholder="Pilih tahun (mis. 2018)"
         />
         <TextField
           label="Pelabuhan asal"
