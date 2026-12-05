@@ -10,6 +10,9 @@ import type {
   PasswordResetVerifyResponse,
   PasswordResetConfirmPayload,
   PasswordResetConfirmResponse,
+  UpdateProfilePayload,
+  ProfileResponse,
+  ChangePasswordPayload,
 } from "./types";
 
 export const authService = {
@@ -183,6 +186,49 @@ export const authService = {
       localStorage.removeItem("session_locked");
       localStorage.removeItem("locked_return_to");
     }
+  },
+
+  async getProfile(): Promise<ProfileResponse> {
+    const res = await apiClient<ProfileResponse>(API_ENDPOINTS.AUTH.PROFILE, {
+      bypassCache: true,
+    });
+    const stored = this.getStoredUser();
+    if (stored && res.profile) {
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ ...stored, profile: res.profile }),
+      );
+      window.dispatchEvent(new Event("fishpro:user-updated"));
+    }
+    return res;
+  },
+
+  async updateProfile(payload: UpdateProfilePayload): Promise<ProfileResponse> {
+    const res = await apiClient<ProfileResponse>(API_ENDPOINTS.AUTH.PROFILE, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+    const stored = this.getStoredUser();
+    if (stored && res.profile) {
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ ...stored, profile: res.profile }),
+      );
+      window.dispatchEvent(new Event("fishpro:user-updated"));
+    }
+    return res;
+  },
+
+  async changePassword(
+    payload: ChangePasswordPayload,
+  ): Promise<{ status: string; message: string }> {
+    return apiClient<{ status: string; message: string }>(
+      API_ENDPOINTS.AUTH.CHANGE_PASSWORD,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
   },
 
   lockScreen(returnTo?: string): void {

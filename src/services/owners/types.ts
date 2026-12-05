@@ -1,3 +1,33 @@
+export type AccountStatus = "inactive" | "pending" | "active";
+
+export interface AccountStatusSummary {
+  user_id?: number | null;
+  username?: string | null;
+  has_account?: boolean;
+  is_active?: boolean;
+  is_pending_verification?: boolean;
+  account_status?: AccountStatus;
+  account_status_label?: string;
+}
+
+export interface AccountWritePayload {
+  create_account?: boolean;
+  account_username?: string;
+  account_password?: string;
+  account_email?: string;
+  account_status?: AccountStatus;
+}
+
+export interface SetAccountStatusResponse {
+  message: string;
+  email_sent: boolean;
+  user_id: number | null;
+  username: string | null;
+  is_active: boolean;
+  account_status: AccountStatus;
+  account_status_label: string;
+}
+
 export interface OwnerShip {
   id: number;
   name: string;
@@ -11,7 +41,7 @@ export interface OwnerCaptain {
   license_number: string;
 }
 
-export interface Owner {
+export interface Owner extends AccountStatusSummary {
   id: number;
   full_name: string;
   owner_type: "individual" | "company" | string;
@@ -25,7 +55,7 @@ export interface Owner {
   updated_at?: string;
 }
 
-export interface CreateOwnerPayload {
+export interface CreateOwnerPayload extends AccountWritePayload {
   full_name: string;
   owner_type: "individual" | "company";
   contact_info?: string;

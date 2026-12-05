@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, Navigate, Outlet, useNavigate } from "react-router-dom";
 import {
   Brain,
   FileCheck,
@@ -18,6 +18,14 @@ import {
   QuickSearchMenu,
   type QuickSearchItem,
 } from "../../../components/QuickSearchMenu";
+import {
+  SidebarNavGroups,
+  type SidebarNavGroup,
+} from "../../../components/SidebarNavGroups";
+import {
+  createAccountNavGroup,
+  createAccountSearchItems,
+} from "../../../components/accountNavConfig";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 
@@ -78,41 +86,48 @@ const regulatorSearchItems: QuickSearchItem[] = [
       "ledger",
     ],
   },
+  ...createAccountSearchItems("/regulator"),
 ];
 
-const navItems = [
+const regulatorNavGroups: SidebarNavGroup[] = [
   {
-    label: "Beranda",
-    to: "/regulator",
-    end: true,
-    Icon: LayoutDashboard,
-    prefetch: () => import("../RegulatorDashboard"),
+    title: "Pengawasan",
+    items: [
+      {
+        label: "Beranda",
+        to: "/regulator",
+        end: true,
+        Icon: LayoutDashboard,
+        prefetch: () => import("../RegulatorDashboard"),
+      },
+      {
+        label: "Audit Kuota",
+        to: "/regulator/audit",
+        end: true,
+        Icon: FileCheck,
+        prefetch: () => import("../QuotaAuditPage"),
+      },
+      {
+        label: "Prediksi Kuota AI",
+        to: "/regulator/predict-quota",
+        Icon: Brain,
+        prefetch: () => import("../PredictQuotaPage"),
+      },
+      {
+        label: "Timbangan IoT",
+        to: "/regulator/scales",
+        Icon: Scale,
+        prefetch: () => import("../IotScalesPage"),
+      },
+      {
+        label: "Verifikasi Blockchain",
+        to: "/regulator/verify",
+        Icon: Link2,
+        prefetch: () => import("../VerifyBlockchainPage"),
+      },
+    ],
   },
-  {
-    label: "Audit Kuota",
-    to: "/regulator/audit",
-    end: true,
-    Icon: FileCheck,
-    prefetch: () => import("../QuotaAuditPage"),
-  },
-  {
-    label: "Prediksi Kuota AI",
-    to: "/regulator/predict-quota",
-    Icon: Brain,
-    prefetch: () => import("../PredictQuotaPage"),
-  },
-  {
-    label: "Timbangan IoT",
-    to: "/regulator/scales",
-    Icon: Scale,
-    prefetch: () => import("../IotScalesPage"),
-  },
-  {
-    label: "Verifikasi Blockchain",
-    to: "/regulator/verify",
-    Icon: Link2,
-    prefetch: () => import("../VerifyBlockchainPage"),
-  },
+  createAccountNavGroup("/regulator"),
 ];
 
 export function RegulatorSidebarNav({
@@ -121,46 +136,11 @@ export function RegulatorSidebarNav({
   onNavigate?: () => void;
 }) {
   return (
-    <nav
-      className="flex flex-col gap-0.5 py-1 pb-4 w-full min-w-0 overflow-hidden"
-      aria-label="Navigasi Regulator"
-    >
-      <p className="px-2.5 mb-1.5 mt-2 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-faint dark:text-slate-400">
-        Pengawasan
-      </p>
-      {navItems.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          onClick={onNavigate}
-          onMouseEnter={item.prefetch}
-          className={({ isActive }) =>
-            `w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] transition-colors cursor-pointer no-underline ${
-              isActive
-                ? "bg-[#F3F4F6] dark:bg-slate-800 text-ink dark:text-white font-semibold"
-                : "text-inkSoft dark:text-slate-300 hover:bg-[#F3F4F6]/70 dark:hover:bg-slate-800/60 font-medium"
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <item.Icon
-                size={17}
-                className={`shrink-0 transition-colors ${
-                  isActive
-                    ? "text-ink dark:text-white"
-                    : "text-charcoal dark:text-slate-400"
-                }`}
-                strokeWidth={isActive ? 2.2 : 1.75}
-                aria-hidden="true"
-              />
-              <span className="truncate">{item.label}</span>
-            </>
-          )}
-        </NavLink>
-      ))}
-    </nav>
+    <SidebarNavGroups
+      groups={regulatorNavGroups}
+      ariaLabel="Navigasi Regulator"
+      onNavigate={onNavigate}
+    />
   );
 }
 

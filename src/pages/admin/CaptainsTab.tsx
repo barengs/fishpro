@@ -5,12 +5,25 @@ import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
 import { DetailModal } from "../../components/DetailModal";
 import { AlertBanner } from "../../components/ui";
 import { CaptainModal } from "../../components/modals/CaptainModal";
+import {
+  AccountQuickToggleButton,
+  AccountStatusCell,
+  AccountStatusFilterBar,
+} from "../../components/AccountStatusUi";
+import { getAccountStatusDisplay } from "../../components/accountStatusHelpers";
+import { authService } from "../../services/auth";
 import type { Captain } from "../../services/captains";
 import { useCaptainsManager } from "./hooks/useCaptainsManager";
 
 export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {}) {
+  const isSuperAdmin = authService.isSuperAdmin();
   const {
     rows,
+    filteredRows,
+    statusFilter,
+    setStatusFilter,
+    togglingId,
+    handleToggleAccountStatus,
     ownersList,
     loading,
     search,
@@ -85,16 +98,32 @@ export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {
       ),
     },
     {
+      key: "status",
+      header: "Status Akun",
+      flex: 1.5,
+      align: "center",
+      render: (r) => <AccountStatusCell row={r} />,
+    },
+    {
       key: "aksi",
       header: "Aksi",
-      flex: 1,
+      flex: isSuperAdmin ? 2 : 1.2,
       align: "right",
       render: (r) => (
-        <CrudActions
-          onDetail={() => openDetail(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() => requestDelete({ id: r.id, name: r.full_name })}
-        />
+        <div className="flex items-center gap-2 justify-end">
+          {isSuperAdmin && (
+            <AccountQuickToggleButton
+              row={r}
+              loading={togglingId === r.id}
+              onToggle={() => handleToggleAccountStatus(r)}
+            />
+          )}
+          <CrudActions
+            onDetail={() => openDetail(r)}
+            onEdit={() => handleOpenEdit(r)}
+            onDelete={() => requestDelete({ id: r.id, name: r.full_name })}
+          />
+        </div>
       ),
     },
   ];
@@ -126,9 +155,15 @@ export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {
         onDismiss={() => setErrorMsg(null)}
       />
 
+      <AccountStatusFilterBar
+        rows={rows}
+        value={statusFilter}
+        onChange={setStatusFilter}
+      />
+
       <DataTable
         columns={cols}
-        rows={rows}
+        rows={filteredRows}
         rowKey={(r) => String(r.id)}
         loading={loading}
         emptyText="Belum ada nahkoda yang terdaftar."
@@ -144,6 +179,19 @@ export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {
           {
             label: "Nama Lengkap",
             value: selectedCaptain?.full_name,
+          },
+          {
+            label: "Status Akun",
+            value: selectedCaptain
+              ? getAccountStatusDisplay(selectedCaptain).label
+              : "Nonaktif",
+          },
+          {
+            label: "Username Akun",
+            value:
+              selectedCaptain?.has_account && selectedCaptain?.username
+                ? `@${selectedCaptain.username}`
+                : "Belum punya akun login",
           },
           {
             label: "Nomor Lisensi Pelaut",

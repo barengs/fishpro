@@ -17,6 +17,7 @@ export interface SidebarNavItem {
   Icon: LucideIcon;
   prefetch?: () => Promise<unknown>;
   children?: SidebarSubItem[];
+  alwaysVisible?: boolean;
 }
 
 export interface SidebarNavGroup {

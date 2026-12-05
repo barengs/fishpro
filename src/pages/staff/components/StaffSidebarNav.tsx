@@ -13,6 +13,7 @@ import {
   SidebarNavGroups,
   type SidebarNavGroup,
 } from "../../../components/SidebarNavGroups";
+import { createAccountNavGroup } from "../../../components/accountNavConfig";
 import { authService } from "../../../services/auth";
 
 interface StaffSidebarNavProps {
@@ -32,6 +33,7 @@ const staffNavGroups: SidebarNavGroup[] = [
       },
     ],
   },
+  createAccountNavGroup("/staff"),
   {
     title: "Operasional Lapangan",
     items: [
@@ -110,8 +112,9 @@ export function StaffSidebarNav({ onNavigate }: StaffSidebarNavProps) {
       staffNavGroups
         .map((group) => ({
           ...group,
-          items: group.items.filter((item) =>
-            authService.hasMenuPermission(item.to),
+          items: group.items.filter(
+            (item) =>
+              item.alwaysVisible || authService.hasMenuPermission(item.to),
           ),
         }))
         .filter((group) => group.items.length > 0),

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { Anchor, LayoutDashboard, Menu, Ship, X } from "lucide-react";
 import { Logo } from "../../../components/Logo";
 import { UserProfileBadge } from "../../../components/UserProfileBadge";
@@ -10,6 +10,14 @@ import {
   QuickSearchMenu,
   type QuickSearchItem,
 } from "../../../components/QuickSearchMenu";
+import {
+  SidebarNavGroups,
+  type SidebarNavGroup,
+} from "../../../components/SidebarNavGroups";
+import {
+  createAccountNavGroup,
+  createAccountSearchItems,
+} from "../../../components/accountNavConfig";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 
@@ -35,72 +43,44 @@ const ownerSearchItems: QuickSearchItem[] = [
     icon: Anchor,
     keywords: ["nahkoda", "captain", "lisensi", "sikpi", "kapten"],
   },
+  ...createAccountSearchItems("/owner"),
 ];
 
-const navItems = [
+const ownerNavGroups: SidebarNavGroup[] = [
   {
-    label: "Beranda",
-    to: "/owner",
-    end: true,
-    Icon: LayoutDashboard,
-    prefetch: () => import("../OwnerDashboard"),
+    title: "Menu Utama",
+    items: [
+      {
+        label: "Beranda",
+        to: "/owner",
+        end: true,
+        Icon: LayoutDashboard,
+        prefetch: () => import("../OwnerDashboard"),
+      },
+      {
+        label: "Armada Kapal",
+        to: "/owner/fleet",
+        Icon: Ship,
+        prefetch: () => import("../FleetPage"),
+      },
+      {
+        label: "Nahkoda",
+        to: "/owner/captains",
+        Icon: Anchor,
+        prefetch: () => import("../CaptainsPage"),
+      },
+    ],
   },
-  {
-    label: "Armada Kapal",
-    to: "/owner/fleet",
-    Icon: Ship,
-    prefetch: () => import("../FleetPage"),
-  },
-  {
-    label: "Nahkoda",
-    to: "/owner/captains",
-    Icon: Anchor,
-    prefetch: () => import("../CaptainsPage"),
-  },
+  createAccountNavGroup("/owner"),
 ];
 
 export function OwnerSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <nav
-      className="flex flex-col gap-0.5 py-1 pb-4 w-full min-w-0 overflow-hidden"
-      aria-label="Navigasi Pemilik"
-    >
-      <p className="px-2.5 mb-1.5 mt-2 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-faint dark:text-slate-400">
-        Menu Utama
-      </p>
-      {navItems.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          onClick={onNavigate}
-          onMouseEnter={item.prefetch}
-          className={({ isActive }) =>
-            `w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] transition-colors cursor-pointer no-underline ${
-              isActive
-                ? "bg-[#F3F4F6] dark:bg-slate-800 text-ink dark:text-white font-semibold"
-                : "text-inkSoft dark:text-slate-300 hover:bg-[#F3F4F6]/70 dark:hover:bg-slate-800/60 font-medium"
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <item.Icon
-                size={17}
-                className={`shrink-0 transition-colors ${
-                  isActive
-                    ? "text-ink dark:text-white"
-                    : "text-charcoal dark:text-slate-400"
-                }`}
-                strokeWidth={isActive ? 2.2 : 1.75}
-                aria-hidden="true"
-              />
-              <span className="truncate">{item.label}</span>
-            </>
-          )}
-        </NavLink>
-      ))}
-    </nav>
+    <SidebarNavGroups
+      groups={ownerNavGroups}
+      ariaLabel="Navigasi Pemilik"
+      onNavigate={onNavigate}
+    />
   );
 }
 

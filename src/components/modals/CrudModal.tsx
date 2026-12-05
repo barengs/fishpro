@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface CrudModalProps {
@@ -39,7 +40,7 @@ export function CrudModal({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-[#09090B]/30 backdrop-blur-[2px] transition-opacity"
@@ -101,6 +102,7 @@ export function CrudModal({
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

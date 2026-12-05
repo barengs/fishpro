@@ -18,6 +18,7 @@ import {
   SidebarNavGroups,
   type SidebarNavGroup,
 } from "../../../components/SidebarNavGroups";
+import { createAccountNavGroup } from "../../../components/accountNavConfig";
 import { authService } from "../../../services/auth";
 
 interface AdminSidebarNavProps {
@@ -37,6 +38,7 @@ const navGroups: SidebarNavGroup[] = [
       },
     ],
   },
+  createAccountNavGroup("/admin"),
   {
     title: "Pelayanan Armada",
     items: [
@@ -207,8 +209,9 @@ export function AdminSidebarNav({ onNavigate }: AdminSidebarNavProps) {
         .filter((group) => !group.superAdminOnly || isSuperAdmin)
         .map((group) => ({
           ...group,
-          items: group.items.filter((item) =>
-            authService.hasMenuPermission(item.to),
+          items: group.items.filter(
+            (item) =>
+              item.alwaysVisible || authService.hasMenuPermission(item.to),
           ),
         }))
         .filter((group) => group.items.length > 0),

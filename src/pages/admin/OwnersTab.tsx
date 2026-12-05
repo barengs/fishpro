@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageToolbar } from "../../components/PageToolbar";
 import { DataTable, type Column } from "../../components/DataTable";
 import { CrudActions } from "../../components/FormField";
@@ -10,6 +10,17 @@ import { useDetailModal } from "../../components/useDetailModal";
 import { AlertBanner } from "../../components/ui";
 import { OwnerModal } from "../../components/modals/OwnerModal";
 import {
+  AccountQuickToggleButton,
+  AccountStatusCell,
+  AccountStatusFilterBar,
+} from "../../components/AccountStatusUi";
+import {
+  filterRowsByAccountStatus,
+  getAccountStatusDisplay,
+  type AccountFilterValue,
+} from "../../components/accountStatusHelpers";
+import { authService } from "../../services/auth";
+import {
   ownersService,
   type Owner,
   type CreateOwnerPayload,
@@ -19,10 +30,13 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
   const [rows, setRows] = useState<Owner[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<AccountFilterValue>("all");
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [editingOwner, setEditingOwner] = useState<Owner | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const isSuperAdmin = authService.isSuperAdmin();
   const {
     target: deleteTarget,
     open: isDeleteOpen,
@@ -89,6 +103,48 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
       setErrorMsg(msg);
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const filteredRows = useMemo(
+    () => filterRowsByAccountStatus(rows, statusFilter),
+    [rows, statusFilter],
+  );
+
+  const handleToggleAccountStatus = async (owner: Owner) => {
+    if (!owner.has_account) return;
+    const nextActive = getAccountStatusDisplay(owner).status !== "active";
+    setTogglingId(owner.id);
+    setErrorMsg(null);
+    try {
+      const res = await ownersService.setAccountStatus(owner.id, nextActive);
+      setRows((prev) =>
+        prev.map((item) =>
+          item.id === owner.id
+            ? {
+                ...item,
+                is_active: res.is_active,
+                is_pending_verification: false,
+                account_status: res.account_status,
+                account_status_label: res.account_status_label,
+              }
+            : item,
+        ),
+      );
+      setToastMsg(
+        res.email_sent && owner.email
+          ? `${res.message} Notifikasi email dikirim ke ${owner.email}.`
+          : res.message,
+      );
+      setTimeout(() => setToastMsg(null), 4000);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Gagal memperbarui status akun pemilik.",
+      );
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -164,16 +220,32 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
       ),
     },
     {
+      key: "status",
+      header: "Status Akun",
+      flex: 1.5,
+      align: "center",
+      render: (r) => <AccountStatusCell row={r} />,
+    },
+    {
       key: "aksi",
       header: "Aksi",
-      flex: 1,
+      flex: isSuperAdmin ? 2 : 1.2,
       align: "right",
       render: (r) => (
-        <CrudActions
-          onDetail={() => openDetail(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() => requestDelete({ id: r.id, name: r.full_name })}
-        />
+        <div className="flex items-center gap-2 justify-end">
+          {isSuperAdmin && (
+            <AccountQuickToggleButton
+              row={r}
+              loading={togglingId === r.id}
+              onToggle={() => handleToggleAccountStatus(r)}
+            />
+          )}
+          <CrudActions
+            onDetail={() => openDetail(r)}
+            onEdit={() => handleOpenEdit(r)}
+            onDelete={() => requestDelete({ id: r.id, name: r.full_name })}
+          />
+        </div>
       ),
     },
   ];
@@ -205,9 +277,15 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
         onDismiss={() => setErrorMsg(null)}
       />
 
+      <AccountStatusFilterBar
+        rows={rows}
+        value={statusFilter}
+        onChange={setStatusFilter}
+      />
+
       <DataTable
         columns={cols}
-        rows={rows}
+        rows={filteredRows}
         rowKey={(r) => String(r.id)}
         loading={loading}
         emptyText="Belum ada pemilik kapal yang terdaftar."
@@ -230,6 +308,19 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
               selectedOwner?.owner_type === "company"
                 ? "Perusahaan Resmi"
                 : "Perorangan / Pribadi",
+          },
+          {
+            label: "Status Akun",
+            value: selectedOwner
+              ? getAccountStatusDisplay(selectedOwner).label
+              : "Nonaktif",
+          },
+          {
+            label: "Username Akun",
+            value:
+              selectedOwner?.has_account && selectedOwner?.username
+                ? `@${selectedOwner.username}`
+                : "Belum punya akun login",
           },
           {
             label: "Email",

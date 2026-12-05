@@ -1,6 +1,10 @@
-import type { OwnerShip } from "../owners/types";
+import type {
+  AccountStatusSummary,
+  AccountWritePayload,
+  OwnerShip,
+} from "../owners/types";
 
-export interface Captain {
+export interface Captain extends AccountStatusSummary {
   id: number;
   full_name: string;
   license_number: string;
@@ -18,7 +22,7 @@ export interface Captain {
   updated_at?: string;
 }
 
-export interface CreateCaptainPayload {
+export interface CreateCaptainPayload extends AccountWritePayload {
   full_name: string;
   license_number: string;
   owner: number;

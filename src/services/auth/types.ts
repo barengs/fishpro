@@ -16,6 +16,7 @@ export interface UserProfile {
   position?: string;
   owner_type?: string;
   address?: string;
+  contact_info?: string;
   license_number?: string;
   years_of_experience?: number;
 }
@@ -118,5 +119,33 @@ export interface PasswordResetConfirmPayload {
 export interface PasswordResetConfirmResponse {
   success: boolean;
   message: string;
+}
+
+export interface UpdateProfilePayload {
+  full_name?: string;
+  email?: string;
+  phone?: string;
+  department?: string;
+  position?: string;
+  owner_type?: "individual" | "company";
+  address?: string;
+  contact_info?: string;
+  years_of_experience?: number;
+}
+
+export interface ProfileResponse {
+  status: string;
+  message?: string;
+  user_id: number;
+  username: string;
+  email: string;
+  role: string;
+  profile: UserProfile;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+  confirm_password: string;
 }
 

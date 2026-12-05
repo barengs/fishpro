@@ -168,6 +168,11 @@ const MyShipPage = lazy(() =>
     default: m.MyShipPage,
   })),
 );
+const ProfilePage = lazy(() =>
+  import("./pages/common/ProfilePage").then((m) => ({
+    default: m.ProfilePage,
+  })),
+);
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 function PageLoader() {
@@ -269,6 +274,7 @@ export default function App() {
                 <Route path="captains" element={<CaptainsTab />} />
                 <Route path="species" element={<SpeciesPage />} />
                 <Route path="areas" element={<AreasPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Super Admin (Tata Kelola Sistem) */}
@@ -328,6 +334,7 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Regulator */}
@@ -348,6 +355,7 @@ export default function App() {
                   element={<Navigate to="/regulator/audit" replace />}
                 />
                 <Route path="verify" element={<VerifyBlockchainPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Owner */}
@@ -362,6 +370,7 @@ export default function App() {
                 <Route index element={<OwnerDashboard />} />
                 <Route path="fleet" element={<FleetPage />} />
                 <Route path="captains" element={<CaptainsPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Captain */}
@@ -376,6 +385,7 @@ export default function App() {
                 <Route index element={<CaptainDashboard />} />
                 <Route path="catches" element={<MyCatchesPage />} />
                 <Route path="ship" element={<MyShipPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Catch-all 404 */}

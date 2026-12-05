@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { CrudModal } from "./CrudModal";
 import { SelectField, TextField, TextareaField } from "../ui";
+import { AccountControlSection } from "../AccountControlSection";
+import {
+  buildAccountPayload,
+  getAccountStatusDisplay,
+  validateAccountDraft,
+  type AccountFormDraft,
+} from "../accountStatusHelpers";
+import { authService } from "../../services/auth";
 import { type CreateOwnerPayload, type Owner } from "../../services/owners";
 import { ownerSchema } from "../../utils/schemas";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -21,6 +29,12 @@ function OwnerForm({
   onClose: () => void;
   onSubmit: (payload: CreateOwnerPayload) => Promise<void>;
 }) {
+  const isSuperAdmin = authService.isSuperAdmin();
+  const hasAccount = Boolean(editingOwner?.has_account);
+  const currentAcc = editingOwner
+    ? getAccountStatusDisplay(editingOwner)
+    : { status: "active" as const, label: "Aktif" };
+
   const [form, setForm] = useState<CreateOwnerPayload>({
     full_name: editingOwner?.full_name || "",
     owner_type:
@@ -29,6 +43,12 @@ function OwnerForm({
     email: editingOwner?.email || "",
     phone: editingOwner?.phone || "",
     address: editingOwner?.address || "",
+  });
+  const [accountDraft, setAccountDraft] = useState<AccountFormDraft>({
+    createAccount: false,
+    username: editingOwner?.username || "",
+    password: "",
+    accountStatus: currentAcc.status,
   });
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -42,10 +62,23 @@ function OwnerForm({
       );
       return;
     }
+    if (isSuperAdmin) {
+      const accountErr = validateAccountDraft(hasAccount, accountDraft);
+      if (accountErr) {
+        setErrorMsg(accountErr);
+        return;
+      }
+    }
     setSubmitting(true);
     setErrorMsg(null);
     try {
-      await onSubmit(form);
+      const accountPayload = buildAccountPayload(
+        hasAccount,
+        currentAcc.status,
+        accountDraft,
+        isSuperAdmin,
+      );
+      await onSubmit({ ...form, ...accountPayload });
       onClose();
     } catch (err: unknown) {
       setErrorMsg(
@@ -139,6 +172,19 @@ function OwnerForm({
         onChange={(e) => setForm({ ...form, address: e.target.value })}
         placeholder="Alamat kantor / domisili pemilik"
       />
+
+      {isSuperAdmin && (
+        <AccountControlSection
+          roleLabel="Pemilik Kapal"
+          hasAccount={hasAccount}
+          linkedUsername={editingOwner?.username}
+          currentStatus={currentAcc.status}
+          currentStatusLabel={currentAcc.label}
+          draft={accountDraft}
+          disabled={submitting}
+          onChange={setAccountDraft}
+        />
+      )}
 
       {submitting && (
         <div className="flex items-center justify-center gap-2 text-sm text-fco-blue pt-1">

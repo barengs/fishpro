@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { CrudModal } from "./CrudModal";
 import { SelectField, TextField, TextareaField } from "../ui";
+import { AccountControlSection } from "../AccountControlSection";
+import {
+  buildAccountPayload,
+  getAccountStatusDisplay,
+  validateAccountDraft,
+  type AccountFormDraft,
+} from "../accountStatusHelpers";
+import { authService } from "../../services/auth";
 import {
   type Captain,
   type CreateCaptainPayload,
@@ -31,6 +39,12 @@ function CaptainForm({
   onClose: () => void;
   onSubmit: (payload: CreateCaptainPayload) => Promise<void>;
 }) {
+  const canManageAccount = authService.isSuperAdmin() && !fixedOwnerId;
+  const hasAccount = Boolean(editingCaptain?.has_account);
+  const currentAcc = editingCaptain
+    ? getAccountStatusDisplay(editingCaptain)
+    : { status: "active" as const, label: "Aktif" };
+
   const [form, setForm] = useState<CreateCaptainPayload>({
     full_name: editingCaptain?.full_name || "",
     license_number: editingCaptain?.license_number || "",
@@ -44,6 +58,12 @@ function CaptainForm({
     phone: editingCaptain?.phone || "",
     address: editingCaptain?.address || "",
     years_of_experience: editingCaptain?.years_of_experience || null,
+  });
+  const [accountDraft, setAccountDraft] = useState<AccountFormDraft>({
+    createAccount: false,
+    username: editingCaptain?.username || "",
+    password: "",
+    accountStatus: currentAcc.status,
   });
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -61,13 +81,27 @@ function CaptainForm({
       );
       return;
     }
+    if (canManageAccount) {
+      const accountErr = validateAccountDraft(hasAccount, accountDraft);
+      if (accountErr) {
+        setErrorMsg(accountErr);
+        return;
+      }
+    }
 
     setSubmitting(true);
     setErrorMsg(null);
     try {
+      const accountPayload = buildAccountPayload(
+        hasAccount,
+        currentAcc.status,
+        accountDraft,
+        canManageAccount,
+      );
       await onSubmit({
         ...form,
         owner: finalOwner,
+        ...accountPayload,
       });
       onClose();
     } catch (err: unknown) {
@@ -217,6 +251,19 @@ function CaptainForm({
         onChange={(e) => setForm({ ...form, address: e.target.value })}
         placeholder="Alamat domisili nahkoda..."
       />
+
+      {canManageAccount && (
+        <AccountControlSection
+          roleLabel="Nahkoda"
+          hasAccount={hasAccount}
+          linkedUsername={editingCaptain?.username}
+          currentStatus={currentAcc.status}
+          currentStatusLabel={currentAcc.label}
+          draft={accountDraft}
+          disabled={submitting}
+          onChange={setAccountDraft}
+        />
+      )}
 
       {submitting && (
         <div className="flex items-center justify-center gap-2 text-sm text-fco-blue pt-1">

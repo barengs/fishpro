@@ -20,6 +20,8 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD_VERIFY: `${API_BASE_URL}/api/auth/reset-password/verify/`,
     RESET_PASSWORD_CONFIRM: `${API_BASE_URL}/api/auth/reset-password/confirm/`,
     RESET_PASSWORD_DIRECT: `${API_BASE_URL}/api/auth/reset-password/`,
+    PROFILE: `${API_BASE_URL}/api/auth/profile/`,
+    CHANGE_PASSWORD: `${API_BASE_URL}/api/auth/change-password/`,
   },
 
   // Role-Based Dashboards

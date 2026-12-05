@@ -22,6 +22,7 @@ import {
   QuickSearchMenu,
   type QuickSearchItem,
 } from "../../../components/QuickSearchMenu";
+import { createAccountSearchItems } from "../../../components/accountNavConfig";
 import { StaffSidebarNav } from "./StaffSidebarNav";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
@@ -99,6 +100,7 @@ const staffSearchItems: QuickSearchItem[] = [
     icon: MapPin,
     keywords: ["wpp", "wilayah", "wppnri", "zona", "area", "laut"],
   },
+  ...createAccountSearchItems("/staff"),
 ];
 
 export function StaffSidebar() {

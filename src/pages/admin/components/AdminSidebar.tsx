@@ -26,6 +26,7 @@ import {
   QuickSearchMenu,
   type QuickSearchItem,
 } from "../../../components/QuickSearchMenu";
+import { createAccountSearchItems } from "../../../components/accountNavConfig";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 import { AdminSidebarNav } from "./AdminSidebarNav";
@@ -168,6 +169,7 @@ const adminSearchItems: QuickSearchItem[] = [
       "regulator",
     ],
   },
+  ...createAccountSearchItems("/admin"),
 ];
 
 export function AdminLayout() {

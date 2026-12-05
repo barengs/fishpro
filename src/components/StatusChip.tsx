@@ -35,7 +35,7 @@ const statusColorMap: Record<string, string> = {
   ditolak: "bg-rose-500 text-white",
   error: "bg-rose-500 text-white",
 
-  // Amber / Golden (Active, Menunggu, Warning)
+  // Amber / Golden (Active, Menunggu, Diproses, Warning)
   active: "bg-amber-500 text-white",
   menunggu: "bg-amber-500 text-white",
   "menunggu input": "bg-amber-500 text-white",
@@ -44,6 +44,8 @@ const statusColorMap: Record<string, string> = {
   waspada: "bg-amber-500 text-white",
   peringatan: "bg-amber-500 text-white",
   proses: "bg-amber-500 text-white",
+  diproses: "bg-amber-500 text-white",
+  diaktifkan: "bg-emerald-600 text-white",
 
   // Cyan / Sky (Paused, Dilewati, Draft)
   paused: "bg-sky-500 text-white",
