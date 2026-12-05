@@ -339,7 +339,17 @@ export function OwnerDashboard() {
         columnsClass="grid-cols-2 lg:grid-cols-4"
       />
 
-      {/* Row 3: Area Chart (PNBP Armada) + Vertical Bar Chart (Distribusi WPP Armada) */}
+      {/* Row 3: AI WPP Potential Forecast */}
+      <div id="owner-wpp-forecast">
+        <WppPotentialCard
+          initialRankings={wppRankings.length > 0 ? wppRankings : undefined}
+          role="owner"
+          shipName={ships[0]?.name}
+          shipReg={ships[0]?.registration_number}
+        />
+      </div>
+
+      {/* Row 4: Area Chart (PNBP Armada) + Vertical Bar Chart (Distribusi WPP Armada) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7">
           <PnbpChart
@@ -391,16 +401,6 @@ export function OwnerDashboard() {
             emptyMessage="Belum ada laporan tangkapan untuk kapal milik Anda."
           />
         </div>
-      </div>
-
-      {/* Row 6: AI WPP Potential Forecast */}
-      <div id="owner-wpp-forecast">
-        <WppPotentialCard
-          initialRankings={wppRankings.length > 0 ? wppRankings : undefined}
-          role="owner"
-          shipName={ships[0]?.name}
-          shipReg={ships[0]?.registration_number}
-        />
       </div>
 
       {/* Row 7: Bottom 4 Compact Mini Stats Strip */}

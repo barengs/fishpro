@@ -213,7 +213,17 @@ export function CaptainDashboard() {
         columnsClass="grid-cols-2 lg:grid-cols-4"
       />
 
-      {/* Row 3: Area Chart (PNBP Kapal) + Vertical Bar Chart (Komposisi Spesies) */}
+      {/* Row 3: AI WPP Potential Forecast */}
+      <div id="captain-wpp-forecast">
+        <WppPotentialCard
+          initialRankings={wppRankings.length > 0 ? wppRankings : undefined}
+          role="captain"
+          shipName={ship?.name}
+          shipReg={ship?.registration_number}
+        />
+      </div>
+
+      {/* Row 4: Area Chart (PNBP Kapal) + Vertical Bar Chart (Komposisi Spesies) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7">
           <PnbpChart
@@ -361,16 +371,6 @@ export function CaptainDashboard() {
         <div className="lg:col-span-5">
           <ShipSpecsCard specs={dynamicSpecs} shipName={ship?.name} />
         </div>
-      </div>
-
-      {/* Row 6: AI WPP Potential Forecast */}
-      <div id="captain-wpp-forecast">
-        <WppPotentialCard
-          initialRankings={wppRankings.length > 0 ? wppRankings : undefined}
-          role="captain"
-          shipName={ship?.name}
-          shipReg={ship?.registration_number}
-        />
       </div>
 
       {/* Row 7: Bottom 4 Compact Mini Stats Strip */}

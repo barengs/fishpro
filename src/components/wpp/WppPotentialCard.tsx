@@ -1,20 +1,15 @@
 import { useEffect, useState } from "react";
 import {
-  Compass,
-  Sparkles,
-  TrendingUp,
-  MapPin,
-  Calendar,
-  Fish,
-  ArrowRight,
-  ShieldAlert,
   CheckCircle2,
-  X,
+  MapPin,
   Send,
+  ShieldAlert,
+  X,
 } from "lucide-react";
 import { dashboardService } from "../../services/dashboard";
 import type { WppPotentialItem } from "../../services/dashboard/types";
-import { LoadingButtonContent, StatusChip } from "../ui";
+import { WPP_REAL_POLYGONS } from "../map/wppRealPolygons";
+import { LoadingButtonContent } from "../ui";
 
 interface WppPotentialCardProps {
   initialRankings?: WppPotentialItem[];
@@ -24,6 +19,181 @@ interface WppPotentialCardProps {
   currentWpp?: string;
 }
 
+const MONTH_LETTERS = [
+  "J",
+  "F",
+  "M",
+  "A",
+  "M",
+  "J",
+  "J",
+  "A",
+  "S",
+  "O",
+  "N",
+  "D",
+];
+
+const MONTH_ALIASES: Array<{ tokens: string[]; idx: number }> = [
+  { tokens: ["januari", "jan"], idx: 0 },
+  { tokens: ["februari", "feb"], idx: 1 },
+  { tokens: ["maret", "mar"], idx: 2 },
+  { tokens: ["april", "apr"], idx: 3 },
+  { tokens: ["mei", "may"], idx: 4 },
+  { tokens: ["juni", "jun"], idx: 5 },
+  { tokens: ["juli", "jul"], idx: 6 },
+  { tokens: ["agustus", "agu", "aug"], idx: 7 },
+  { tokens: ["september", "sep"], idx: 8 },
+  { tokens: ["oktober", "okt", "oct"], idx: 9 },
+  { tokens: ["november", "nov"], idx: 10 },
+  { tokens: ["desember", "des", "dec"], idx: 11 },
+];
+
+function cleanWppCode(raw?: string): string {
+  return String(raw || "")
+    .toUpperCase()
+    .replace(/WPPNRI|WPP|NRI|-|\s+/g, "")
+    .trim();
+}
+
+function getOceanCaption(item: { ocean?: string; wpp_name?: string; code?: string }): string {
+  const raw = (item.ocean || item.wpp_name || "").trim();
+  if (!raw) return `Wilayah WPP ${item.code || ""}`;
+  return raw.replace(/^Perairan\s+/i, "");
+}
+
+function getSpotlightSubheading(item: WppPotentialItem): string {
+  const raw = (item.ocean || item.wpp_name || "").trim();
+  if (!raw) return "Perairan Indonesia";
+  if (/^(Perairan|Samudera|Laut|Teluk|Selat)/i.test(raw)) {
+    return /^Perairan/i.test(raw) ? raw : `Perairan ${raw}`;
+  }
+  return raw;
+}
+
+/**
+ * Returns a 12-month array with intensities:
+ * 2 = primary peak month, 1 = shoulder/adjacent month, 0 = inactive.
+ */
+function parsePeakMonthsToHeatmap(peakMonths?: string): number[] {
+  const result = new Array<number>(12).fill(0);
+  if (!peakMonths) return result;
+  const text = peakMonths.toLowerCase();
+  if (text.includes("belum") || text.includes("tidak")) return result;
+  if (text.includes("sepanjang")) {
+    return new Array<number>(12).fill(2);
+  }
+
+  const matchedIndices: number[] = [];
+  for (const entry of MONTH_ALIASES) {
+    if (entry.tokens.some((tok) => new RegExp(`\\b${tok}\\b`, "i").test(text))) {
+      matchedIndices.push(entry.idx);
+    }
+  }
+
+  if (matchedIndices.length === 0) return result;
+
+  // Handle range like "Maret - Mei" or "Apr–Jun"
+  if (matchedIndices.length === 2 && /[-–]|s\.?d|hingga|sampai/i.test(text)) {
+    const [start, end] = matchedIndices;
+    if (start <= end) {
+      for (let i = start; i <= end; i++) result[i] = 2;
+    } else {
+      for (let i = start; i < 12; i++) result[i] = 2;
+      for (let i = 0; i <= end; i++) result[i] = 2;
+    }
+  } else {
+    for (const idx of matchedIndices) {
+      result[idx] = 2;
+    }
+  }
+
+  // Add subtle shoulder highlight next to active peaks matching mockup
+  const basePeaks = [...result];
+  for (let i = 0; i < 12; i++) {
+    if (basePeaks[i] === 2) {
+      const prev = (i + 11) % 12;
+      const next = (i + 1) % 12;
+      if (result[prev] === 0) result[prev] = 1;
+      if (result[next] === 0) result[next] = 1;
+    }
+  }
+
+  return result;
+}
+
+interface BarStyleConfig {
+  fillClass: string;
+  activeBorderClass: string;
+  activeCircleClass: string;
+  activeLabelClass: string;
+  inactiveCircleBorder: string;
+}
+
+const RANK_BAR_STYLES: BarStyleConfig[] = [
+  {
+    fillClass:
+      "bg-[#C7D2FE] text-[#1E1B4B] dark:bg-indigo-500/75 dark:text-white",
+    activeBorderClass: "border-2 border-[#4F46E5] dark:border-indigo-400",
+    activeCircleClass:
+      "bg-[#4F46E5] dark:bg-indigo-500 text-white border-2 border-[#4F46E5] dark:border-indigo-400 shadow-sm",
+    activeLabelClass: "text-[#4F46E5] dark:text-indigo-400",
+    inactiveCircleBorder:
+      "border-2 border-[#4F46E5] dark:border-indigo-400 text-[#4F46E5] dark:text-indigo-300",
+  },
+  {
+    fillClass:
+      "bg-[#A7F3D0] text-[#064E3B] dark:bg-emerald-500/70 dark:text-white",
+    activeBorderClass: "border-2 border-[#10B981] dark:border-emerald-400",
+    activeCircleClass:
+      "bg-[#10B981] dark:bg-emerald-500 text-white border-2 border-[#10B981] dark:border-emerald-400 shadow-sm",
+    activeLabelClass: "text-[#059669] dark:text-emerald-400",
+    inactiveCircleBorder:
+      "border-2 border-[#10B981] dark:border-emerald-400 text-ink dark:text-emerald-200",
+  },
+  {
+    fillClass:
+      "bg-[#BAE6FD] text-[#0C4A6E] dark:bg-cyan-500/70 dark:text-white",
+    activeBorderClass: "border-2 border-[#0284C7] dark:border-cyan-400",
+    activeCircleClass:
+      "bg-[#0284C7] dark:bg-cyan-500 text-white border-2 border-[#0284C7] dark:border-cyan-400 shadow-sm",
+    activeLabelClass: "text-[#0284C7] dark:text-cyan-400",
+    inactiveCircleBorder:
+      "border-2 border-[#0284C7] dark:border-cyan-400 text-ink dark:text-cyan-200",
+  },
+  {
+    fillClass:
+      "bg-[#DBEAFE] text-[#1E3A8A] dark:bg-blue-500/70 dark:text-white",
+    activeBorderClass: "border-2 border-[#2563EB] dark:border-blue-400",
+    activeCircleClass:
+      "bg-[#2563EB] dark:bg-blue-500 text-white border-2 border-[#2563EB] dark:border-blue-400 shadow-sm",
+    activeLabelClass: "text-[#2563EB] dark:text-blue-400",
+    inactiveCircleBorder:
+      "border-2 border-[#2563EB] dark:border-blue-400 text-ink dark:text-blue-200",
+  },
+  {
+    fillClass:
+      "bg-[#FDE68A] text-[#78350F] dark:bg-amber-500/75 dark:text-white",
+    activeBorderClass: "border-2 border-[#D97706] dark:border-amber-400",
+    activeCircleClass:
+      "bg-[#D97706] dark:bg-amber-500 text-white border-2 border-[#D97706] dark:border-amber-400 shadow-sm",
+    activeLabelClass: "text-[#D97706] dark:text-amber-400",
+    inactiveCircleBorder:
+      "border-2 border-[#D97706] dark:border-amber-400 text-ink dark:text-amber-200",
+  },
+];
+
+const NEUTRAL_BAR_STYLE: BarStyleConfig = {
+  fillClass:
+    "bg-[#DCE3EA] text-[#1E293B] dark:bg-slate-700/85 dark:text-slate-100",
+  activeBorderClass: "border-2 border-[#4F46E5] dark:border-indigo-400",
+  activeCircleClass:
+    "bg-[#4F46E5] dark:bg-indigo-500 text-white border-2 border-[#4F46E5] dark:border-indigo-400 shadow-sm",
+  activeLabelClass: "text-[#4F46E5] dark:text-indigo-400",
+  inactiveCircleBorder:
+    "border-2 border-[#CBD5E1] dark:border-slate-600 text-ink dark:text-slate-200",
+};
+
 export function WppPotentialCard({
   initialRankings,
   role = "owner",
@@ -31,44 +201,85 @@ export function WppPotentialCard({
   shipReg,
   currentWpp = "WPP 712",
 }: WppPotentialCardProps) {
-  const [rankings, setRankings] = useState<WppPotentialItem[]>(
-    initialRankings || [],
+  const [fetchedRankings, setFetchedRankings] = useState<WppPotentialItem[] | null>(
+    null,
   );
-  const [loading, setLoading] = useState(!initialRankings?.length);
+  const [fetchDone, setFetchDone] = useState(false);
+  const [selectedCode, setSelectedCode] = useState<string | null>(
+    initialRankings?.[0]?.wpp_code ?? null,
+  );
   const [selectedRelocation, setSelectedRelocation] =
     useState<WppPotentialItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (initialRankings && initialRankings.length > 0) {
+    if (initialRankings && initialRankings.length >= 11) {
       return;
     }
 
     let ignore = false;
-    async function loadRankings() {
-      setLoading(true);
-      try {
-        const res = await dashboardService.getWppPotentialForecast();
-        if (!ignore && res && res.rankings) {
-          setRankings(res.rankings);
+    dashboardService
+      .getWppPotentialForecast()
+      .then((res) => {
+        if (!ignore && res && Array.isArray(res.rankings) && res.rankings.length > 0) {
+          setFetchedRankings(res.rankings);
         }
-      } catch {
-        if (!ignore) {
-          setRankings([]);
-        }
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    }
+      })
+      .catch(() => {
+        // Fallback to initialRankings or empty state
+      })
+      .finally(() => {
+        if (!ignore) setFetchDone(true);
+      });
 
-    loadRankings();
     return () => {
       ignore = true;
     };
   }, [initialRankings]);
 
-  const topWpp = rankings[0];
+  const rawRankings =
+    fetchedRankings && fetchedRankings.length > 0
+      ? fetchedRankings
+      : initialRankings || [];
+  const loading =
+    rawRankings.length === 0 &&
+    !fetchDone &&
+    (!initialRankings || initialRankings.length === 0);
+
+  const sortedAllRankings = [...rawRankings].sort(
+    (a, b) => (Number(b.score) || 0) - (Number(a.score) || 0),
+  );
+
+  const hasData = sortedAllRankings.some((w) => (Number(w.score) || 0) > 0);
+  const topWpp = sortedAllRankings[0];
+  const activeWpp =
+    sortedAllRankings.find((w) => w.wpp_code === selectedCode) || topWpp;
+  const activeRank = activeWpp
+    ? sortedAllRankings.findIndex((w) => w.wpp_code === activeWpp.wpp_code) + 1
+    : 1;
+
+  const emptyColumns =
+    sortedAllRankings.length >= 11
+      ? sortedAllRankings.map((w) => ({
+          code: cleanWppCode(w.wpp_code) || w.wpp_code,
+          ocean: getOceanCaption({ ocean: w.ocean, wpp_name: w.wpp_name, code: w.wpp_code }),
+        }))
+      : WPP_REAL_POLYGONS.map((w) => {
+          const fromApi = sortedAllRankings.find(
+            (r) => cleanWppCode(r.wpp_code) === w.code,
+          );
+          return {
+            code: w.code,
+            ocean: fromApi
+              ? getOceanCaption({ ocean: fromApi.ocean, wpp_name: fromApi.wpp_name, code: w.code })
+              : w.name,
+          };
+        });
+
+  const peakHeatmap = activeWpp
+    ? parsePeakMonthsToHeatmap(activeWpp.peak_months)
+    : new Array<number>(12).fill(0);
 
   const handleOpenRelocation = (wpp: WppPotentialItem) => {
     setSelectedRelocation(wpp);
@@ -80,7 +291,6 @@ export function WppPotentialCard({
     if (!selectedRelocation) return;
     setSubmitting(true);
     try {
-      // Simulate submission of WPP relocation request to regulator
       await new Promise((resolve) => setTimeout(resolve, 800));
       setSuccessMsg(
         `Permohonan mutasi kapal ke WPP ${selectedRelocation.wpp_code} (${selectedRelocation.ocean}) berhasil diajukan! Menunggu verifikasi regulator KKP.`,
@@ -94,188 +304,289 @@ export function WppPotentialCard({
     }
   };
 
-  if (loading && !rankings.length) {
+  if (loading) {
     return (
-      <div className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-6 shadow-subtle animate-pulse">
-        <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded-lg w-1/3 mb-4" />
-        <div className="h-28 bg-slate-100 dark:bg-slate-800 rounded-xl" />
-      </div>
+      <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 shadow-subtle animate-pulse">
+        <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded-lg w-1/3 mb-5" />
+        <div className="h-36 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-6" />
+        <div className="h-56 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+      </section>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 flex flex-col gap-5 shadow-subtle">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F1F5F9] dark:border-slate-800">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
-            <Compass size={15} strokeWidth={2} aria-hidden="true" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] tracking-tight">
-                Prediksi Potensi Zona Penangkapan (WPP)
-              </h2>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300">
-                <Sparkles size={11} aria-hidden="true" />
-                AI Real-time
-              </span>
-            </div>
-            <p className="m-0 text-[12px] text-subtext dark:text-[#98a6c0] mt-0.5">
-              Pemetaan zona tangkap paling produktif beserta musim puncaknya dari data lapangan.
-            </p>
-          </div>
-        </div>
+    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 flex flex-col gap-6 shadow-subtle">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="m-0 text-[16px] sm:text-[17px] font-bold text-ink dark:text-[#e8edf7] tracking-tight">
+          Prediksi Potensi Zona Penangkapan (WPP)
+        </h2>
+        {hasData && (
+          <span className="text-[12px] text-subtext dark:text-[#98a6c0] font-medium">
+            Skor potensi, 0–100
+          </span>
+        )}
       </div>
 
-      {/* Top 1 Hotspot Spotlight Card */}
-      {topWpp && topWpp.score > 0 ? (
-        <div
-          style={{
-            background: "linear-gradient(135deg, #5B4CF5 0%, #3730A3 100%)",
-            boxShadow: "0 12px 24px -14px rgba(91, 76, 245, 0.5)",
-          }}
-          className="relative overflow-hidden rounded-xl text-white p-4 sm:p-5"
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="px-2 py-0.5 rounded-md bg-white/20 text-white text-[11px] font-semibold">
-                  Rekomendasi Teratas
-                </span>
-                <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-white/90 border border-white/20">
-                  WPP {topWpp.wpp_code}
-                </span>
-                <span className="text-[12px] text-white/80 font-medium truncate">
-                  {topWpp.wpp_name} ({topWpp.ocean})
-                </span>
+      {/* Section 1: Spotlight Recommendation OR Empty Dashed Card */}
+      {hasData && activeWpp ? (
+        <div className="rounded-2xl bg-[#EEF2FF]/75 dark:bg-[#16203a] border border-[#E0E7FF] dark:border-indigo-500/25 p-5 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Left Identity + Button */}
+            <div className="lg:col-span-5 min-w-0">
+              <div className="text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-300">
+                {activeRank === 1
+                  ? "Paling direkomendasikan saat ini"
+                  : `Zona dipilih · Peringkat #${activeRank}`}
               </div>
-
-              <h3 className="m-0 text-lg sm:text-xl font-bold text-white tracking-tight flex items-center gap-2">
-                <span>Skor Potensi Tangkapan:</span>
-                <span className="text-white font-mono">
-                  {topWpp.score}%
-                </span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-white/15 text-white border border-white/20">
-                  {topWpp.level}
-                </span>
-              </h3>
-
-              <p className="m-0 text-xs text-white/85 mt-1.5 leading-relaxed line-clamp-2">
-                {topWpp.recommendation_reason}
+              <div className="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-ink dark:text-white leading-tight mt-1">
+                WPP {cleanWppCode(activeWpp.wpp_code) || activeWpp.wpp_code}
+              </div>
+              <p className="m-0 text-[13px] text-subtext dark:text-[#98a6c0] mt-1 leading-snug">
+                {getSpotlightSubheading(activeWpp)}
               </p>
 
-              {/* Badges / Metrics detail */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/20 text-xs">
-                <div className="flex items-center gap-2 text-white/90">
-                  <Fish size={14} className="text-white/80 shrink-0" />
-                  <span className="truncate" title={topWpp.dominant_species}>
-                    {topWpp.dominant_species}
-                  </span>
+              {(role === "owner" || role === "captain") && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenRelocation(activeWpp)}
+                  className="mt-4 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white dark:bg-[#0f1729] border border-[#D1D5DB] dark:border-[#2a3753] hover:border-[#4F46E5] dark:hover:border-indigo-400 text-[12.5px] font-semibold text-ink dark:text-white shadow-2xs transition-colors cursor-pointer"
+                >
+                  Pilih zona ini
+                </button>
+              )}
+            </div>
+
+            {/* Right Metrics + 12-Month Peak Season Heatmap */}
+            <div className="lg:col-span-7 flex flex-col gap-4">
+              <div className="grid grid-cols-3 gap-4 items-start">
+                <div>
+                  <div className="text-[11.5px] text-subtext dark:text-[#98a6c0] font-medium">
+                    Skor potensi
+                  </div>
+                  <div className="text-[28px] sm:text-[32px] font-extrabold tabular-nums text-[#4F46E5] dark:text-indigo-400 leading-tight mt-1">
+                    {activeWpp.score}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-white/90">
-                  <Calendar size={14} className="text-white/80 shrink-0" />
-                  <span>Bulan Puncak: {topWpp.peak_months}</span>
+
+                <div>
+                  <div className="text-[11.5px] text-subtext dark:text-[#98a6c0] font-medium">
+                    Target
+                  </div>
+                  <div className="text-[17px] sm:text-[20px] font-bold tabular-nums text-ink dark:text-white leading-tight mt-1.5">
+                    {activeWpp.estimated_monthly_tonnage > 0
+                      ? `${Number(activeWpp.estimated_monthly_tonnage).toLocaleString("id-ID", { maximumFractionDigits: 2 })} ton`
+                      : "—"}
+                  </div>
+                  {activeWpp.dominant_species &&
+                    activeWpp.dominant_species !== "Belum ada laporan" && (
+                      <div className="text-[11px] text-subtext dark:text-slate-400 truncate mt-0.5">
+                        {activeWpp.dominant_species}
+                      </div>
+                    )}
                 </div>
-                <div className="flex items-center gap-2 text-white/90">
-                  <TrendingUp size={14} className="text-white/80 shrink-0" />
-                  <span>~{topWpp.estimated_monthly_tonnage} Ton / bln</span>
+
+                <div>
+                  <div className="text-[11.5px] text-subtext dark:text-[#98a6c0] font-medium">
+                    Kuota terpakai
+                  </div>
+                  <div className="text-[17px] sm:text-[20px] font-bold tabular-nums text-ink dark:text-white leading-tight mt-1.5">
+                    {activeWpp.quota_utilization_pct}%
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11.5px] text-subtext dark:text-[#98a6c0] font-medium mb-2">
+                  Musim puncak
+                </div>
+                <div className="grid grid-cols-12 gap-1.5">
+                  {MONTH_LETTERS.map((letter, idx) => {
+                    const intensity = peakHeatmap[idx] ?? 0;
+                    const cellClass =
+                      intensity === 2
+                        ? "bg-[#4F46E5] dark:bg-indigo-500 border-transparent text-white font-bold shadow-2xs"
+                        : intensity === 1
+                          ? "bg-[#A5B4FC]/65 dark:bg-indigo-500/35 border-transparent text-[#312E81] dark:text-indigo-200"
+                          : "bg-white/40 dark:bg-slate-800/40 border border-dashed border-[#CBD5E1] dark:border-slate-700 text-faint";
+
+                    return (
+                      <div key={idx} className="flex flex-col items-center gap-1">
+                        <div
+                          className={`w-full h-5 sm:h-6 rounded-sm transition-colors ${cellClass}`}
+                        />
+                        <span
+                          className={`text-[10px] font-medium leading-none ${
+                            intensity === 2
+                              ? "text-[#4F46E5] dark:text-indigo-300 font-bold"
+                              : "text-faint dark:text-slate-400"
+                          }`}
+                        >
+                          {letter}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
-
-            {/* Quick Action Button */}
-            {(role === "owner" || role === "captain") && (
-              <div className="shrink-0 flex items-center">
-                <button
-                  type="button"
-                  onClick={() => handleOpenRelocation(topWpp)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-[#09090B] font-semibold text-xs transition-colors cursor-pointer border-none shadow-subtle"
-                >
-                  <span>Ajukan Pindah WPP</span>
-                  <ArrowRight size={13} strokeWidth={2} />
-                </button>
-              </div>
-            )}
           </div>
         </div>
       ) : (
-        <div className="p-4 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-800 text-xs text-subtext dark:text-slate-400">
-          Belum ada data tangkapan yang cukup untuk menampilkan rekomendasi zona potensial.
+        <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#0f1729] p-5 sm:p-6">
+          <div className="text-[13px] font-bold text-[#4F46E5] dark:text-indigo-400">
+            Rekomendasi teratas
+          </div>
+          <p className="m-0 text-[13.5px] text-subtext dark:text-[#98a6c0] mt-2 leading-relaxed max-w-lg">
+            Data tangkapan belum cukup untuk menampilkan rekomendasi zona potensial.
+          </p>
         </div>
       )}
 
-      {/* Ranked List of Top 5 WPP Hotspots */}
-      <div>
-        <h4 className="m-0 mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-subtext dark:text-slate-400">
-          Peringkat 5 Zona WPP Potensi Terbesar Saat Ini
-        </h4>
-
-        <div className="border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl overflow-hidden divide-y divide-[#F1F5F9] dark:divide-slate-800/80 text-xs">
-          {rankings.slice(0, 5).map((w, idx) => (
+      {/* Section 2: Vertical Column Leaderboard Chart OR Dashed Empty Columns */}
+      {hasData ? (
+        <div className="overflow-x-auto pb-1">
+          <div className="relative min-w-[920px] pt-2">
+            {/* Horizontal grid lines */}
             <div
-              key={w.wpp_code}
-              className="p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F9FAFB] dark:hover:bg-slate-800/40 transition-colors"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-[24px] h-[220px] flex flex-col justify-between"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-6 h-6 rounded-md bg-[#F9FAFB] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 font-mono font-bold text-charcoal dark:text-slate-300 flex items-center justify-center shrink-0 text-xs">
-                  #{idx + 1}
-                </span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-ink dark:text-white text-sm">
-                      WPP {w.wpp_code}
-                    </span>
-                    <span className="text-subtext dark:text-slate-400 font-medium truncate">
-                      · {w.ocean}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-subtext dark:text-slate-400 flex flex-wrap items-center gap-2 mt-0.5">
-                    <span>Target: {w.dominant_species}</span>
-                    <span>·</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Musim Puncak: {w.peak_months}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                <div className="text-right">
-                  <div className="font-mono font-extrabold text-ink dark:text-white text-sm">
-                    {w.score}%
-                  </div>
-                  <div className="text-[10px] text-subtext dark:text-slate-400">
-                    Kuota: {w.quota_utilization_pct}% terpakai
-                  </div>
-                </div>
-
-                <StatusChip
-                  label={w.level}
-                  size="sm"
-                  className={
-                    w.level === "Sangat Tinggi"
-                      ? "bg-emerald-600 text-white"
-                      : w.level === "Tinggi"
-                        ? "bg-blue-600 text-white"
-                        : "bg-amber-500 text-white"
-                  }
+              {[0, 1, 2, 3].map((line) => (
+                <div
+                  key={line}
+                  className="w-full border-t border-[#E5E7EB]/85 dark:border-[#1f2a42]"
                 />
-
-                {(role === "owner" || role === "captain") && (
-                  <button
-                    type="button"
-                    onClick={() => handleOpenRelocation(w)}
-                    className="px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 text-charcoal dark:text-slate-300 transition-colors border border-[#E5E7EB] dark:border-slate-700 cursor-pointer"
-                  >
-                    Pilih
-                  </button>
-                )}
-              </div>
+              ))}
             </div>
-          ))}
+
+            <div className="relative z-10 flex items-start gap-2.5 sm:gap-3">
+              {sortedAllRankings.map((w, idx) => {
+                const code = cleanWppCode(w.wpp_code) || w.wpp_code;
+                const oceanLabel = getOceanCaption({
+                  ocean: w.ocean,
+                  wpp_name: w.wpp_name,
+                  code,
+                });
+                const isSelected = activeWpp?.wpp_code === w.wpp_code;
+                const styleCfg = RANK_BAR_STYLES[idx] ?? NEUTRAL_BAR_STYLE;
+                const barHeightPct =
+                  (Number(w.score) || 0) > 0
+                    ? Math.max(
+                        20,
+                        Math.min(100, Math.round(Number(w.score) || 0)),
+                      )
+                    : 14;
+
+                return (
+                  <button
+                    key={w.wpp_code}
+                    type="button"
+                    onClick={() => setSelectedCode(w.wpp_code)}
+                    className="group flex-1 min-w-[74px] flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer focus:outline-hidden text-center"
+                  >
+                    {/* Plot band with fixed height + shared flat baseline */}
+                    <div className="w-full h-[236px] flex flex-col items-center justify-end border-b border-[#E5E7EB] dark:border-[#1f2a42] shrink-0">
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-bold tabular-nums mb-2 shrink-0 transition-all duration-150 ${
+                          isSelected
+                            ? styleCfg.activeCircleClass
+                            : `bg-white dark:bg-[#0f1729] ${styleCfg.inactiveCircleBorder}`
+                        }`}
+                      >
+                        {code}
+                      </div>
+
+                      <div
+                        style={{ height: `${Math.round(barHeightPct * 1.78)}px` }}
+                        className={`w-[50px] sm:w-[56px] rounded-t-lg rounded-b-none flex items-start justify-center pt-2 transition-all duration-300 ${
+                          styleCfg.fillClass
+                        } ${
+                          isSelected
+                            ? `${styleCfg.activeBorderClass} border-b-0`
+                            : "border border-b-0 border-transparent group-hover:brightness-95 dark:group-hover:brightness-110"
+                        }`}
+                      >
+                        <span className="text-[12px] font-bold tabular-nums leading-none">
+                          {w.score}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Labels below flat baseline */}
+                    <div className="mt-2.5 px-0.5 w-full">
+                      <div
+                        className={`text-[12px] font-bold leading-tight whitespace-nowrap ${
+                          isSelected
+                            ? styleCfg.activeLabelClass
+                            : "text-ink dark:text-slate-100"
+                        }`}
+                      >
+                        WPP {code}
+                      </div>
+                      <div
+                        className="text-[10.5px] text-subtext dark:text-[#98a6c0] mt-1 leading-snug line-clamp-2"
+                        title={oceanLabel}
+                      >
+                        {oceanLabel}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="overflow-x-auto pb-1">
+          <div className="relative min-w-[920px] pt-2">
+            {/* Horizontal grid lines */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-[24px] h-[200px] flex flex-col justify-between"
+            >
+              {[0, 1, 2, 3].map((line) => (
+                <div
+                  key={line}
+                  className="w-full border-t border-[#E5E7EB]/85 dark:border-[#1f2a42]"
+                />
+              ))}
+            </div>
+
+            <div className="relative z-10 flex items-start gap-2.5 sm:gap-3">
+              {emptyColumns.map((col) => (
+                <div
+                  key={col.code}
+                  className="flex-1 min-w-[74px] flex flex-col items-center text-center"
+                >
+                  <div className="w-full h-[216px] flex flex-col items-center justify-end border-b border-[#E5E7EB] dark:border-[#1f2a42] shrink-0">
+                    <div className="w-9 h-9 rounded-full border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#0f1729] flex items-center justify-center text-[11px] font-semibold text-faint tabular-nums mb-2">
+                      {col.code}
+                    </div>
+                    <div className="w-[50px] sm:w-[56px] h-[108px] rounded-t-lg rounded-b-none border border-b-0 border-dashed border-[#CBD5E1] dark:border-slate-700 bg-transparent flex items-start justify-center pt-3">
+                      <span className="text-sm text-faint font-semibold leading-none">
+                        —
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 px-0.5 w-full">
+                    <div className="text-[12px] font-bold text-ink dark:text-slate-100 leading-tight whitespace-nowrap">
+                      WPP {col.code}
+                    </div>
+                    <div
+                      className="text-[10.5px] text-subtext dark:text-[#98a6c0] mt-1 leading-snug line-clamp-2"
+                      title={col.ocean}
+                    >
+                      {col.ocean}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Relocation Request Modal */}
       {selectedRelocation && (
@@ -288,6 +599,7 @@ export function WppPotentialCard({
             <button
               type="button"
               onClick={() => setSelectedRelocation(null)}
+              aria-label="Tutup modal"
               className="absolute top-4 right-4 text-subtext hover:text-ink dark:text-slate-400 dark:hover:text-white p-1 rounded-lg hover:bg-[#F9FAFB] dark:hover:bg-slate-800 transition-colors border-none bg-transparent cursor-pointer"
             >
               <X size={18} />
@@ -381,6 +693,6 @@ export function WppPotentialCard({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
