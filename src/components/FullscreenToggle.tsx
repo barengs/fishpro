@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { Maximize, Minimize } from "lucide-react";
 
-export function FullscreenToggle({ compact = false }: { compact?: boolean }) {
+export function FullscreenToggle({
+  compact = false,
+  bordered = false,
+}: {
+  compact?: boolean;
+  bordered?: boolean;
+}) {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
@@ -37,7 +43,11 @@ export function FullscreenToggle({ compact = false }: { compact?: boolean }) {
       title={isFullscreen ? "Layar normal" : "Layar penuh"}
       className={`${
         compact ? "w-9 h-9" : "w-10 h-10"
-      } rounded-xl border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer transition-colors text-charcoal hover:text-ink dark:text-slate-300 dark:hover:text-white shrink-0`}
+      } ${
+        bordered
+          ? "rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800"
+          : "rounded-xl border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800"
+      } flex items-center justify-center cursor-pointer transition-colors text-charcoal hover:text-ink dark:text-slate-300 dark:hover:text-white shrink-0`}
     >
       {isFullscreen ? (
         <Minimize

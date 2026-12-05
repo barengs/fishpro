@@ -1,8 +1,8 @@
-import { NavLink } from "react-router-dom";
-import type { LucideIcon } from "lucide-react";
+import { useMemo } from "react";
 import {
   Anchor,
   BarChart3,
+  Brain,
   Building2,
   ClipboardList,
   Cpu,
@@ -11,31 +11,26 @@ import {
   LayoutDashboard,
   Link2,
   MapPin,
+  Menu,
+  Receipt,
   Scale,
+  ShieldCheck,
   Ship,
+  Tag,
+  UserCog,
   Users,
 } from "lucide-react";
+import {
+  SidebarNavGroups,
+  type SidebarNavGroup,
+} from "../../../components/SidebarNavGroups";
 import { authService } from "../../../services/auth";
 
 interface AdminSidebarNavProps {
   onNavigate?: () => void;
 }
 
-interface NavItem {
-  label: string;
-  to: string;
-  end?: boolean;
-  Icon: LucideIcon;
-  prefetch?: () => Promise<unknown>;
-}
-
-interface NavGroup {
-  title: string;
-  superAdminOnly?: boolean;
-  items: NavItem[];
-}
-
-const navGroups: NavGroup[] = [
+const navGroups: SidebarNavGroup[] = [
   {
     title: "Menu Utama",
     items: [
@@ -91,6 +86,21 @@ const navGroups: NavGroup[] = [
         to: "/admin/species",
         Icon: Fish,
         prefetch: () => import("../SpeciesPage"),
+        children: [
+          {
+            label: "Katalog Spesies",
+            to: "/admin/species?tab=species",
+            tabKey: "species",
+            isDefault: true,
+            Icon: Fish,
+          },
+          {
+            label: "Sampel Ikan Individu",
+            to: "/admin/species?tab=individual",
+            tabKey: "individual",
+            Icon: Tag,
+          },
+        ],
       },
       {
         label: "Wilayah (WPP)",
@@ -109,6 +119,27 @@ const navGroups: NavGroup[] = [
         to: "/admin/quota",
         Icon: BarChart3,
         prefetch: () => import("../QuotaPnbpPage"),
+        children: [
+          {
+            label: "Kuota Kapal",
+            to: "/admin/quota?tab=quota",
+            tabKey: "quota",
+            isDefault: true,
+            Icon: Ship,
+          },
+          {
+            label: "Tarif PNBP",
+            to: "/admin/quota?tab=tariff",
+            tabKey: "tariff",
+            Icon: Receipt,
+          },
+          {
+            label: "Prediksi AI (4 Model)",
+            to: "/admin/quota?tab=predictions",
+            tabKey: "predictions",
+            Icon: Brain,
+          },
+        ],
       },
       {
         label: "Blockchain",
@@ -127,12 +158,60 @@ const navGroups: NavGroup[] = [
         to: "/admin/users",
         Icon: Users,
         prefetch: () => import("../UsersPage"),
+        children: [
+          {
+            label: "Staf & Petugas",
+            to: "/admin/users?tab=staff",
+            tabKey: "staff",
+            isDefault: true,
+            Icon: UserCog,
+          },
+          {
+            label: "Pemilik Kapal",
+            to: "/admin/users?tab=owners",
+            tabKey: "owners",
+            Icon: Building2,
+          },
+          {
+            label: "Nahkoda",
+            to: "/admin/users?tab=captains",
+            tabKey: "captains",
+            Icon: Anchor,
+          },
+        ],
       },
       {
         label: "Peran & Hak Akses",
         to: "/admin/roles",
         Icon: KeyRound,
         prefetch: () => import("../RolesMenusPage"),
+        children: [
+          {
+            label: "Peran Pengguna",
+            to: "/admin/roles?tab=roles",
+            tabKey: "roles",
+            isDefault: true,
+            Icon: ShieldCheck,
+          },
+          {
+            label: "Menu Navigasi",
+            to: "/admin/roles?tab=menus",
+            tabKey: "menus",
+            Icon: Menu,
+          },
+          {
+            label: "Hak Akses Menu",
+            to: "/admin/roles?tab=role-menus",
+            tabKey: "role-menus",
+            Icon: KeyRound,
+          },
+          {
+            label: "Akun Petugas",
+            to: "/admin/roles?tab=admin-users",
+            tabKey: "admin-users",
+            Icon: UserCog,
+          },
+        ],
       },
     ],
   },
@@ -140,63 +219,26 @@ const navGroups: NavGroup[] = [
 
 export function AdminSidebarNav({ onNavigate }: AdminSidebarNavProps) {
   const isSuperAdmin = authService.isSuperAdmin();
-  const visibleGroups = navGroups
-    .filter((group) => !group.superAdminOnly || isSuperAdmin)
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) =>
-        authService.hasMenuPermission(item.to),
-      ),
-    }))
-    .filter((group) => group.items.length > 0);
+  const visibleGroups = useMemo(
+    () =>
+      navGroups
+        .filter((group) => !group.superAdminOnly || isSuperAdmin)
+        .map((group) => ({
+          ...group,
+          items: group.items.filter((item) =>
+            authService.hasMenuPermission(item.to),
+          ),
+        }))
+        .filter((group) => group.items.length > 0),
+    [isSuperAdmin],
+  );
 
   return (
-    <nav
-      className="flex flex-col gap-3 py-1 pb-4 w-full min-w-0 overflow-hidden"
-      aria-label="Navigasi Admin"
-    >
-      {visibleGroups.map((group) => (
-        <div key={group.title} className="flex flex-col gap-0.5">
-          <p className="px-2.5 mb-1.5 mt-2 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-faint dark:text-slate-400">
-            {group.title}
-          </p>
-          <div className="flex flex-col gap-0.5">
-            {group.items.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={onNavigate}
-                onMouseEnter={item.prefetch}
-                className={({ isActive }) =>
-                  `w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] transition-colors cursor-pointer no-underline ${
-                    isActive
-                      ? "bg-[#F3F4F6] dark:bg-slate-800 text-ink dark:text-white font-semibold"
-                      : "text-inkSoft dark:text-slate-300 hover:bg-[#F3F4F6]/70 dark:hover:bg-slate-800/60 font-medium"
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <item.Icon
-                      size={17}
-                      className={`shrink-0 transition-colors ${
-                        isActive
-                          ? "text-ink dark:text-white"
-                          : "text-charcoal dark:text-slate-400"
-                      }`}
-                      strokeWidth={isActive ? 2.2 : 1.75}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </div>
-        </div>
-      ))}
-    </nav>
+    <SidebarNavGroups
+      groups={visibleGroups}
+      ariaLabel="Navigasi Admin"
+      onNavigate={onNavigate}
+    />
   );
 }
 

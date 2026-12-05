@@ -7,6 +7,7 @@ interface UserProfileBadgeProps {
   role: string;
   rawRole?: string;
   avatarBg?: string;
+  bordered?: boolean;
   onLogout?: () => void | Promise<void>;
   isLoggingOut?: boolean;
 }
@@ -15,6 +16,8 @@ export function UserProfileBadge({
   initials,
   name,
   role,
+  avatarBg = "bg-[#111827]",
+  bordered = false,
   onLogout,
   isLoggingOut: externalLoggingOut,
 }: UserProfileBadgeProps) {
@@ -61,18 +64,25 @@ export function UserProfileBadge({
         aria-haspopup="menu"
         aria-expanded={dropdownOpen}
         aria-label={`Menu profil ${name} (${initials})`}
-        className="flex items-center gap-2.5 pl-1 pr-1.5 py-1 rounded-lg border-none bg-transparent hover:bg-gray-100/70 dark:hover:bg-slate-800 transition-colors cursor-pointer text-left"
+        className={`flex items-center gap-2.5 pl-1.5 pr-2 py-1 rounded-lg transition-colors cursor-pointer text-left ${
+          bordered
+            ? "border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800"
+            : "border-none bg-transparent hover:bg-gray-100/70 dark:hover:bg-slate-800"
+        }`}
       >
         <div
-          className="w-8 h-8 rounded-full bg-[#111827] text-white text-[11.5px] font-semibold flex items-center justify-center shrink-0 shadow-subtle"
+          className={`w-7 h-7 rounded-full ${avatarBg} text-white text-[11px] font-semibold flex items-center justify-center shrink-0 shadow-subtle`}
         >
           {initials}
         </div>
         <div className="min-w-0 text-left hidden sm:block leading-tight">
-          <div className="text-[13px] font-semibold text-ink dark:text-white truncate max-w-36">
+          <div className="text-[12.5px] font-semibold text-ink dark:text-white truncate max-w-36">
             {name}
           </div>
-          <div className="text-[11px] text-subtext dark:text-slate-400 whitespace-nowrap mt-0.5">{role}</div>
+          <div className="text-[10.5px] font-medium text-emerald-600 dark:text-emerald-400 whitespace-nowrap mt-0.5 flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+            {role}
+          </div>
         </div>
         <ChevronDown
           size={14}

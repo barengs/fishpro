@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Brain, Receipt, Ship } from "lucide-react";
 import { ShipQuotaTab } from "./quota/ShipQuotaTab";
 import { TariffConfigTab } from "./quota/TariffConfigTab";
@@ -17,7 +17,23 @@ const tabs: {
 ];
 
 export function QuotaPnbpPage() {
-  const [tab, setTab] = useState<QuotaTab>("quota");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentTabParam = searchParams.get("tab") as QuotaTab | null;
+  const tab: QuotaTab =
+    currentTabParam && tabs.some((t) => t.key === currentTabParam)
+      ? currentTabParam
+      : "quota";
+
+  const handleTabChange = (nextTab: QuotaTab) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", nextTab);
+        return next;
+      },
+      { replace: true },
+    );
+  };
 
   return (
     <div>
@@ -45,7 +61,7 @@ export function QuotaPnbpPage() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setTab(t.key)}
+                  onClick={() => handleTabChange(t.key)}
                   className={`group inline-flex items-center gap-2 py-3 px-1 border-b-2 font-semibold text-sm transition-all cursor-pointer bg-transparent border-t-0 border-x-0 ${
                     active
                       ? "border-b-fco-blue text-fco-blue"

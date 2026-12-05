@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, TrendingUp } from "lucide-react";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import type { AdminDashboardData } from "../../../services/dashboard/types";
 import { pnbpService, type PnbpHistoryRecord } from "../../../services/pnbp";
@@ -15,6 +17,7 @@ interface PnbpChartProps {
   monthlySeries?: AdminDashboardData["monthly_pnbp_chart"];
   totalPnbpOverride?: number;
   loading?: boolean;
+  compactHeader?: boolean;
 }
 
 const MONTH_ID: Record<number, string> = {
@@ -54,6 +57,7 @@ export function PnbpChart({
   monthlySeries,
   totalPnbpOverride,
   loading = false,
+  compactHeader = false,
 }: PnbpChartProps) {
   const [fetchedPoints, setFetchedPoints] = useState<MonthlyPoint[]>([]);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -226,56 +230,72 @@ export function PnbpChart({
   const currentVal = displayPoints[activeHoverIndex]?.value || 0;
   const deltaPct = prevVal > 0 ? ((currentVal - prevVal) / prevVal) * 100 : 0;
 
-  const yTicks = [0, maxVal * 0.45, maxVal * 0.9];
+  const yTicks = [0, maxVal * 0.25, maxVal * 0.5, maxVal * 0.75, maxVal];
   const labelStep = Math.max(1, Math.ceil((coords.length * 44) / plotWidth));
 
   return (
     <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl shadow-subtle overflow-hidden h-full flex flex-col justify-between">
       {/* Card Header */}
-      <div className="p-5 sm:p-6 pb-0 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-[16px] font-bold text-ink dark:text-[#e8edf7] m-0 tracking-tight">
-            PNBP bulanan
-          </h2>
-          <p className="text-[13px] text-subtext dark:text-[#98a6c0] m-0 mt-0.5">
-            Aktual dan proyeksi AI sepanjang {chartYear}
-          </p>
+      <div className="px-5 pt-5 pb-1 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <TrendingUp size={15} strokeWidth={2} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex items-center gap-2 flex-wrap">
+            <h2 className="text-[15px] font-bold text-ink dark:text-[#e8edf7] m-0 tracking-tight truncate">
+              Penerimaan PNBP &amp; Proyeksi ({chartYear})
+            </h2>
+            {compactHeader && (
+              <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 tabular-nums">
+                {formatRupiah(totalAccumulated, true)}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-4 text-[13px] text-subtext dark:text-[#98a6c0]">
-          <span className="flex items-center gap-1.5">
-            <i className="inline-block w-[18px] h-0 border-t-[2.5px] border-[#2563eb] rounded-xs" />
+        <div className="flex items-center gap-4 text-[12px] text-subtext dark:text-[#98a6c0]">
+          <span className="hidden sm:flex items-center gap-1.5">
+            <i className="inline-block w-[16px] h-0 border-t-[2.5px] border-[#4F46E5] rounded-xs" />
             Aktual
           </span>
-          <span className="flex items-center gap-1.5">
-            <i className="inline-block w-[18px] h-0 border-t-[2.5px] border-dashed border-[#94a0b8] rounded-xs" />
+          <span className="hidden sm:flex items-center gap-1.5">
+            <i className="inline-block w-[16px] h-0 border-t-[2.5px] border-dashed border-[#94a0b8] rounded-xs" />
             Proyeksi
           </span>
+          <Link
+            to="/admin/quota"
+            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4F46E5] dark:text-indigo-400 hover:underline no-underline shrink-0"
+          >
+            <span>Lihat detail</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
         </div>
       </div>
 
-      {/* Big accumulated summary */}
-      <div className="px-5 sm:px-6 pt-3.5 pb-1 flex items-baseline gap-2.5 flex-wrap">
-        <strong className="text-[28px] font-bold text-ink dark:text-white tracking-tight tabular-nums">
-          {formatRupiah(totalAccumulated, false)}
-        </strong>
-        <span className="text-[13px] text-subtext dark:text-[#98a6c0]">
-          akumulasi tercatat
-        </span>
-        {activeHoverIndex > 0 && deltaPct !== 0 && (
-          <span
-            className={`text-[13px] font-semibold ${
-              deltaPct >= 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-rose-600 dark:text-rose-400"
-            }`}
-          >
-            {deltaPct < 0 ? "↓ " : "↑ "}
-            {Math.abs(deltaPct).toFixed(1).replace(".", ",")}% dibanding{" "}
-            {displayPoints[activeHoverIndex - 1]?.label}
+      {/* Big accumulated summary (hidden in compact DropX mode to match chart baseline height) */}
+      {!compactHeader && (
+        <div className="px-5 pt-2.5 pb-1 flex items-baseline gap-2.5 flex-wrap">
+          <strong className="text-[22px] sm:text-[24px] font-bold text-ink dark:text-white tracking-tight tabular-nums">
+            {formatRupiah(totalAccumulated, false)}
+          </strong>
+          <span className="text-[12.5px] text-subtext dark:text-[#98a6c0]">
+            akumulasi tercatat
           </span>
-        )}
-      </div>
+          {activeHoverIndex > 0 && deltaPct !== 0 && (
+            <span
+              className={`text-[13px] font-semibold ${
+                deltaPct >= 0
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {deltaPct < 0 ? "↓ " : "↑ "}
+              {Math.abs(deltaPct).toFixed(1).replace(".", ",")}% dibanding{" "}
+              {displayPoints[activeHoverIndex - 1]?.label}
+            </span>
+          )}
+        </div>
+      )}
 
       {loading && displayPoints.length === 0 ? (
         <div className="p-5 sm:p-6">
@@ -315,8 +335,8 @@ export function PnbpChart({
                 x2="0"
                 y2="1"
               >
-                <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+                <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#4F46E5" stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -361,13 +381,13 @@ export function PnbpChart({
               />
             )}
 
-            {/* Actual curve (solid blue) */}
+            {/* Actual curve (solid indigo) */}
             {actualPath && (
               <path
                 d={actualPath}
                 fill="none"
-                stroke="#2563eb"
-                strokeWidth="2.75"
+                stroke="#4F46E5"
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             )}
@@ -379,7 +399,7 @@ export function PnbpChart({
                   cx={actualCoords[actualCoords.length - 1].x}
                   cy={actualCoords[actualCoords.length - 1].y}
                   r="5"
-                  fill="#2563eb"
+                  fill="#4F46E5"
                   className="animate-ping opacity-50"
                 />
                 <circle
@@ -387,7 +407,7 @@ export function PnbpChart({
                   cy={actualCoords[actualCoords.length - 1].y}
                   r="4.5"
                   fill="#ffffff"
-                  stroke="#2563eb"
+                  stroke="#4F46E5"
                   strokeWidth="2.5"
                   className="dark:fill-[#0f1729]"
                 />

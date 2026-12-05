@@ -3,6 +3,7 @@ import { Link, Navigate, Outlet, useNavigate } from "react-router-dom";
 import {
   Anchor,
   BarChart3,
+  Bell,
   Building2,
   ClipboardList,
   Cpu,
@@ -11,7 +12,7 @@ import {
   LayoutDashboard,
   Link2,
   MapPin,
-  Menu,
+  PanelLeft,
   Scale,
   Ship,
   X,
@@ -187,10 +188,6 @@ export function AdminLayout() {
     }
   };
 
-  const handleCloseDesktopSidebar = () => {
-    setSidebarOpen(false);
-  };
-
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;
   }
@@ -221,19 +218,13 @@ export function AdminLayout() {
         <div className="w-[240px] flex flex-col h-full shrink-0 overflow-hidden justify-between">
           <div className="flex flex-col min-h-0 overflow-hidden">
             {/* Brand Header */}
-            <div className="h-16 px-4 border-b border-[#E5E7EB]/80 dark:border-slate-800 flex items-center justify-between shrink-0">
-              <Link to="/admin" className="no-underline flex items-center gap-2">
+            <div className="h-16 px-4 border-b border-[#E5E7EB]/80 dark:border-slate-800 flex items-center shrink-0">
+              <Link to="/admin" className="no-underline flex flex-col">
                 <Logo variant="light" size={26} />
+                <span className="text-[9.5px] font-semibold tracking-[0.12em] uppercase text-faint dark:text-slate-400 pl-[36px] -mt-1">
+                  Tata Kelola
+                </span>
               </Link>
-              <button
-                type="button"
-                onClick={handleCloseDesktopSidebar}
-                title="Tutup menu"
-                aria-label="Tutup menu"
-                className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
-              >
-                <X size={14} />
-              </button>
             </div>
 
             {/* Navigation Links */}
@@ -320,45 +311,66 @@ export function AdminLayout() {
         className="flex-1 flex flex-col min-w-0 transition-all duration-200 ease-in-out"
       >
         {/* Top Header Bar */}
-        <header className="h-16 px-4 sm:px-6 bg-white/85 dark:bg-[#0f1729]/85 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[#1f2a42] sticky top-0 z-30 flex items-center justify-between gap-3">
+        <header className="h-16 px-4 sm:px-6 bg-white/95 dark:bg-[#0f1729]/95 backdrop-blur-md border-b border-[#E5E7EB] dark:border-[#1f2a42] sticky top-0 z-30 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 flex-1 max-w-md">
-            {/* Hamburger / Toggle Button */}
+            {/* Sidebar Toggle Button */}
             <button
               type="button"
               onClick={handleToggleSidebar}
               title={sidebarOpen ? "Tutup menu" : "Buka menu"}
               aria-label={sidebarOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={sidebarOpen}
-              className="w-9 h-9 rounded-xl border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
             >
-              <Menu size={18} aria-hidden="true" />
+              <PanelLeft size={16} aria-hidden="true" />
             </button>
 
             {/* Quick Search Menu */}
             <QuickSearchMenu
               items={adminSearchItems}
-              placeholder="Cari kapal, nahkoda, atau blok..."
+              placeholder="Cari menu, kapal, WPP..."
             />
           </div>
 
           {/* Right Header Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <FullscreenToggle compact />
-            <ThemeToggle compact />
-            <div className="h-5 w-px bg-[#E5E7EB] dark:bg-slate-700 mx-1 hidden sm:block" />
+          <div className="flex items-center gap-2 shrink-0">
+            <FullscreenToggle compact bordered />
+            <ThemeToggle compact bordered />
+            <Link
+              to="/admin/quota"
+              title="Peringatan Kuota & Antrean IoT"
+              aria-label="Notifikasi"
+              className="relative w-9 h-9 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800 flex items-center justify-center text-charcoal dark:text-slate-300 transition-colors no-underline"
+            >
+              <Bell size={16} strokeWidth={1.85} aria-hidden="true" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#0f1729]" />
+            </Link>
             <UserProfileBadge
               initials={userInfo.initials}
               name={userInfo.name}
               role={userInfo.roleLabel}
               rawRole={userInfo.rawRole}
+              avatarBg="bg-[#2563EB]"
+              bordered
               onLogout={handleLogout}
             />
           </div>
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
-          <Outlet />
+        <main className="flex-1 min-w-0 p-4 sm:p-6 max-w-[1440px] w-full mx-auto flex flex-col">
+          <div className="flex-1 space-y-5">
+            <Outlet />
+          </div>
+          <footer className="mt-8 pt-4 border-t border-[#E5E7EB] dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[12px] text-subtext dark:text-slate-400">
+            <span>© {new Date().getFullYear()} FishPro Admin</span>
+            <span>
+              Tata Kelola Perikanan Nasional ·{" "}
+              <strong className="font-semibold text-[#4F46E5] dark:text-indigo-400">
+                FishPro
+              </strong>
+            </span>
+          </footer>
         </main>
       </div>
     </div>
