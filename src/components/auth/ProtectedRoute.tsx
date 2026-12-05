@@ -20,6 +20,10 @@ export function ProtectedRoute({
     return <Navigate to="/login" replace />;
   }
 
+  if (authService.isScreenLocked()) {
+    return <Navigate to="/lock-screen" replace />;
+  }
+
   const userRole = authService.getUserRole();
   if (allowedRoles && allowedRoles.length > 0 && userRole) {
     if (!allowedRoles.includes(userRole)) {

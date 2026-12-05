@@ -20,6 +20,8 @@ export const authService = {
     });
 
     if (data.token) {
+      localStorage.removeItem("session_locked");
+      localStorage.removeItem("locked_return_to");
       const rawUserAs = (data.user_as || "").toLowerCase();
       const rolesList = (data.roles || []).map((r) => r.toLowerCase());
 
@@ -178,7 +180,29 @@ export const authService = {
       localStorage.removeItem("refresh_token");
       localStorage.removeItem("user_as");
       localStorage.removeItem("user");
+      localStorage.removeItem("session_locked");
+      localStorage.removeItem("locked_return_to");
     }
+  },
+
+  lockScreen(returnTo?: string): void {
+    localStorage.setItem("session_locked", "true");
+    if (returnTo) {
+      localStorage.setItem("locked_return_to", returnTo);
+    }
+  },
+
+  isScreenLocked(): boolean {
+    return localStorage.getItem("session_locked") === "true";
+  },
+
+  getLockedReturnTo(): string | null {
+    return localStorage.getItem("locked_return_to");
+  },
+
+  clearScreenLock(): void {
+    localStorage.removeItem("session_locked");
+    localStorage.removeItem("locked_return_to");
   },
 
   getToken(): string | null {

@@ -4,8 +4,10 @@ export interface UserDisplayInfo {
   name: string;
   initials: string;
   roleLabel: string;
+  shortRole: string;
   rawRole: string;
   username: string;
+  email: string;
 }
 
 export function getUserDisplayInfo(): UserDisplayInfo {
@@ -16,8 +18,10 @@ export function getUserDisplayInfo(): UserDisplayInfo {
       name: "Tamu",
       initials: "TM",
       roleLabel: "Belum Masuk",
+      shortRole: "Tamu",
       rawRole: "guest",
       username: "guest",
+      email: "guest@fishpro.id",
     };
   }
 
@@ -89,11 +93,25 @@ export function getUserDisplayInfo(): UserDisplayInfo {
           ? "owner"
           : "admin";
 
+  const shortRole = isSuperAdmin
+    ? "Super Admin"
+    : isRegulator
+      ? "Regulator"
+      : isCaptain
+        ? "Nahkoda"
+        : isOwner
+          ? "Pemilik"
+          : "Admin";
+
+  const email = profile?.email || `@${user.username}`;
+
   return {
     name: fullName,
     initials,
     roleLabel,
+    shortRole,
     rawRole: rawRoleKey,
     username: user.username,
+    email,
   };
 }

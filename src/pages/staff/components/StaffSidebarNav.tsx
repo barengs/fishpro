@@ -8,7 +8,6 @@ import {
   MapPin,
   Scale,
   Ship,
-  Tag,
 } from "lucide-react";
 import {
   SidebarNavGroups,
@@ -87,13 +86,11 @@ const staffNavGroups: SidebarNavGroup[] = [
             to: "/staff/species?tab=species",
             tabKey: "species",
             isDefault: true,
-            Icon: Fish,
           },
           {
             label: "Sampel Ikan Individu",
             to: "/staff/species?tab=individual",
             tabKey: "individual",
-            Icon: Tag,
           },
         ],
       },

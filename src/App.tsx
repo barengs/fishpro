@@ -18,6 +18,11 @@ const OnboardingPage = lazy(() =>
 const AuthPage = lazy(() =>
   import("./pages/auth/AuthPage").then((m) => ({ default: m.AuthPage })),
 );
+const LockScreenPage = lazy(() =>
+  import("./pages/auth/LockScreenPage").then((m) => ({
+    default: m.LockScreenPage,
+  })),
+);
 
 // Lazy-loaded Staff pages
 const StaffLayout = lazy(() =>
@@ -234,6 +239,7 @@ export default function App() {
 
               {/* Standalone auth & public landing pages */}
               <Route path="/onboard" element={<OnboardingPage />} />
+              <Route path="/lock-screen" element={<LockScreenPage />} />
               <Route
                 element={
                   <PublicRoute>

@@ -348,9 +348,9 @@ export function AdminLayout() {
             <UserProfileBadge
               initials={userInfo.initials}
               name={userInfo.name}
-              role={userInfo.roleLabel}
+              role={userInfo.shortRole}
+              email={userInfo.email}
               rawRole={userInfo.rawRole}
-              avatarBg="bg-[#2563EB]"
               bordered
               onLogout={handleLogout}
             />
