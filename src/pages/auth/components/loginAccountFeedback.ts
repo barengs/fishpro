@@ -17,10 +17,10 @@ export function parseLoginAccountBlock(
   if (err.code === "account_pending" || err.accountStatus === "pending") {
     return {
       kind: "pending",
-      title: "Akun Masih Dalam Tahap Proses",
+      title: "Akun Anda sedang diverifikasi",
       message:
         err.message ||
-        "Akun Anda masih dalam tahap proses verifikasi oleh admin/staf pelabuhan. Silakan tunggu konfirmasi sebelum dapat masuk ke sistem.",
+        "Admin atau staf pelabuhan sedang memeriksa akun Anda. Anda bisa masuk ke sistem setelah verifikasi disetujui.",
       username: err.username,
     };
   }
@@ -28,10 +28,10 @@ export function parseLoginAccountBlock(
   if (err.code === "account_inactive" || err.accountStatus === "inactive") {
     return {
       kind: "inactive",
-      title: "Akun Sedang Dinonaktifkan",
+      title: "Akun Anda sedang dinonaktifkan",
       message:
         err.message ||
-        "Akun Anda saat ini sedang dinonaktifkan oleh administrator. Silakan hubungi admin atau staf pelabuhan untuk informasi lebih lanjut.",
+        "Akun Anda sementara dinonaktifkan oleh admin atau staf pelabuhan. Silakan hubungi admin pelabuhan untuk mengaktifkannya kembali.",
       username: err.username,
     };
   }

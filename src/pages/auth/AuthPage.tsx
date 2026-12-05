@@ -85,7 +85,7 @@ export function AuthPage() {
               username,
               message:
                 options.message ||
-                "Akun Anda masih dalam tahap proses verifikasi admin/staf pelabuhan.",
+                "Admin atau staf pelabuhan sedang memeriksa akun Anda. Anda bisa masuk ke sistem setelah verifikasi disetujui.",
             });
           } else {
             setPendingNotice(null);

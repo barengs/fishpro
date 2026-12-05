@@ -323,7 +323,7 @@ export function AuthLoginSection({
           (pendingRegistration
             ? {
                 kind: "pending",
-                title: "Akun Masih Dalam Tahap Proses",
+                title: "Akun Anda sedang diverifikasi",
                 message: pendingRegistration.message,
                 username: pendingRegistration.username,
               }

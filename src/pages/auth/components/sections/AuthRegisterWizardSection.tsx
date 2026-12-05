@@ -402,7 +402,7 @@ export function AuthRegisterWizardSection({
       if (res.pending_verification) {
         const pendingMsg =
           res.message ||
-          "Pendaftaran berhasil dikirim. Akun Anda saat ini berada dalam tahap proses verifikasi admin; pemberitahuan akan dikirim ke email Anda.";
+          "Admin atau staf pelabuhan sedang memeriksa akun Anda. Anda bisa masuk ke sistem setelah verifikasi disetujui.";
         toast.success(pendingMsg);
         onRegisterSuccess(regUsername.trim(), {
           pendingVerification: true,
