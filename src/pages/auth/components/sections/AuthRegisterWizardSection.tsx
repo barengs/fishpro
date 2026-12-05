@@ -1,6 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useToast } from "../../../../components/toast";
 import { authService } from "../../../../services/auth";
+import {
+  formatFishingAreaOption,
+  regionsService,
+  type FishingArea,
+} from "../../../../services/regions";
 import { shipsService } from "../../../../services/ships";
 
 interface AuthRegisterWizardSectionProps {
@@ -44,7 +49,47 @@ export function AuthRegisterWizardSection({
   const [shipName, setShipName] = useState("");
   const [shipReg, setShipReg] = useState("");
   const [homePort, setHomePort] = useState("");
-  const [wpp, setWpp] = useState("WPPNRI 573");
+  const [wpp, setWpp] = useState("");
+  const [wppAreas, setWppAreas] = useState<FishingArea[]>([]);
+  const [loadingWpp, setLoadingWpp] = useState(true);
+  const [wppLoadError, setWppLoadError] = useState(false);
+
+  const wppOptions = useMemo(
+    () => wppAreas.map(formatFishingAreaOption),
+    [wppAreas],
+  );
+  const selectedWppLabel = useMemo(
+    () => wppOptions.find((option) => option.value === wpp)?.label || wpp,
+    [wppOptions, wpp],
+  );
+
+  useEffect(() => {
+    let ignore = false;
+    async function loadFishingAreas() {
+      setLoadingWpp(true);
+      setWppLoadError(false);
+      try {
+        const areas = await regionsService.getAll(undefined, true);
+        if (ignore) return;
+        const safeAreas = Array.isArray(areas) ? areas : [];
+        setWppAreas(safeAreas);
+        if (safeAreas.length > 0) {
+          setWpp((prev) => prev || formatFishingAreaOption(safeAreas[0]).value);
+        }
+      } catch {
+        if (!ignore) {
+          setWppAreas([]);
+          setWppLoadError(true);
+        }
+      } finally {
+        if (!ignore) setLoadingWpp(false);
+      }
+    }
+    void loadFishingAreas();
+    return () => {
+      ignore = true;
+    };
+  }, []);
   const [experienceYears, setExperienceYears] = useState("5");
   const [licenseNumber, setLicenseNumber] = useState("");
 
@@ -991,22 +1036,27 @@ export function AuthRegisterWizardSection({
                       <select
                         id="d-wpp"
                         value={wpp}
+                        disabled={loadingWpp || wppOptions.length === 0}
                         onChange={(e) => {
                           setWpp(e.target.value);
                           clearFieldError("wpp");
                         }}
                       >
-                        <option value="WPPNRI 571">WPPNRI 571 - Selat Malaka &amp; Laut Andaman</option>
-                        <option value="WPPNRI 572">WPPNRI 572 - Samudera Hindia (Barat Sumatera)</option>
-                        <option value="WPPNRI 573">WPPNRI 573 - Samudera Hindia (Selatan Jawa - Nusa Tenggara)</option>
-                        <option value="WPPNRI 711">WPPNRI 711 - Selat Karimata, Laut Natuna, Laut Natuna Utara</option>
-                        <option value="WPPNRI 712">WPPNRI 712 - Laut Jawa</option>
-                        <option value="WPPNRI 713">WPPNRI 713 - Selat Makassar, Teluk Bone, Laut Flores, Laut Bali</option>
-                        <option value="WPPNRI 714">WPPNRI 714 - Teluk Tolo &amp; Laut Banda</option>
-                        <option value="WPPNRI 715">WPPNRI 715 - Teluk Tomini, Laut Maluku, Laut Halmahera, Laut Seram</option>
-                        <option value="WPPNRI 716">WPPNRI 716 - Laut Sulawesi &amp; Utara Pulau Halmahera</option>
-                        <option value="WPPNRI 717">WPPNRI 717 - Teluk Cendrawasih &amp; Samudera Pasifik</option>
-                        <option value="WPPNRI 718">WPPNRI 718 - Laut Aru, Laut Arafuru, Laut Timor</option>
+                        {loadingWpp ? (
+                          <option value="">Memuat daftar wilayah WPP...</option>
+                        ) : wppOptions.length === 0 ? (
+                          <option value="">
+                            {wppLoadError
+                              ? "Gagal memuat wilayah WPP"
+                              : "Belum ada wilayah WPP terdaftar"}
+                          </option>
+                        ) : (
+                          wppOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))
+                        )}
                       </select>
                       <svg className="trail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="m6 9 6 6 6-6" />
@@ -1230,7 +1280,7 @@ export function AuthRegisterWizardSection({
                       </div>
                       <div className="summary-row">
                         <span className="summary-label">Wilayah Tangkap</span>
-                        <span className="summary-val">{wpp || "—"}</span>
+                        <span className="summary-val">{selectedWppLabel || "—"}</span>
                       </div>
                     </>
                   ) : (

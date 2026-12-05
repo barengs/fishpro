@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Clock, FileText, MapPin, Ship } from "lucide-react";
 import type { Role } from "./types";
 import { SelectField } from "../../../../components/ui";
+import {
+  formatFishingAreaOption,
+  regionsService,
+  type FishingArea,
+} from "../../../../services/regions";
 import {
   shipsService,
   type Ship as ShipItem,
@@ -25,17 +30,6 @@ const inputCls =
   "w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-xl pl-10 pr-3.5 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft";
 const labelCls = "block text-sm font-semibold text-strong mb-1.5";
 
-const wppOptions = [
-  { value: "WPP 571", label: "WPPNRI 571 — Selat Malaka & Laut Andaman" },
-  { value: "WPP 572", label: "WPPNRI 572 — Samudera Hindia Barat Sumatera" },
-  { value: "WPP 573", label: "WPPNRI 573 — Samudera Hindia Selatan Jawa" },
-  { value: "WPP 711", label: "WPPNRI 711 — Selat Karimata & Laut Natuna" },
-  { value: "WPP 712", label: "WPPNRI 712 — Laut Jawa" },
-  { value: "WPP 713", label: "WPPNRI 713 — Selat Makassar & Laut Flores" },
-  { value: "WPP 714", label: "WPPNRI 714 — Teluk Tolo & Laut Banda" },
-  { value: "WPP 718", label: "WPPNRI 718 — Laut Arafuru & Laut Timor" },
-];
-
 export function StepOperational({
   role,
   experienceYears,
@@ -51,27 +45,47 @@ export function StepOperational({
 }: StepOperationalProps) {
   const [ships, setShips] = useState<ShipItem[]>([]);
   const [loadingShips, setLoadingShips] = useState(false);
+  const [wppAreas, setWppAreas] = useState<FishingArea[]>([]);
+  const [loadingWpp, setLoadingWpp] = useState(true);
+
+  const wppOptions = useMemo(
+    () => wppAreas.map(formatFishingAreaOption),
+    [wppAreas],
+  );
 
   useEffect(() => {
     let ignore = false;
-    async function loadShips() {
+    async function loadOptions() {
       setLoadingShips(true);
-      try {
-        const data = await shipsService.getAll();
-        if (!ignore) {
-          setShips(data);
-        }
-      } catch {
-        // Fallback gracefully if ships API fails
-      } finally {
-        if (!ignore) setLoadingShips(false);
+      setLoadingWpp(true);
+      const [shipsResult, areasResult] = await Promise.allSettled([
+        shipsService.getAll(),
+        regionsService.getAll(undefined, true),
+      ]);
+      if (ignore) return;
+      if (shipsResult.status === "fulfilled") {
+        setShips(Array.isArray(shipsResult.value) ? shipsResult.value : []);
       }
+      if (areasResult.status === "fulfilled") {
+        const safeAreas = Array.isArray(areasResult.value)
+          ? areasResult.value
+          : [];
+        setWppAreas(safeAreas);
+      }
+      setLoadingShips(false);
+      setLoadingWpp(false);
     }
-    loadShips();
+    void loadOptions();
     return () => {
       ignore = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!wpp && wppOptions.length > 0) {
+      setWpp(wppOptions[0].value);
+    }
+  }, [wpp, wppOptions, setWpp]);
 
   const handleSelectShip = (selectedReg: string) => {
     setShipReg(selectedReg);
@@ -210,6 +224,14 @@ export function StepOperational({
           id="rg-wpp"
           searchable
           searchPlaceholder="Cari wilayah WPP..."
+          placeholder={
+            loadingWpp
+              ? "Memuat daftar wilayah WPP..."
+              : wppOptions.length === 0
+                ? "Belum ada wilayah WPP terdaftar"
+                : "— Pilih Wilayah WPP —"
+          }
+          disabled={loadingWpp || wppOptions.length === 0}
           value={wpp}
           onChange={(e) => setWpp(e.target.value)}
           options={wppOptions}

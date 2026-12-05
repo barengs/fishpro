@@ -45,7 +45,7 @@ export function useRegisterWizard() {
   const [shipReg, setShipReg] = useState("");
   const [shipName, setShipName] = useState("");
   const [homePort, setHomePort] = useState("");
-  const [wpp, setWpp] = useState("WPP 573");
+  const [wpp, setWpp] = useState("");
 
   // Step 4: Terms & submission
   const [agreeTerms, setAgreeTerms] = useState(false);
