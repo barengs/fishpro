@@ -107,6 +107,8 @@ export const API_ENDPOINTS = {
     LIST: `${API_BASE_URL}/api/notifications/`,
     MARK_READ: (id: number) => `${API_BASE_URL}/api/notifications/${id}/read/`,
     READ_ALL: `${API_BASE_URL}/api/notifications/read-all/`,
+    DELETE: (id: number) => `${API_BASE_URL}/api/notifications/${id}/`,
+    CLEAR: `${API_BASE_URL}/api/notifications/clear/`,
   },
 
   // Documentation & Schema
