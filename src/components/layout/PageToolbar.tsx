@@ -1,5 +1,6 @@
 import React from "react";
 import { Plus, Search } from "lucide-react";
+import { LoadingButtonContent } from "../ui";
 
 interface SubTab {
   key: string;
@@ -16,6 +17,7 @@ interface PageToolbarProps {
   activeTab?: string;
   onTabChange?: (key: string) => void;
   addLabel?: string;
+  addLoading?: boolean;
   onAdd?: () => void;
   extraActions?: React.ReactNode;
   children?: React.ReactNode;
@@ -31,6 +33,7 @@ export function PageToolbar({
   activeTab,
   onTabChange,
   addLabel,
+  addLoading = false,
   onAdd,
   extraActions,
   children,
@@ -113,11 +116,15 @@ export function PageToolbar({
               {onAdd && addLabel && (
                 <button
                   type="button"
+                  disabled={addLoading}
+                  aria-busy={addLoading || undefined}
                   onClick={onAdd}
-                  className="inline-flex items-center justify-center gap-2 h-[46px] px-5 rounded-[12px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors shadow-none whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 h-[46px] px-5 rounded-[12px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors shadow-none whitespace-nowrap disabled:opacity-60"
                 >
-                  <Plus size={18} strokeWidth={2.2} aria-hidden="true" />
-                  <span>{addLabel}</span>
+                  <LoadingButtonContent loading={addLoading}>
+                    <Plus size={18} strokeWidth={2.2} aria-hidden="true" />
+                    <span>{addLabel}</span>
+                  </LoadingButtonContent>
                 </button>
               )}
             </div>

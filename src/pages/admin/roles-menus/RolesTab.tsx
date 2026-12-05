@@ -277,13 +277,8 @@ export function RolesTab() {
         subtitle="Kelola nama peran pengguna dan deskripsinya."
         onClose={roleModal.closeModal}
         onSubmit={handleRoleSubmit}
-        submitLabel={
-          submitting
-            ? "Menyimpan..."
-            : editingRoleId
-              ? "Perbarui Peran"
-              : "Simpan Peran"
-        }
+        loading={submitting}
+        submitLabel={editingRoleId ? "Perbarui Peran" : "Simpan Peran"}
       >
         <TextField
           label="Nama Peran"

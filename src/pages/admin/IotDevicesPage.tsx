@@ -32,6 +32,7 @@ export function IotDevicesPage() {
     closeDetail,
     deleteTarget,
     isDeleteOpen,
+    deleting,
     cancelDelete,
     requestDelete,
     handleConfirmDelete,
@@ -240,6 +241,7 @@ export function IotDevicesPage() {
         title="Hapus Perangkat Timbangan IoT"
         itemName={deleteTarget?.name}
         message="Apakah Anda yakin ingin menghapus perangkat timbangan ini? Sensor hardware tidak akan dapat mengirim data lagi sebelum didaftarkan kembali."
+        loading={deleting}
         onClose={cancelDelete}
         onConfirm={handleConfirmDelete}
       />

@@ -636,17 +636,22 @@
 }
 
 .auth-layout .spinner {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.4);
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
   border-top-color: #fff;
   animation: spin 0.7s linear infinite;
   display: none;
 }
 
+.auth-layout .btn-primary.busy .spinner,
 .auth-layout .loading .spinner {
   display: block;
+}
+
+.auth-layout .btn-primary.busy .label {
+  display: none;
 }
 
 @keyframes spin {

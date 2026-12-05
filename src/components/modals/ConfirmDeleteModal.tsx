@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { LoadingButtonContent } from "../ui";
 
 export interface ConfirmDeleteModalProps {
   open: boolean;
@@ -77,13 +78,13 @@ export function ConfirmDeleteModal({
           <button
             type="button"
             disabled={loading}
+            aria-busy={loading || undefined}
             onClick={onConfirm}
             className="inline-flex items-center justify-center gap-2 h-[40px] px-4 rounded-[10px] border-0 bg-[#e11d48] hover:brightness-110 text-white text-sm font-semibold cursor-pointer transition-all disabled:opacity-60"
           >
-            {loading && (
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            )}
-            <span>{confirmLabel}</span>
+            <LoadingButtonContent loading={loading} spinnerSize={15}>
+              <span>{confirmLabel}</span>
+            </LoadingButtonContent>
           </button>
         </div>
       </div>

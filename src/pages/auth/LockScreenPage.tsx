@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { Logo } from "../../components/ui";
+import { Eye, EyeOff } from "lucide-react";
+import { LoadingButtonContent, Logo } from "../../components/ui";
 import { useToast } from "../../components/toast";
 import { authService, getUserDisplayInfo } from "../../services/auth";
 import { parseLoginAccountBlock } from "./components/loginAccountFeedback";
@@ -141,12 +141,12 @@ export function LockScreenPage() {
           <button
             type="submit"
             disabled={submitting}
+            aria-busy={submitting || undefined}
             className="w-full h-10 rounded-lg border-0 bg-[#6366F1] hover:bg-[#4F46E5] disabled:opacity-60 text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-subtle"
           >
-            {submitting && (
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-            )}
-            <span>{submitting ? "Memverifikasi..." : "Buka Kunci"}</span>
+            <LoadingButtonContent loading={submitting} spinnerSize={15}>
+              <span>Buka Kunci</span>
+            </LoadingButtonContent>
           </button>
 
           <button

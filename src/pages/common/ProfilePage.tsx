@@ -1,8 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronRight, Home, Loader2 } from "lucide-react";
+import { ChevronRight, Home } from "lucide-react";
 import { useToast } from "../../components/toast";
-import { AlertBanner, SelectField, TextField } from "../../components/ui";
+import {
+  AlertBanner,
+  LoadingButtonContent,
+  SelectField,
+  TextField,
+} from "../../components/ui";
 import {
   authService,
   getUserDisplayInfo,
@@ -407,14 +412,12 @@ export function ProfilePage() {
                 <button
                   type="submit"
                   disabled={savingProfile}
+                  aria-busy={savingProfile || undefined}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
                 >
-                  {savingProfile && (
-                    <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                  )}
-                  <span>
-                    {savingProfile ? "Menyimpan..." : "Simpan Perubahan"}
-                  </span>
+                  <LoadingButtonContent loading={savingProfile} spinnerSize={15}>
+                    <span>Simpan Perubahan</span>
+                  </LoadingButtonContent>
                 </button>
               </div>
             </form>
@@ -464,14 +467,12 @@ export function ProfilePage() {
                 <button
                   type="submit"
                   disabled={savingPwd}
+                  aria-busy={savingPwd || undefined}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
                 >
-                  {savingPwd && (
-                    <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                  )}
-                  <span>
-                    {savingPwd ? "Menyimpan..." : "Simpan Kata Sandi"}
-                  </span>
+                  <LoadingButtonContent loading={savingPwd} spinnerSize={15}>
+                    <span>Simpan Kata Sandi</span>
+                  </LoadingButtonContent>
                 </button>
               </div>
             </form>

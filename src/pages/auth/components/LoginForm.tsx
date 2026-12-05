@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { AlertCircle, Eye, EyeOff, Loader2, Lock, User } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Lock, User } from "lucide-react";
+import { LoadingButtonContent } from "../../../components/ui";
 import { authService } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 import { loginSchema } from "../../../utils/schemas";
@@ -281,13 +282,13 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       <motion.button
         type="submit"
         disabled={loading}
+        aria-busy={loading || undefined}
         whileTap={buttonTapVariants}
         className="w-full py-2.5 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[13.5px] font-semibold shadow-subtle transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed select-none mt-1"
       >
-        {loading && (
-          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-        )}
-        <span>{loading ? "Sedang masuk..." : "Masuk"}</span>
+        <LoadingButtonContent loading={loading}>
+          <span>Masuk</span>
+        </LoadingButtonContent>
       </motion.button>
       <AccountStatusPopup
         state={accountBlock}

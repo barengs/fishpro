@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
-import { Loader2 } from "lucide-react";
+import { LoadingButtonContent } from "./LoadingButtonContent";
 
 interface CtaButtonProps {
   children: React.ReactNode;
@@ -59,23 +59,17 @@ export function CtaButton({
           style={{ animationDuration: "2.2s" }}
         />
       )}
-      {loading ? (
-        <Loader2
-          size={19}
-          className="animate-spin shrink-0"
-          aria-hidden="true"
-        />
-      ) : (
-        Icon && (
+      <LoadingButtonContent loading={loading} spinnerSize={19} gapClassName="gap-2.5">
+        {Icon && (
           <Icon
             size={19}
             strokeWidth={2.2}
             aria-hidden="true"
             className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
           />
-        )
-      )}
-      <span className="relative">{children}</span>
+        )}
+        <span className="relative">{children}</span>
+      </LoadingButtonContent>
     </>
   );
 

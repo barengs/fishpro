@@ -3,12 +3,12 @@ import {
   AlertTriangle,
   CheckCircle2,
   Link2,
-  Loader2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import {
+  LoadingButtonContent,
   SelectField,
   TextField,
   TextareaField,
@@ -304,22 +304,14 @@ export function ScaleCatchForm({
           <button
             type="submit"
             disabled={saving || !latestReading || isQuotaExhausted || isQuotaInsufficient}
+            aria-busy={saving || undefined}
             className={`w-full h-11 rounded-xs border-none text-white font-bold text-sm cursor-pointer transition-colors shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
               isQuotaExhausted || isQuotaInsufficient
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-fco-blue hover:bg-fco-blue-hover"
             }`}
           >
-            {saving ? (
-              <>
-                <Loader2
-                  size={18}
-                  className="animate-spin"
-                  aria-hidden="true"
-                />
-                <span>Menyimpan ke sistem dermaga...</span>
-              </>
-            ) : isQuotaExhausted ? (
+            {isQuotaExhausted ? (
               <>
                 <ShieldAlert size={18} aria-hidden="true" />
                 <span>Kuota Kapal Habis (Penyimpanan Diblokir)</span>
@@ -330,13 +322,13 @@ export function ScaleCatchForm({
                 <span>Sisa Kuota Kurang ({remainingQuotaNum?.toLocaleString("id-ID")} kg Tersisa)</span>
               </>
             ) : (
-              <>
+              <LoadingButtonContent loading={saving} spinnerSize={18}>
                 <CheckCircle2 size={18} strokeWidth={2.2} aria-hidden="true" />
                 <span className="hidden sm:inline">
                   Simpan Hasil Timbangan & Perbarui Kuota
                 </span>
                 <span className="sm:hidden">Simpan Hasil Timbangan</span>
-              </>
+              </LoadingButtonContent>
             )}
           </button>
           <div className="flex items-center justify-between text-2xs text-soft pt-1">

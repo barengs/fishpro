@@ -132,7 +132,8 @@ export function AdminUserModal({
       subtitle={modalSubtitle}
       onClose={onClose}
       onSubmit={handleSubmit}
-      submitLabel={submitting ? "Mendaftarkan..." : "Daftarkan Akun"}
+      loading={submitting}
+      submitLabel="Daftarkan Akun"
       wide
     >
       {errorMsg && (

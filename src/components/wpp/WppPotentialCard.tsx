@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { dashboardService } from "../../services/dashboard";
 import type { WppPotentialItem } from "../../services/dashboard/types";
-import { StatusChip } from "../ui";
+import { LoadingButtonContent, StatusChip } from "../ui";
 
 interface WppPotentialCardProps {
   initialRankings?: WppPotentialItem[];
@@ -348,18 +348,26 @@ export function WppPotentialCard({
                 <div className="flex items-center justify-end gap-2 mt-2">
                   <button
                     type="button"
+                    disabled={submitting}
                     onClick={() => setSelectedRelocation(null)}
-                    className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 text-xs font-medium text-ink dark:text-white cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 text-xs font-medium text-ink dark:text-white cursor-pointer disabled:opacity-50"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
+                    aria-busy={submitting || undefined}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-subtle disabled:opacity-50 cursor-pointer"
                   >
-                    <Send size={13} />
-                    <span>{submitting ? "Mengirim..." : "Kirim Permohonan"}</span>
+                    <LoadingButtonContent
+                      loading={submitting}
+                      spinnerSize={14}
+                      gapClassName="gap-1.5"
+                    >
+                      <Send size={13} />
+                      <span>Kirim Permohonan</span>
+                    </LoadingButtonContent>
                   </button>
                 </div>
               </form>

@@ -4,6 +4,7 @@ export * from "./CtaButton";
 export * from "./DataTable";
 export * from "./FormField";
 export * from "./KpiCard";
+export * from "./LoadingButtonContent";
 export * from "./Logo";
 export * from "./ProgressBar";
 export * from "./RoleBadge";

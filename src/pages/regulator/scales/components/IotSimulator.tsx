@@ -1,4 +1,5 @@
-import { Cpu, Loader2, Send } from "lucide-react";
+import { Cpu, Send } from "lucide-react";
+import { LoadingButtonContent } from "../../../../components/ui";
 import {
   formatThousandInput,
   unformatThousandInput,
@@ -64,14 +65,17 @@ export function IotSimulator({
             <button
               type="submit"
               disabled={simulating}
+              aria-busy={simulating || undefined}
               className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xs border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-xs font-bold cursor-pointer transition-colors shadow-xs disabled:opacity-60 shrink-0"
             >
-              {simulating ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
+              <LoadingButtonContent
+                loading={simulating}
+                spinnerSize={14}
+                gapClassName="gap-1.5"
+              >
                 <Send size={14} />
-              )}
-              <span>Kirim Berat</span>
+                <span>Kirim Berat</span>
+              </LoadingButtonContent>
             </button>
           </div>
           <p className="m-0 text-2xs text-soft leading-relaxed">

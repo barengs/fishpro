@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { CrudModal } from "../../../components/modals";
 import { FormField } from "../../../components/ui";
-import { FileText, Loader2, UploadCloud, X } from "lucide-react";
+import { FileText, UploadCloud, X } from "lucide-react";
 
 interface CsvImportModalProps {
   open: boolean;
@@ -112,7 +112,8 @@ export function CsvImportModal({
         onClose();
       }}
       onSubmit={handleSubmit}
-      submitLabel={submitting ? "Mengimpor..." : "Mulai Impor File CSV"}
+      loading={submitting}
+      submitLabel="Mulai Impor File CSV"
     >
       <div className="flex flex-col gap-4">
         {/* File Dropzone / Selector */}
@@ -221,13 +222,6 @@ export function CsvImportModal({
             <span>Hapus data lama sebelum mengimpor (clear_existing)</span>
           </label>
         </div>
-
-        {submitting && (
-          <div className="flex items-center justify-center gap-2 text-sm text-[#2563eb] dark:text-[#5b94ff] pt-1">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-            <span>Memproses file CSV di server...</span>
-          </div>
-        )}
       </div>
     </CrudModal>
   );

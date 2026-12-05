@@ -316,7 +316,8 @@ export function ShipQuotaTab() {
         subtitle="Tetapkan alokasi kuota resmi penangkapan ikan per kapal per tahun."
         onClose={closeModal}
         onSubmit={handleSubmitQuota}
-        submitLabel={submitting ? "Menyimpan Kuota..." : "Simpan Kuota"}
+        loading={submitting}
+        submitLabel="Simpan Kuota"
       >
         <div className="flex flex-col gap-4">
           <SelectField

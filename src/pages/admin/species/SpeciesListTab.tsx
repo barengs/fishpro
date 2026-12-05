@@ -185,7 +185,8 @@ export function SpeciesListTab() {
         subtitle="Informasi taksonomi spesies ikan resmi."
         onClose={closeSpeciesModal}
         onSubmit={handleSpeciesSubmit}
-        submitLabel={submitting ? "Menyimpan..." : "Simpan Spesies"}
+        loading={submitting}
+        submitLabel="Simpan Spesies"
       >
         <div className="flex flex-col gap-3.5">
           <TextField

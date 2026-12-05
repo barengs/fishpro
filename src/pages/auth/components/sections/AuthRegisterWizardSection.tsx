@@ -1388,9 +1388,10 @@ export function AuthRegisterWizardSection({
                   className={`btn-primary ${registerLoading ? "busy" : ""}`}
                   type="submit"
                   disabled={registerLoading}
+                  aria-busy={registerLoading || undefined}
                 >
                   <span className="spinner" aria-hidden="true" />
-                  <span className="label">{registerLoading ? "Memproses..." : "Buat akun"}</span>
+                  <span className="label">Buat akun</span>
                 </button>
               )}
             </div>

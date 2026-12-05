@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { LoadingButtonContent } from "../ui";
 import {
   ShipFormStepper,
   type WizardStepItem,
@@ -36,7 +37,7 @@ interface WizardModalFormProps {
   currentStep: number;
   errorMsg: string | null;
   submitting: boolean;
-  loadingLabel: string;
+  loadingLabel?: string;
   submitLabel: string;
   onClose: () => void;
   onPrev: () => void;
@@ -53,7 +54,6 @@ export function WizardModalForm({
   currentStep,
   errorMsg,
   submitting,
-  loadingLabel,
   submitLabel,
   onClose,
   onPrev,
@@ -98,13 +98,6 @@ export function WizardModalForm({
         </motion.div>
       </AnimatePresence>
 
-      {submitting && (
-        <div className="flex items-center justify-center gap-2 text-sm text-fco-blue pt-3">
-          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-          <span>{loadingLabel}</span>
-        </div>
-      )}
-
       <div className="flex gap-3 mt-5 pt-4 border-t border-[#e8ebf0] dark:border-[#1f2a42]">
         <button
           type="button"
@@ -128,10 +121,13 @@ export function WizardModalForm({
           <motion.button
             type="submit"
             disabled={submitting}
+            aria-busy={submitting || undefined}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60"
+            className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
           >
-            {submitting ? "Menyimpan..." : submitLabel}
+            <LoadingButtonContent loading={submitting}>
+              {submitLabel}
+            </LoadingButtonContent>
           </motion.button>
         )}
       </div>

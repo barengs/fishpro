@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { CrudModal } from "./CrudModal";
-import { TextField, TextareaField } from "../ui";
+import { LoadingButtonContent, TextField, TextareaField } from "../ui";
 import {
   type CreateFishingAreaPayload,
   type FishingArea,
@@ -100,21 +100,21 @@ function AreaForm({
       <div className="flex gap-3 mt-2 pt-4 border-t border-[#e8ebf0] dark:border-[#1f2a42]">
         <button
           type="button"
+          disabled={submitting}
           onClick={onClose}
-          className="flex-1 h-[44px] rounded-[10px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors"
+          className="flex-1 h-[44px] rounded-[10px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors disabled:opacity-50"
         >
           Batal
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60"
+          aria-busy={submitting || undefined}
+          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
         >
-          {submitting
-            ? "Menyimpan..."
-            : editingArea
-              ? "Perbarui Wilayah"
-              : "Simpan Wilayah"}
+          <LoadingButtonContent loading={submitting}>
+            {editingArea ? "Perbarui Wilayah" : "Simpan Wilayah"}
+          </LoadingButtonContent>
         </button>
       </div>
     </form>

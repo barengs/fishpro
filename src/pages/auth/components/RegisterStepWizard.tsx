@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Check, Loader2 } from "lucide-react";
+import { AlertCircle, Check } from "lucide-react";
+import { LoadingButtonContent } from "../../../components/ui";
 import { StepIdentity } from "./register/StepIdentity";
 import { StepAccount } from "./register/StepAccount";
 import { StepOperational } from "./register/StepOperational";
@@ -260,24 +261,14 @@ export function RegisterStepWizard() {
               type="button"
               onClick={handleSubmit}
               disabled={isLoading}
+              aria-busy={isLoading || undefined}
               whileTap={buttonTapVariants}
               className="h-10 sm:h-11 px-4 sm:px-6 rounded-xl text-xs sm:text-sm border-none bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition-colors shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shrink-0 select-none"
             >
-              {isLoading ? (
-                <>
-                  <Loader2
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                  <span>Menyimpan...</span>
-                </>
-              ) : (
-                <>
-                  <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-                  <span>Daftar</span>
-                </>
-              )}
+              <LoadingButtonContent loading={isLoading}>
+                <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                <span>Daftar</span>
+              </LoadingButtonContent>
             </motion.button>
           )}
         </div>

@@ -5,6 +5,7 @@ import {
   Scale,
   X,
 } from "lucide-react";
+import { LoadingButtonContent } from "../../../../components/ui";
 import { type ScaleReading } from "../../../../services/iot";
 
 interface ScaleReportModalProps {
@@ -84,10 +85,17 @@ export function ScaleReportModal({
               type="button"
               onClick={onDownloadCsv}
               disabled={downloadingCsv}
+              aria-busy={downloadingCsv || undefined}
               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[9px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-xs font-semibold text-[#0f172a] dark:text-[#e8edf7] cursor-pointer transition-colors disabled:opacity-50"
             >
-              <FileSpreadsheet size={14} className="text-emerald-600" />
-              <span>{downloadingCsv ? "Mengunduh..." : "Ekspor CSV"}</span>
+              <LoadingButtonContent
+                loading={downloadingCsv}
+                spinnerSize={14}
+                gapClassName="gap-1.5"
+              >
+                <FileSpreadsheet size={14} className="text-emerald-600" />
+                <span>Ekspor CSV</span>
+              </LoadingButtonContent>
             </button>
             <button
               type="button"

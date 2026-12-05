@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { CrudModal } from "../../../components/modals";
-import { TextField, ToggleSwitch } from "../../../components/ui";
+import { LoadingButtonContent, TextField, ToggleSwitch } from "../../../components/ui";
 import {
   type CreateSmartScalePayload,
   type SmartScale,
@@ -135,13 +135,12 @@ function IotDeviceFormContent({
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60"
+          aria-busy={submitting || undefined}
+          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
         >
-          {submitting
-            ? "Menyimpan..."
-            : editingDevice
-              ? "Perbarui Perangkat"
-              : "Daftarkan Perangkat"}
+          <LoadingButtonContent loading={submitting}>
+            {editingDevice ? "Perbarui Perangkat" : "Daftarkan Perangkat"}
+          </LoadingButtonContent>
         </button>
       </div>
     </form>

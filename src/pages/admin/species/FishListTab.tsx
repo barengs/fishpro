@@ -37,6 +37,7 @@ export function FishListTab() {
     closeDetail,
     deleteTarget,
     isDeleteOpen,
+    deleting,
     cancelDelete,
     requestDelete,
     handleConfirmDelete,
@@ -234,6 +235,7 @@ export function FishListTab() {
         title="Hapus Data Sampel Ikan"
         itemName={deleteTarget?.name}
         message="Apakah Anda yakin ingin menghapus data sampel ikan ini?"
+        loading={deleting}
         onClose={cancelDelete}
         onConfirm={handleConfirmDelete}
       />

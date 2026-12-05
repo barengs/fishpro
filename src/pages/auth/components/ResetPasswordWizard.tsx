@@ -1,4 +1,5 @@
 import { AlertCircle, Check, Lock, Mail } from "lucide-react";
+import { LoadingButtonContent } from "../../../components/ui";
 import { useResetPassword, type ResetStep } from "../hooks/useResetPassword";
 
 interface ResetPasswordWizardProps {
@@ -126,9 +127,12 @@ export function ResetPasswordWizard({
           <button
             type="submit"
             disabled={loading}
+            aria-busy={loading || undefined}
             className="h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            {loading ? "Mengirim kode..." : "Kirim kode verifikasi"}
+            <LoadingButtonContent loading={loading}>
+              <span>Kirim kode verifikasi</span>
+            </LoadingButtonContent>
           </button>
         </form>
       )}
@@ -183,9 +187,12 @@ export function ResetPasswordWizard({
           <button
             type="submit"
             disabled={loading}
+            aria-busy={loading || undefined}
             className="h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            {loading ? "Memverifikasi..." : "Verifikasi"}
+            <LoadingButtonContent loading={loading}>
+              <span>Verifikasi</span>
+            </LoadingButtonContent>
           </button>
         </form>
       )}
@@ -315,9 +322,12 @@ export function ResetPasswordWizard({
           <button
             type="submit"
             disabled={loading}
+            aria-busy={loading || undefined}
             className="h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            {loading ? "Menyimpan..." : "Simpan kata sandi"}
+            <LoadingButtonContent loading={loading}>
+              <span>Simpan kata sandi</span>
+            </LoadingButtonContent>
           </button>
         </form>
       )}

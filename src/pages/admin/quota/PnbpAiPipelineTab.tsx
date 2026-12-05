@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { PageToolbar } from "../../../components/layout";
-import { AlertBanner } from "../../../components/ui";
+import { AlertBanner, LoadingButtonContent } from "../../../components/ui";
 import { pnbpService, type PnbpPredictionsData } from "../../../services/pnbp";
 import {
   BarChart3,
   Brain,
   Cpu,
   LineChart,
-  Loader2,
   Play,
   Sparkles,
 } from "lucide-react";
@@ -54,7 +53,8 @@ export function PnbpAiPipelineTab() {
       <PageToolbar
         title="Prediksi PNBP AI (4 Model Analisis)"
         desc="Simulasi proyeksi PNBP dengan 4 metode analisis (Regresi Linear, Neural Network MLP, NSGA-III, dan ARIMA)."
-        addLabel={predicting ? "Sedang Menghitung..." : "Jalankan Prediksi AI"}
+        addLabel="Jalankan Prediksi AI"
+        addLoading={predicting}
         onAdd={handleRunPrediction}
       />
 
@@ -87,19 +87,13 @@ export function PnbpAiPipelineTab() {
           type="button"
           onClick={handleRunPrediction}
           disabled={predicting}
+          aria-busy={predicting || undefined}
           className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm font-semibold cursor-pointer transition-colors shadow-xs disabled:opacity-60"
         >
-          {predicting ? (
-            <>
-              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-              <span>Sedang Menghitung...</span>
-            </>
-          ) : (
-            <>
-              <Play size={16} aria-hidden="true" />
-              <span>Jalankan Prediksi AI Sekarang</span>
-            </>
-          )}
+          <LoadingButtonContent loading={predicting}>
+            <Play size={16} aria-hidden="true" />
+            <span>Jalankan Prediksi AI Sekarang</span>
+          </LoadingButtonContent>
         </button>
       </div>
 

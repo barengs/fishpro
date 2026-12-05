@@ -20,6 +20,7 @@ import {
 export function MenusTab() {
   const [menus, setMenus] = useState<Menu[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [editingMenu, setEditingMenu] = useState<Menu | null>(null);
@@ -79,6 +80,7 @@ export function MenusTab() {
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    setDeleting(true);
     const targetId = deleteTarget.id;
     try {
       await menusService.delete(targetId);
@@ -89,6 +91,8 @@ export function MenusTab() {
       fetchMenus();
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Gagal menghapus menu");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -205,6 +209,7 @@ export function MenusTab() {
         title="Hapus Menu Navigasi"
         itemName={deleteTarget?.name}
         message="Apakah Anda yakin ingin menghapus menu navigasi ini? Seluruh konfigurasi hak akses menu pada setiap peran akan dihapus."
+        loading={deleting}
         onClose={cancelDelete}
         onConfirm={handleConfirmDelete}
       />

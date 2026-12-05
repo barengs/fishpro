@@ -3,10 +3,9 @@ import {
   Brain,
   Check,
   Cpu,
-  Loader2,
   Sparkles,
 } from "lucide-react";
-import { SelectField } from "../../../components/ui";
+import { LoadingButtonContent, SelectField } from "../../../components/ui";
 import { usePredictQuotaTab } from "../hooks/usePredictQuotaTab";
 
 export function PredictQuotaTab({
@@ -124,23 +123,13 @@ export function PredictQuotaTab({
             <button
               type="submit"
               disabled={predicting || !selectedReg}
+              aria-busy={predicting || undefined}
               className="inline-flex items-center gap-2 h-10 px-5 rounded-lg border-none bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
             >
-              {predicting ? (
-                <>
-                  <Loader2
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                  <span>Menghitung AI...</span>
-                </>
-              ) : (
-                <>
-                  <Cpu size={16} aria-hidden="true" />
-                  <span>Jalankan Prediksi AI</span>
-                </>
-              )}
+              <LoadingButtonContent loading={predicting}>
+                <Cpu size={16} aria-hidden="true" />
+                <span>Jalankan Prediksi AI</span>
+              </LoadingButtonContent>
             </button>
           </div>
         </form>
@@ -183,24 +172,14 @@ export function PredictQuotaTab({
               <button
                 type="button"
                 disabled={applying}
+                aria-busy={applying || undefined}
                 onClick={handleApplyToShip}
                 className="inline-flex items-center gap-2 h-10 px-5 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs disabled:opacity-60 shrink-0"
               >
-                {applying ? (
-                  <>
-                    <Loader2
-                      size={16}
-                      className="animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>Menerapkan...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-                    <span>Terapkan Rekomendasi Resmi</span>
-                  </>
-                )}
+                <LoadingButtonContent loading={applying}>
+                  <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                  <span>Terapkan Rekomendasi Resmi</span>
+                </LoadingButtonContent>
               </button>
             )}
           </div>

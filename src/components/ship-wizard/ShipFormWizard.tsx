@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle } from "lucide-react";
+import { LoadingButtonContent } from "../ui";
 import { type ShipFormData } from "./shipFormTypes";
 import type { Ship } from "../../services/ships";
 import { useShipWizard } from "./hooks/useShipWizard";
@@ -102,8 +103,9 @@ export function ShipFormWizard({
         {currentStep > 1 && (
           <button
             type="button"
+            disabled={submitting}
             onClick={handlePrev}
-            className="flex-1 h-[44px] rounded-[10px] text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors"
+            className="flex-1 h-[44px] rounded-[10px] text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors disabled:opacity-60"
           >
             Kembali
           </button>
@@ -121,14 +123,14 @@ export function ShipFormWizard({
           <motion.button
             type="button"
             disabled={submitting}
+            aria-busy={submitting || undefined}
             onClick={handleSubmit}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 h-[44px] rounded-[10px] text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors disabled:opacity-60"
+            className="flex-1 h-[44px] rounded-[10px] text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
           >
-            {submitting
-              ? "Menyimpan..."
-              : submitLabel ||
-                (initialData ? "Perbarui Kapal" : "Simpan Kapal")}
+            <LoadingButtonContent loading={submitting}>
+              {submitLabel || (initialData ? "Perbarui Kapal" : "Simpan Kapal")}
+            </LoadingButtonContent>
           </motion.button>
         )}
       </div>

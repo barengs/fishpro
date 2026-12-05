@@ -78,7 +78,8 @@ export function AssignRoleMenuModal({
       subtitle="Tentukan izin akses menu (lihat, tambah, ubah, hapus) untuk peran ini."
       onClose={onClose}
       onSubmit={handleSubmit}
-      submitLabel={submitting ? "Menetapkan..." : "Tetapkan Menu"}
+      loading={submitting}
+      submitLabel="Tetapkan Menu"
     >
       {errorMsg && (
         <div

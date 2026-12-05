@@ -12,6 +12,7 @@ export function useFishList() {
   const [fishList, setFishList] = useState<Fish[]>([]);
   const [speciesList, setSpeciesList] = useState<FishSpecies[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [editingFish, setEditingFish] = useState<Fish | null>(null);
@@ -132,6 +133,7 @@ export function useFishList() {
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    setDeleting(true);
     const targetId = deleteTarget.id;
     try {
       await fishService.delete(targetId);
@@ -144,6 +146,8 @@ export function useFishList() {
       setErrorMsg(
         err instanceof Error ? err.message : "Gagal menghapus data ikan",
       );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -171,6 +175,7 @@ export function useFishList() {
     closeDetail,
     deleteTarget,
     isDeleteOpen,
+    deleting,
     cancelDelete,
     requestDelete,
     handleConfirmDelete,

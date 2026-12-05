@@ -291,9 +291,14 @@ export function AuthLoginSection({
               </button>
             </div>
 
-            <button className={`btn-primary ${loginLoading ? "busy" : ""}`} type="submit" disabled={loginLoading}>
+            <button
+              className={`btn-primary ${loginLoading ? "busy" : ""}`}
+              type="submit"
+              disabled={loginLoading}
+              aria-busy={loginLoading || undefined}
+            >
               <span className="spinner" aria-hidden="true" />
-              <span className="label">{loginLoading ? "Sedang masuk..." : "Masuk"}</span>
+              <span className="label">Masuk</span>
             </button>
 
             <p className="switch">

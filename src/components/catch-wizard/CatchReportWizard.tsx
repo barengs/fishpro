@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle } from "lucide-react";
+import { LoadingButtonContent } from "../ui";
 import { type CatchReportFormData } from "./catchReportTypes";
 import { useCatchWizard } from "./hooks/useCatchWizard";
 import { CatchFormStepper } from "./components/CatchFormStepper";
@@ -14,7 +15,7 @@ const steps = [
 ];
 
 export interface CatchReportWizardProps {
-  onSubmit: (data: CatchReportFormData) => void;
+  onSubmit: (data: CatchReportFormData) => Promise<void> | void;
   onCancel: () => void;
   shipSelector?: React.ReactNode;
 }
@@ -29,6 +30,7 @@ export function CatchReportWizard({
     form,
     setForm,
     errorMsg,
+    submitting,
     isLocating,
     handleGetLocation,
     handleNext,
@@ -98,16 +100,18 @@ export function CatchReportWizard({
       <div className="flex gap-3 mt-5 pt-4 border-t border-[#e8ebf0] dark:border-[#1f2a42]">
         <button
           type="button"
+          disabled={submitting}
           onClick={onCancel}
-          className="flex-1 h-[44px] rounded-[10px] text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors"
+          className="flex-1 h-[44px] rounded-[10px] text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors disabled:opacity-60"
         >
           Batal
         </button>
         {currentStep > 1 && (
           <button
             type="button"
+            disabled={submitting}
             onClick={handlePrev}
-            className="flex-1 h-[44px] rounded-[10px] text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors"
+            className="flex-1 h-[44px] rounded-[10px] text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors disabled:opacity-60"
           >
             Kembali
           </button>
@@ -124,11 +128,15 @@ export function CatchReportWizard({
         ) : (
           <motion.button
             type="button"
+            disabled={submitting}
+            aria-busy={submitting || undefined}
             onClick={handleSubmit}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 h-[44px] rounded-[10px] text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors"
+            className="flex-1 h-[44px] rounded-[10px] text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
           >
-            Kirim laporan
+            <LoadingButtonContent loading={submitting}>
+              Kirim laporan
+            </LoadingButtonContent>
           </motion.button>
         )}
       </div>

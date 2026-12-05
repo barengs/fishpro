@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AlertCircle, Ship as ShipIcon } from "lucide-react";
 import { CrudModal } from "../../../components/modals";
-import { SelectField, TextField, TextareaField } from "../../../components/ui";
+import { LoadingButtonContent, SelectField, TextField, TextareaField } from "../../../components/ui";
 import { type Ship } from "../../../services/ships";
 
 interface ManualQuotaModalProps {
@@ -245,9 +245,12 @@ function ManualQuotaFormContent({
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60"
+          aria-busy={submitting || undefined}
+          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
         >
-          {submitting ? "Menyimpan..." : "Simpan Kuota"}
+          <LoadingButtonContent loading={submitting}>
+            Simpan Kuota
+          </LoadingButtonContent>
         </button>
       </div>
     </form>
