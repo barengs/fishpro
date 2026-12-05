@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useCrudModal } from "../../../../components/useCrudModal";
-import { useConfirmDelete } from "../../../../components/useConfirmDelete";
-import { useDetailModal } from "../../../../components/useDetailModal";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../../hooks";
 import { speciesSchema } from "../../../../utils/schemas";
 import {
   fishSpeciesService,

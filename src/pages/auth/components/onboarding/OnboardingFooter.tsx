@@ -1,4 +1,4 @@
-import { usePageTransition } from "../../../../components/PageTransitionContext";
+import { usePageTransition } from "../../../../components/layout";
 
 export function OnboardingFooter() {
   const { navigateWithTransition } = usePageTransition();

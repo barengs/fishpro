@@ -15,7 +15,7 @@ export function createAccountNavGroup(basePath: string): SidebarNavGroup {
         to: `${basePath}/profile`,
         Icon: User,
         alwaysVisible: true,
-        prefetch: () => import("../pages/common/ProfilePage"),
+        prefetch: () => import("../../pages/common/ProfilePage"),
         children: [
           {
             label: "Profil Saya",

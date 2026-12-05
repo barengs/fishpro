@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { CrudModal } from "../../../components/CrudModal";
-import { useCrudModal } from "../../../components/useCrudModal";
+import { PageToolbar } from "../../../components/layout";
+import { CrudModal } from "../../../components/modals";
+import { useCrudModal } from "../../../hooks";
 import { TextField, ToggleSwitch } from "../../../components/ui";
 
 export function TariffConfigTab() {

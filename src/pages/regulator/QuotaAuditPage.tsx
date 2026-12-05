@@ -1,10 +1,13 @@
 import { Brain } from "lucide-react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { DetailModal } from "../../components/DetailModal";
-import { StatusChip } from "../../components/StatusChip";
-import { ProgressBar } from "../../components/ProgressBar";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  StatusChip,
+  ProgressBar,
+  AlertBanner,
+} from "../../components/ui";
+import { DetailModal } from "../../components/modals";
 import { ManualQuotaModal } from "./components/ManualQuotaModal";
 import { AiQuotaModal } from "./components/AiQuotaModal";
 import type { Ship } from "../../services/ships";

@@ -1,6 +1,6 @@
 import { Cpu, Pencil, CheckCircle2 } from "lucide-react";
 import { SelectField, TextField, type SelectOption } from "../../ui";
-import { type CatchReportFormData } from "../../catchReportTypes";
+import { type CatchReportFormData } from "../catchReportTypes";
 import { type FishSpecies } from "../../../services/fish";
 import { type FishingArea } from "../../../services/regions";
 import { type ScaleReading } from "../../../services/iot";

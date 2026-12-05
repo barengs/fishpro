@@ -17,8 +17,8 @@ import {
 import {
   SidebarNavGroups,
   type SidebarNavGroup,
-} from "../../../components/SidebarNavGroups";
-import { createAccountNavGroup } from "../../../components/accountNavConfig";
+  createAccountNavGroup,
+} from "../../../components/layout";
 import { authService } from "../../../services/auth";
 
 interface AdminSidebarNavProps {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { CrudModal } from "../../../components/CrudModal";
+import { CrudModal } from "../../../components/modals";
 import { SelectField, TextField, TextareaField } from "../../../components/ui";
 import { fishSchema } from "../../../utils/schemas";
 import {

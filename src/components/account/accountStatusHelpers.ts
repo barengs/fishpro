@@ -3,7 +3,7 @@ import type {
   AccountStatus,
   AccountStatusSummary,
   AccountWritePayload,
-} from "../services/owners/types";
+} from "../../services/owners/types";
 
 export type AccountFilterValue = "all" | AccountStatus;
 

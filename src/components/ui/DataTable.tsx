@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Skeleton } from "./ui/Skeleton";
+import { Skeleton } from "./Skeleton";
 
 export interface Column<T> {
   key: string;

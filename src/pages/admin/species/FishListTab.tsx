@@ -1,10 +1,12 @@
 import { Download, FileUp } from "lucide-react";
-import { DataTable, type Column } from "../../../components/DataTable";
-import { CrudActions } from "../../../components/FormField";
-import { ConfirmDeleteModal } from "../../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../../components/DetailModal";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { AlertBanner } from "../../../components/ui";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  AlertBanner,
+} from "../../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { PageToolbar } from "../../../components/layout";
 import { CsvImportModal } from "./CsvImportModal";
 import { FishModal } from "./FishModal";
 import { fishSpeciesService, type Fish } from "../../../services/fish";

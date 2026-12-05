@@ -1,10 +1,14 @@
-import { DataTable, type Column } from "../../../components/DataTable";
-import { StatusChip } from "../../../components/StatusChip";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { CrudModal } from "../../../components/CrudModal";
-import { DetailModal } from "../../../components/DetailModal";
-import { CrudActions } from "../../../components/FormField";
-import { AlertBanner, SelectField, TextField } from "../../../components/ui";
+import {
+  DataTable,
+  type Column,
+  StatusChip,
+  CrudActions,
+  AlertBanner,
+  SelectField,
+  TextField,
+} from "../../../components/ui";
+import { PageToolbar } from "../../../components/layout";
+import { CrudModal, DetailModal } from "../../../components/modals";
 import type { Ship } from "../../../services/ships";
 import { useShipQuota } from "./hooks/useShipQuota";
 

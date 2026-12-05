@@ -16,7 +16,7 @@ import {
   type NotificationCategory,
   type NotificationItem,
   type NotificationSeverity,
-} from "../services/notifications";
+} from "../../services/notifications";
 
 interface NotificationBellProps {
   bordered?: boolean;

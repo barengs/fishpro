@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
-import { StatusChip } from "../../../components/StatusChip";
+import { StatusChip } from "../../../components/ui";
 
 export interface CatchReport {
   date: string;

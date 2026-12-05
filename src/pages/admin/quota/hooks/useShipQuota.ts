@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useCrudModal } from "../../../../components/useCrudModal";
-import { useDetailModal } from "../../../../components/useDetailModal";
+import { useCrudModal, useDetailModal } from "../../../../hooks";
 import { useToast } from "../../../../components/toast";
 import { shipsService, type Ship } from "../../../../services/ships";
 

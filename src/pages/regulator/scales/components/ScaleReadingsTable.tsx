@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { FileSpreadsheet, RefreshCw } from "lucide-react";
-import { DataTable, type Column } from "../../../../components/DataTable";
-import { StatusChip } from "../../../../components/StatusChip";
-import { DetailModal } from "../../../../components/DetailModal";
-import { useDetailModal } from "../../../../components/useDetailModal";
+import { DataTable, type Column, StatusChip } from "../../../../components/ui";
+import { DetailModal } from "../../../../components/modals";
+import { useDetailModal } from "../../../../hooks";
 import { useToast } from "../../../../components/toast";
 import { iotService, type ScaleReading } from "../../../../services/iot";
 import { ScaleReportModal } from "./ScaleReportModal";

@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, Check, Coins, Scale, Ship } from "lucide-react";
-import { KpiCard } from "../../components/KpiCard";
-import { StatusChip } from "../../components/StatusChip";
-import { AlertBanner } from "../../components/ui";
+import { KpiCard, StatusChip, AlertBanner } from "../../components/ui";
 import { QuotaHeroCard } from "./components/QuotaHeroCard";
 import { ShipSpecsCard } from "./components/ShipSpecsCard";
 import { RecentCatchesTable } from "./components/RecentCatchesTable";
-import { WppPotentialCard } from "../../components/WppPotentialCard";
+import { WppPotentialCard } from "../../components/wpp";
 import { formatRupiah } from "../../utils";
 import { useCaptainDashboard } from "./hooks/useCaptainDashboard";
 

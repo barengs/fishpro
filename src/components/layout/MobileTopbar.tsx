@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Loader2, LogOut, Menu, User, X } from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeToggle } from "../theme";
 import { FullscreenToggle } from "./FullscreenToggle";
 
 interface Profile {

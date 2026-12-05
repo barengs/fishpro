@@ -1,13 +1,14 @@
 import { useCallback } from "react";
-import { PageHeader } from "../../components/PageHeader";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { AlertBanner } from "../../components/ui";
+import { PageHeader, PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  AlertBanner,
+  TemplateDropdown,
+} from "../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
 import { AreaModal } from "../../components/modals/AreaModal";
-import { TemplateDropdown } from "../../components/TemplateDropdown";
 import { CsvImportModal } from "./species/CsvImportModal";
 import { WppMapViewer } from "../../components/map/WppMapViewer";
 import { regionsService, type FishingArea } from "../../services/regions";

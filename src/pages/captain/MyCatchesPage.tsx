@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { StatusChip } from "../../components/StatusChip";
-import { AlertBanner } from "../../components/ui";
-import { DetailModal } from "../../components/DetailModal";
-import { useDetailModal } from "../../components/useDetailModal";
-import { CrudActions } from "../../components/FormField";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  StatusChip,
+  AlertBanner,
+  CrudActions,
+} from "../../components/ui";
+import { DetailModal } from "../../components/modals";
+import { useDetailModal } from "../../hooks";
 import { catchesService, type FishCatch } from "../../services/catches";
 import { shipsService, type Ship } from "../../services/ships";
 import { authService } from "../../services/auth";

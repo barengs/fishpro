@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { CrudModal } from "../../../components/CrudModal";
+import { CrudModal } from "../../../components/modals";
 import { SelectField, TextField, ToggleSwitch } from "../../../components/ui";
 import { menuSchema } from "../../../utils/schemas";
 import { availableMenuIcons } from "./menuIcons";

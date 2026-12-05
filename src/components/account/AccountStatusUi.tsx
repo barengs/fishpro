@@ -1,6 +1,6 @@
 import { CheckCircle2, Loader2, PowerOff } from "lucide-react";
-import { StatusChip } from "./StatusChip";
-import type { AccountStatusSummary } from "../services/owners/types";
+import { StatusChip } from "../ui";
+import type { AccountStatusSummary } from "../../services/owners/types";
 import {
   countAccountStatuses,
   getAccountStatusDisplay,

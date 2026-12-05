@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PageToolbar } from "../../../components/PageToolbar";
+import { PageToolbar } from "../../../components/layout";
 import { AlertBanner } from "../../../components/ui";
 import { pnbpService, type PnbpPredictionsData } from "../../../services/pnbp";
 import {

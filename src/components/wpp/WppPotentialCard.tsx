@@ -12,9 +12,9 @@ import {
   X,
   Send,
 } from "lucide-react";
-import { dashboardService } from "../services/dashboard";
-import type { WppPotentialItem } from "../services/dashboard/types";
-import { StatusChip } from "./StatusChip";
+import { dashboardService } from "../../services/dashboard";
+import type { WppPotentialItem } from "../../services/dashboard/types";
+import { StatusChip } from "../ui";
 
 interface WppPotentialCardProps {
   initialRankings?: WppPotentialItem[];

@@ -1,5 +1,5 @@
 import { TextField, ToggleSwitch, YearPickerField } from "../../ui";
-import { type ShipFormData } from "../../shipFormTypes";
+import { type ShipFormData } from "../shipFormTypes";
 
 interface StepShipSpecsProps {
   form: ShipFormData;

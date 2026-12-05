@@ -1,24 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { useCrudModal } from "../../components/useCrudModal";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { useConfirmDelete } from "../../components/useConfirmDelete";
-import { DetailModal } from "../../components/DetailModal";
-import { useDetailModal } from "../../components/useDetailModal";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import { DataTable, type Column, CrudActions, AlertBanner } from "../../components/ui";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../hooks";
+import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
 import { OwnerModal } from "../../components/modals/OwnerModal";
 import {
   AccountQuickToggleButton,
   AccountStatusCell,
   AccountStatusFilterBar,
-} from "../../components/AccountStatusUi";
-import {
   filterRowsByAccountStatus,
   getAccountStatusDisplay,
   type AccountFilterValue,
-} from "../../components/accountStatusHelpers";
+} from "../../components/account";
 import { authService } from "../../services/auth";
 import {
   ownersService,

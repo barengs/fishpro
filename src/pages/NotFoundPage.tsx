@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Home, LayoutDashboard } from "lucide-react";
 import { authService } from "../services/auth";
-import { Logo } from "../components/Logo";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { Logo } from "../components/ui";
+import { ThemeToggle } from "../components/theme";
 
 export function NotFoundPage() {
   const navigate = useNavigate();

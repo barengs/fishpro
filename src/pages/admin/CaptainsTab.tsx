@@ -1,16 +1,13 @@
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import { DataTable, type Column, CrudActions, AlertBanner } from "../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
 import { CaptainModal } from "../../components/modals/CaptainModal";
 import {
   AccountQuickToggleButton,
   AccountStatusCell,
   AccountStatusFilterBar,
-} from "../../components/AccountStatusUi";
-import { getAccountStatusDisplay } from "../../components/accountStatusHelpers";
+  getAccountStatusDisplay,
+} from "../../components/account";
 import { authService } from "../../services/auth";
 import type { Captain } from "../../services/captains";
 import { useCaptainsManager } from "./hooks/useCaptainsManager";

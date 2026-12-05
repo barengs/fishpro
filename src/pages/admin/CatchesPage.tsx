@@ -1,13 +1,15 @@
 import { AlertCircle, Download, FileUp } from "lucide-react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { AlertBanner, SelectField } from "../../components/ui";
-import { StatusChip } from "../../components/StatusChip";
-import { CrudModal } from "../../components/CrudModal";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { CatchReportWizard } from "../../components/CatchReportWizard";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  AlertBanner,
+  SelectField,
+  StatusChip,
+} from "../../components/ui";
+import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../components/modals";
+import { CatchReportWizard } from "../../components/catch-wizard";
 import { CsvImportModal } from "./species/CsvImportModal";
 import { catchesService, type FishCatch } from "../../services/catches";
 import { useCatchesManager } from "./hooks/useCatchesManager";

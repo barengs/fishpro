@@ -7,7 +7,7 @@ import {
   PlusCircle,
   Trash2,
 } from "lucide-react";
-import { CrudModal } from "../../../components/CrudModal";
+import { CrudModal } from "../../../components/modals";
 import { SelectField } from "../../../components/ui";
 import {
   type AssignMenuPayload,

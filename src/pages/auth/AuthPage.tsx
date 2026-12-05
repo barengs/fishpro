@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { usePageTransition } from "../../components/PageTransitionContext";
+import { usePageTransition } from "../../components/layout";
 import { AuthHeader } from "./components/sections/AuthHeader";
 import { AuthLoginSection } from "./components/sections/AuthLoginSection";
 import { AuthRegisterWizardSection } from "./components/sections/AuthRegisterWizardSection";

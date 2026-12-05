@@ -43,17 +43,11 @@ export default defineConfig({
           }
           if (
             id.includes('/src/components/ui/') ||
-            id.includes('/src/components/DataTable') ||
-            id.includes('/src/components/DetailModal') ||
-            id.includes('/src/components/StatusChip') ||
-            id.includes('/src/components/ProgressBar') ||
-            id.includes('/src/components/FormField') ||
-            id.includes('/src/components/CrudModal') ||
-            id.includes('/src/components/ConfirmDeleteModal') ||
-            id.includes('/src/components/useCrudModal') ||
-            id.includes('/src/components/useDetailModal') ||
-            id.includes('/src/components/useConfirmDelete') ||
-            id.includes('/src/components/NotificationBell')
+            id.includes('/src/components/modals/DetailModal') ||
+            id.includes('/src/components/modals/CrudModal') ||
+            id.includes('/src/components/modals/ConfirmDeleteModal') ||
+            id.includes('/src/hooks/') ||
+            id.includes('/src/components/layout/NotificationBell')
           ) {
             return 'shared-ui';
           }

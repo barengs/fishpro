@@ -1,4 +1,4 @@
-import { type CatchReportFormData } from "../../catchReportTypes";
+import { type CatchReportFormData } from "../catchReportTypes";
 
 const typeLabel: Record<string, string> = {
   pelagic: "Pelagis",

@@ -1,7 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
-import { FormField, inputCls } from "../../FormField";
-import { SelectField } from "../../ui";
-import { type ShipFormData } from "../../shipFormTypes";
+import { FormField, SelectField, inputCls } from "../../ui";
+import { type ShipFormData } from "../shipFormTypes";
 import { type Owner } from "../../../services/owners";
 import { type Captain } from "../../../services/captains";
 import { authService } from "../../../services/auth";

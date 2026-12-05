@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useCrudModal } from "../../../components/useCrudModal";
-import type { CatchReportFormData } from "../../../components/catchReportTypes";
+import { useCrudModal } from "../../../hooks";
+import type { CatchReportFormData } from "../../../components/catch-wizard";
 import type { CatchReport } from "../components/RecentCatchesTable";
 import { shipsService, type Ship as ShipType } from "../../../services/ships";
 import { catchesService } from "../../../services/catches";

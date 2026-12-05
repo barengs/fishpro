@@ -6,8 +6,7 @@ import {
   Scale,
   Ship,
 } from "lucide-react";
-import { KpiCard } from "../../components/KpiCard";
-import { RoleBadge } from "../../components/RoleBadge";
+import { KpiCard, RoleBadge } from "../../components/ui";
 import { WppBarChart } from "../admin/components/WppBarChart";
 import { shipsService } from "../../services/ships";
 import { catchesService, type FishCatch } from "../../services/catches";

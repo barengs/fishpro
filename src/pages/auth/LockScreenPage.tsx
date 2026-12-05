@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { Logo } from "../../components/Logo";
+import { Logo } from "../../components/ui";
 import { useToast } from "../../components/toast";
 import { authService, getUserDisplayInfo } from "../../services/auth";
 

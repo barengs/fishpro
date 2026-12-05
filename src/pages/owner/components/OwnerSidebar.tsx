@@ -1,23 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { Anchor, LayoutDashboard, Menu, Ship, X } from "lucide-react";
-import { Logo } from "../../../components/Logo";
-import { UserProfileBadge } from "../../../components/UserProfileBadge";
-import { ThemeToggle } from "../../../components/ThemeToggle";
-import { FullscreenToggle } from "../../../components/FullscreenToggle";
-import { NotificationBell } from "../../../components/NotificationBell";
+import { Logo } from "../../../components/ui";
 import {
+  UserProfileBadge,
+  FullscreenToggle,
+  NotificationBell,
   QuickSearchMenu,
   type QuickSearchItem,
-} from "../../../components/QuickSearchMenu";
-import {
   SidebarNavGroups,
   type SidebarNavGroup,
-} from "../../../components/SidebarNavGroups";
-import {
   createAccountNavGroup,
   createAccountSearchItems,
-} from "../../../components/accountNavConfig";
+} from "../../../components/layout";
+import { ThemeToggle } from "../../../components/theme";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 

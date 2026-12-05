@@ -1,4 +1,4 @@
-import { CrudModal } from "../../../components/CrudModal";
+import { CrudModal } from "../../../components/modals";
 import type { PredictShipQuotaResponse, Ship } from "../../../services/ships";
 import { AlertCircle, Loader2, Sparkles } from "lucide-react";
 

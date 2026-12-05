@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { BarChart3, Coins, Fish, Ship } from "lucide-react";
-import { KpiCard } from "../../components/KpiCard";
+import { KpiCard } from "../../components/ui";
 import { FleetTable } from "./components/FleetTable";
 import { PnbpPredictionBars } from "./components/PnbpPredictionBars";
-import { WppPotentialCard } from "../../components/WppPotentialCard";
+import { WppPotentialCard } from "../../components/wpp";
 import { shipsService, type Ship as ShipType } from "../../services/ships";
 import { catchesService } from "../../services/catches";
 import { authService } from "../../services/auth";

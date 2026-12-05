@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { CrudModal } from "../../../components/CrudModal";
-import { FormField } from "../../../components/FormField";
+import { CrudModal } from "../../../components/modals";
+import { FormField } from "../../../components/ui";
 import { FileText, Loader2, UploadCloud, X } from "lucide-react";
 
 interface CsvImportModalProps {

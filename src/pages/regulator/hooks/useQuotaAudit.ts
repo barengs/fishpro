@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useDetailModal } from "../../../components/useDetailModal";
+import { useDetailModal } from "../../../hooks";
 import {
   shipsService,
   type Ship,

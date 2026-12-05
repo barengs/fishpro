@@ -9,7 +9,7 @@ import {
   Ruler,
   Ship,
 } from "lucide-react";
-import { type ShipFormData } from "../../shipFormTypes";
+import { type ShipFormData } from "../shipFormTypes";
 
 interface StepShipReviewProps {
   form: ShipFormData;

@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { authService, getUserDisplayInfo } from "../services/auth";
+import { authService, getUserDisplayInfo } from "../../services/auth";
 
 interface UserProfileBadgeProps {
   initials: string;

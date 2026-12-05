@@ -1,11 +1,13 @@
 import { Cpu, Key, MapPin, Wifi, WifiOff } from "lucide-react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { StatusChip } from "../../components/StatusChip";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  StatusChip,
+  AlertBanner,
+} from "../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
 import { IotDeviceModal } from "./components/IotDeviceModal";
 import type { SmartScale } from "../../services/iot";
 import { useIotDevices } from "./hooks/useIotDevices";

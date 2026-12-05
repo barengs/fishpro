@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Coins, Link2, Ship } from "lucide-react";
-import { AlertBanner } from "../../components/ui";
-import { KpiCard } from "../../components/KpiCard";
+import { AlertBanner, KpiCard } from "../../components/ui";
 import {
   QuotaAuditTable,
   type ShipQuotaItem,

@@ -1,24 +1,11 @@
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { PageTransitionContext } from "./pageTransitionContext";
 
 // Preload chunk AuthPage agar tidak ada delay network/parsing saat tirai naik
 const preloadAuth = () => {
-  import("../pages/auth/AuthPage").catch(() => {});
+  import("../../pages/auth/AuthPage").catch(() => {});
 };
-
-interface TransitionContextType {
-  navigateWithTransition: (to: string) => void;
-  isTransitioning: boolean;
-}
-
-const PageTransitionContext = createContext<TransitionContextType>({
-  navigateWithTransition: () => {},
-  isTransitioning: false,
-});
-
-export function usePageTransition() {
-  return useContext(PageTransitionContext);
-}
 
 export function PageTransitionProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();

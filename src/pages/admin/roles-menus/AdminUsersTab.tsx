@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
-import { DataTable, type Column } from "../../../components/DataTable";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { StatusChip } from "../../../components/StatusChip";
-import { RoleBadge } from "../../../components/RoleBadge";
-import { AlertBanner } from "../../../components/ui";
+import {
+  DataTable,
+  type Column,
+  StatusChip,
+  RoleBadge,
+  AlertBanner,
+} from "../../../components/ui";
+import { useCrudModal } from "../../../hooks";
+import { PageToolbar } from "../../../components/layout";
 import { AdminUserModal, type UserRegisterType } from "./AdminUserModal";
 import {
   adminUsersService,

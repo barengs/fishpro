@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { authService } from "../../services/auth";
-import { useToast } from "../toast";
+import { authService } from "../services/auth";
+import { useToast } from "../components/toast";
 
 export function useLogout() {
   const [loggingOut, setLoggingOut] = useState(false);

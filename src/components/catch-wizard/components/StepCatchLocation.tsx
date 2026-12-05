@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { FormField, inputCls } from "../../FormField";
-import { SelectField } from "../../ui";
-import { type CatchReportFormData } from "../../catchReportTypes";
+import { FormField, SelectField, inputCls } from "../../ui";
+import { type CatchReportFormData } from "../catchReportTypes";
 
 interface StepCatchLocationProps {
   form: CatchReportFormData;

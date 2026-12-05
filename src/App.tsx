@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { ThemeProvider } from "./components/ThemeContext";
+import { ThemeProvider } from "./components/theme";
 import { ToastProvider } from "./components/toast";
-import { PageTransitionProvider } from "./components/PageTransitionContext";
+import { PageTransitionProvider } from "./components/layout";
 import {
   PublicRoute,
   ProtectedRoute,

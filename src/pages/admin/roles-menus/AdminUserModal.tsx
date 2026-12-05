@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertCircle, Eye, Scale, ShieldCheck } from "lucide-react";
-import { CrudModal } from "../../../components/CrudModal";
+import { CrudModal } from "../../../components/modals";
 import {
   type RegisterAdminPayload,
   type RegisterRegulatorPayload,

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   emptyCatchForm,
   type CatchReportFormData,
-} from "../../catchReportTypes";
+} from "../catchReportTypes";
 import { catchStep1Schema, catchStep2Schema } from "../../../utils/schemas";
 import { resolveDeviceLocation } from "../../../utils";
 import { fishSpeciesService, type FishSpecies } from "../../../services/fish";

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
-import { FormField } from "../FormField";
+import { FormField } from "./FormField";
 import { useFloatingPopover } from "./useFloatingPopover";
 
 export interface SelectOption {

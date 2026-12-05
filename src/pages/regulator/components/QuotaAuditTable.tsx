@@ -1,6 +1,4 @@
-import { ProgressBar } from "../../../components/ProgressBar";
-import { StatusChip } from "../../../components/StatusChip";
-
+import { ProgressBar, StatusChip } from "../../../components/ui";
 export interface ShipQuotaItem {
   name: string;
   reg: string;

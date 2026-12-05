@@ -16,17 +16,16 @@ import {
   Ship,
   X,
 } from "lucide-react";
-import { Logo } from "../../../components/Logo";
-import { NotificationBell } from "../../../components/NotificationBell";
-import { UserProfileBadge } from "../../../components/UserProfileBadge";
-import { ThemeToggle } from "../../../components/ThemeToggle";
-import { FullscreenToggle } from "../../../components/FullscreenToggle";
-import { RoleBadge } from "../../../components/RoleBadge";
+import { Logo, RoleBadge } from "../../../components/ui";
 import {
+  NotificationBell,
+  UserProfileBadge,
+  FullscreenToggle,
   QuickSearchMenu,
   type QuickSearchItem,
-} from "../../../components/QuickSearchMenu";
-import { createAccountSearchItems } from "../../../components/accountNavConfig";
+  createAccountSearchItems,
+} from "../../../components/layout";
+import { ThemeToggle } from "../../../components/theme";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 import { AdminSidebarNav } from "./AdminSidebarNav";

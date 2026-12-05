@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ProgressBar } from "../../../components/ProgressBar";
-import { StatusChip } from "../../../components/StatusChip";
+import { ProgressBar, StatusChip } from "../../../components/ui";
 import { Skeleton } from "../../../components/ui/Skeleton";
 import { shipsService, type Ship } from "../../../services/ships";
 import { authService } from "../../../services/auth";

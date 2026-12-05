@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
+import { useCrudModal, useConfirmDelete } from "../../../hooks";
 import {
   regionsService,
   type CreateFishingAreaPayload,

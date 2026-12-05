@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
-import { Logo } from "../../../components/Logo";
-import { ThemeToggle } from "../../../components/ThemeToggle";
+import { Logo } from "../../../components/ui";
+import { ThemeToggle } from "../../../components/theme";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { LayoutDashboard } from "lucide-react";
 
