@@ -11,10 +11,7 @@ import {
   parseLoginAccountBlock,
   type LoginAccountBlockState,
 } from "./loginAccountFeedback";
-import {
-  InactiveAccountPopup,
-  PendingVerificationNotice,
-} from "./LoginAccountFeedback";
+import { AccountStatusPopup } from "./LoginAccountFeedback";
 
 interface LoginFormProps {
   demoCredentials?: { username: string; password: string } | null;
@@ -93,9 +90,6 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       const blocked = parseLoginAccountBlock(err);
       if (blocked) {
         setAccountBlock(blocked);
-        if (blocked.kind === "pending") {
-          toast.warning(blocked.message);
-        }
         return;
       }
 
@@ -140,15 +134,6 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
             Sesi Anda habis. Silakan masuk lagi.
           </span>
         </div>
-      )}
-
-      {accountBlock?.kind === "pending" && (
-        <PendingVerificationNotice
-          title={accountBlock.title}
-          username={accountBlock.username}
-          message={accountBlock.message}
-          onClose={() => setAccountBlock(null)}
-        />
       )}
 
       {errorMsg && Object.keys(fieldErrors).length === 0 && (
@@ -304,8 +289,8 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
         )}
         <span>{loading ? "Sedang masuk..." : "Masuk"}</span>
       </motion.button>
-      <InactiveAccountPopup
-        state={accountBlock?.kind === "inactive" ? accountBlock : null}
+      <AccountStatusPopup
+        state={accountBlock}
         onClose={() => setAccountBlock(null)}
       />
     </form>

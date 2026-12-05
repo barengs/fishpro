@@ -8,10 +8,7 @@ import {
   parseLoginAccountBlock,
   type LoginAccountBlockState,
 } from "../loginAccountFeedback";
-import {
-  InactiveAccountPopup,
-  PendingVerificationNotice,
-} from "../LoginAccountFeedback";
+import { AccountStatusPopup } from "../LoginAccountFeedback";
 
 interface AuthLoginSectionProps {
   onNavigateTo: (path: string) => void;
@@ -113,9 +110,6 @@ export function AuthLoginSection({
       const blocked = parseLoginAccountBlock(err);
       if (blocked) {
         setAccountBlock(blocked);
-        if (blocked.kind === "pending") {
-          toast.warning(blocked.message);
-        }
         return;
       }
 
@@ -141,22 +135,6 @@ export function AuthLoginSection({
           <p className="lead">
             Masuk dengan nama pengguna atau nomor registrasi.
           </p>
-
-          {(accountBlock?.kind === "pending" || pendingRegistration) && (
-            <PendingVerificationNotice
-              title={accountBlock?.title}
-              username={accountBlock?.username || pendingRegistration?.username}
-              message={
-                accountBlock?.kind === "pending"
-                  ? accountBlock.message
-                  : pendingRegistration?.message || ""
-              }
-              onClose={() => {
-                setAccountBlock(null);
-                onDismissPendingRegistration?.();
-              }}
-            />
-          )}
 
           <form id="form-masuk" onSubmit={handleLoginSubmit} noValidate>
             <div className={`field ${fieldErrors.loginUser ? "invalid" : ""}`}>
@@ -334,9 +312,22 @@ export function AuthLoginSection({
       <footer>
         <span>&copy; 2026 FishPro</span>
       </footer>
-      <InactiveAccountPopup
-        state={accountBlock?.kind === "inactive" ? accountBlock : null}
-        onClose={() => setAccountBlock(null)}
+      <AccountStatusPopup
+        state={
+          accountBlock ||
+          (pendingRegistration
+            ? {
+                kind: "pending",
+                title: "Akun Masih Dalam Tahap Proses",
+                message: pendingRegistration.message,
+                username: pendingRegistration.username,
+              }
+            : null)
+        }
+        onClose={() => {
+          setAccountBlock(null);
+          onDismissPendingRegistration?.();
+        }}
       />
     </section>
   );
