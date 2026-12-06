@@ -110,7 +110,7 @@ export function PageToolbar({
           )}
 
           {hasActions && (
-            <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap justify-start sm:justify-end">
+            <div className="flex items-center gap-2.5 flex-wrap lg:flex-nowrap justify-start sm:justify-end">
               {extraActions}
               {children}
               {onAdd && addLabel && (

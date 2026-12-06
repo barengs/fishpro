@@ -5,6 +5,7 @@ import {
   AlertBanner,
   CrudActions,
   DataTable,
+  DateRangeDropdown,
   SelectField,
   StatusChip,
   type Column,
@@ -56,6 +57,8 @@ export function OwnerCatchesPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedShipId, setSelectedShipId] = useState<string>("all");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const {
@@ -118,6 +121,15 @@ export function OwnerCatchesPage() {
       if (selectedShip && !catchMatchesShip(item, selectedShip)) {
         return false;
       }
+
+      if (startDate || endDate) {
+        const itemDate = (item.catch_date || "").slice(0, 10);
+        if (!itemDate) return false;
+        const effectiveEnd = endDate || startDate;
+        if (startDate && itemDate < startDate) return false;
+        if (effectiveEnd && itemDate > effectiveEnd) return false;
+      }
+
       if (!q) return true;
 
       const details = item.catch_details || [];
@@ -140,7 +152,7 @@ export function OwnerCatchesPage() {
 
       return searchableText.includes(q);
     });
-  }, [catches, ships, selectedShipId, search]);
+  }, [catches, ships, selectedShipId, startDate, endDate, search]);
 
   const cols: Column<FishCatch>[] = [
     {
@@ -257,31 +269,45 @@ export function OwnerCatchesPage() {
         searchValue={search}
         onSearchChange={setSearch}
         extraActions={
-          ships.length > 0 ? (
-            <div className="w-full sm:w-[270px]">
-              <SelectField
-                id="owner-catches-ship-filter"
-                ariaLabel="Filter berdasarkan kapal"
-                value={selectedShipId}
-                searchable={ships.length > 5}
-                searchPlaceholder="Cari nama atau registrasi kapal..."
-                className="h-[46px]! rounded-[12px]!"
-                onChange={(e) => setSelectedShipId(e.target.value)}
-                options={[
-                  {
-                    value: "all",
-                    label: `Semua Kapal (${ships.length})`,
-                    icon: <ShipIcon size={15} aria-hidden="true" />,
-                  },
-                  ...ships.map((s) => ({
-                    value: String(s.id),
-                    label: `${s.name} (${s.registration_number})`,
-                    icon: <ShipIcon size={15} aria-hidden="true" />,
-                  })),
-                ]}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+            <div className="w-full sm:w-[215px]">
+              <DateRangeDropdown
+                id="owner-catches-date-filter"
+                startDate={startDate}
+                endDate={endDate}
+                onChange={({ startDate: nextStart, endDate: nextEnd }) => {
+                  setStartDate(nextStart);
+                  setEndDate(nextEnd);
+                }}
+                ariaLabel="Filter rentang tanggal tangkapan"
               />
             </div>
-          ) : undefined
+            {ships.length > 0 && (
+              <div className="w-full sm:w-[235px]">
+                <SelectField
+                  id="owner-catches-ship-filter"
+                  ariaLabel="Filter berdasarkan kapal"
+                  value={selectedShipId}
+                  searchable={ships.length > 5}
+                  searchPlaceholder="Cari nama atau registrasi kapal..."
+                  className="h-[46px]! rounded-[12px]!"
+                  onChange={(e) => setSelectedShipId(e.target.value)}
+                  options={[
+                    {
+                      value: "all",
+                      label: `Semua Kapal (${ships.length})`,
+                      icon: <ShipIcon size={15} aria-hidden="true" />,
+                    },
+                    ...ships.map((s) => ({
+                      value: String(s.id),
+                      label: `${s.name} (${s.registration_number})`,
+                      icon: <ShipIcon size={15} aria-hidden="true" />,
+                    })),
+                  ]}
+                />
+              </div>
+            )}
+          </div>
         }
       />
 
@@ -299,7 +325,9 @@ export function OwnerCatchesPage() {
         emptyText={
           ships.length === 0
             ? "Belum ada kapal terdaftar dalam armada Anda."
-            : "Belum ada log laporan tangkapan untuk armada Anda."
+            : catches.length > 0
+              ? "Tidak ada laporan tangkapan yang sesuai dengan filter."
+              : "Belum ada log laporan tangkapan untuk armada Anda."
         }
         onRowClick={openDetail}
       />

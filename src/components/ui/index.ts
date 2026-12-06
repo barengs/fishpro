@@ -2,6 +2,7 @@ export * from "./AlertBanner";
 export * from "./CrudActions";
 export * from "./CtaButton";
 export * from "./DataTable";
+export * from "./DateRangeDropdown";
 export * from "./FormField";
 export * from "./KpiCard";
 export * from "./LoadingButtonContent";
