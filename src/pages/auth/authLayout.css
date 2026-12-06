@@ -1325,10 +1325,14 @@
 }
 
 .auth-layout .auth-person-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: authPersonBob 3.4s ease-in-out infinite;
 }
 
 .auth-layout .auth-person-bob-delayed {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: authPersonBob 3.4s ease-in-out 1.4s infinite;
 }
 
@@ -1341,7 +1345,8 @@
 }
 
 .auth-layout .auth-officer-nod {
-  transform-origin: 85px 102px;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: authOfficerNod 4.2s ease-in-out infinite;
 }
 
@@ -1352,6 +1357,17 @@
 
 .auth-layout .auth-seagulls {
   animation: authSeagullGlide 14s ease-in-out infinite alternate;
+}
+
+.auth-layout .auth-seagulls path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: authSeagullFlap 2.4s ease-in-out infinite;
+}
+
+.auth-layout .auth-seagulls path:nth-child(2) {
+  animation-duration: 2.05s;
+  animation-delay: -0.9s;
 }
 
 @keyframes authShipBob {
@@ -1383,10 +1399,10 @@
 
 @keyframes authPersonBob {
   0%, 100% {
-    transform: translate3d(0, 0, 0);
+    transform: scale3d(1, 1, 1);
   }
   50% {
-    transform: translate3d(0, -3px, 0);
+    transform: scale3d(1, 1.022, 1);
   }
 }
 
@@ -1413,7 +1429,7 @@
     transform: rotate(0deg);
   }
   45%, 60% {
-    transform: rotate(3.2deg);
+    transform: rotate(2deg);
   }
 }
 
@@ -1438,6 +1454,24 @@
   }
 }
 
+@keyframes authSeagullFlap {
+  0%, 100% {
+    transform: scale3d(1, 1, 1);
+  }
+  22% {
+    transform: scale3d(0.92, -0.7, 1);
+  }
+  44% {
+    transform: scale3d(1, 0.95, 1);
+  }
+  66% {
+    transform: scale3d(0.93, -0.65, 1);
+  }
+  84% {
+    transform: scale3d(1, 0.35, 1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-layout .auth-ocean-2d-svg {
     transition: none;
@@ -1453,7 +1487,8 @@
   .auth-layout .auth-register-screen,
   .auth-layout .auth-officer-nod,
   .auth-layout .auth-register-boat,
-  .auth-layout .auth-seagulls {
+  .auth-layout .auth-seagulls,
+  .auth-layout .auth-seagulls path {
     animation: none;
   }
 }

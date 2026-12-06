@@ -319,8 +319,8 @@ export function HeroOceanArt() {
 
           {/* Burung camar pelabuhan melintas pelan */}
           <g className="hero-seagulls" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.65">
-            <path d="M910 250 Q918 242 925 250 Q932 242 940 250" />
-            <path d="M955 270 Q961 264 966 270 Q971 264 977 270" />
+            <path d="M910 250 Q918 242 925 250 Q932 242 940 250" vectorEffect="non-scaling-stroke" />
+            <path d="M955 270 Q961 264 966 270 Q971 264 977 270" vectorEffect="non-scaling-stroke" />
           </g>
 
           {/* Siluet pulau / pesisir jauh */}
@@ -448,21 +448,111 @@ export function HeroOceanArt() {
 
             {/* Petugas 1: Operator Timbangan IoT */}
             <g className="hero-officer-check">
-              {/* Helm & kepala */}
-              <circle cx="126" cy="48" r="7.5" fill="#f5d0a9" />
-              <path d="M118 46 Q126 37 134 46 Z" fill="#facc15" />
-              {/* Badan + rompi oranye */}
-              <rect x="118" y="57" width="16" height="27" rx="5" fill="#0f172a" />
-              <rect x="119" y="59" width="14" height="13" rx="2" fill="#f97316" />
-              {/* Tablet monitoring di tangan */}
-              <rect x="134" y="62" width="10" height="7" rx="1.5" fill="#38bdf8" />
+              {/* Kaki & sepatu kerja (tapak tepat di y=84) */}
+              <rect x="119" y="66" width="5.5" height="14" rx="2.5" fill="#1e293b" />
+              <rect x="126.5" y="66" width="5.5" height="14" rx="2.5" fill="#0f172a" />
+              <path d="M118 80 H125 Q126.5 80 126.5 84 H118 Z" fill="#0f172a" />
+              <path d="M126 80 H134 Q136 80 136 84 H126 Z" fill="#020617" />
+
+              {/* Lengan belakang */}
+              <path
+                d="M120 49 L117 61"
+                stroke="#1e293b"
+                strokeWidth="4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <circle cx="117" cy="62" r="2" fill="#f5d0a9" />
+
+              {/* Badan & rompi keselamatan oranye */}
+              <path
+                d="M117.5 49.5 Q117.5 46 125.5 46 Q133.5 46 133.5 49.5 L132.5 67 H118.5 Z"
+                fill="#0f172a"
+              />
+              <path
+                d="M119.5 47 H131.5 V65.5 H119.5 Z"
+                fill="#f97316"
+              />
+              {/* Kerah & garis reflektif rompi */}
+              <path d="M122.5 46.5 L125.5 50.5 L128.5 46.5" fill="#cbd5e1" />
+              <rect x="119.5" y="57.5" width="12" height="2" fill="#fde047" opacity="0.9" />
+
+              {/* Leher, rambut & wajah menghadap ke kanan */}
+              <rect x="123.5" y="42.5" width="4" height="4.5" rx="2" fill="#e2b48a" />
+              <circle cx="125.5" cy="37.5" r="6" fill="#f5d0a9" />
+              <path d="M119.5 36.5 Q120.5 32 125 32.5 L122 38 Z" fill="#334155" />
+              <circle cx="128.5" cy="37" r="0.9" fill="#0f172a" />
+              {/* Helm proyek pelabuhan berpelindung depan */}
+              <path
+                d="M118.5 35.5 Q125.5 27.5 132.5 35.5 L135.5 36 Q135.5 37.5 133 37.5 H118.5 Z"
+                fill="#facc15"
+              />
+              <path d="M123.5 29.5 Q125.5 29 127.5 29.5 L126.5 34.5 H124.5 Z" fill="#eab308" />
+
+              {/* Lengan depan & tablet monitoring IoT */}
+              <path
+                d="M129.5 49.5 L132.5 57.5 L138 56"
+                stroke="#334155"
+                strokeWidth="3.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <g transform="rotate(-14 141 53)">
+                <rect x="136.5" y="48.5" width="10.5" height="7.5" rx="1.5" fill="#0f172a" />
+                <rect x="137.8" y="49.7" width="8" height="5" rx="0.8" fill="#38bdf8" />
+              </g>
+              <circle cx="138" cy="56" r="1.9" fill="#f5d0a9" />
             </g>
 
             {/* Petugas 2: Awak penata peti */}
             <g className="hero-worker-move">
-              <circle cx="318" cy="50" r="7" fill="#e2b48a" />
-              <path d="M311 48 Q318 40 325 48 Z" fill="#ffffff" />
-              <rect x="311" y="58" width="14" height="26" rx="4" fill="#1e3a8a" />
+              {/* Kaki & sepatu kerja (tapak tepat di y=84) */}
+              <rect x="312" y="67" width="5" height="13.5" rx="2.5" fill="#0f172a" />
+              <rect x="319" y="67" width="5" height="13.5" rx="2.5" fill="#1e293b" />
+              <path d="M310 80 H317.5 V84 H309.5 Q309.5 80 310 80 Z" fill="#020617" />
+              <path d="M318.5 80 H325.5 V84 H318 Z" fill="#0f172a" />
+
+              {/* Lengan belakang */}
+              <path
+                d="M323.5 50 L326.5 61.5"
+                stroke="#1d4ed8"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <circle cx="326.5" cy="62.5" r="1.8" fill="#e2b48a" />
+
+              {/* Badan kemeja kerja maritim */}
+              <path
+                d="M311 50.5 Q311 47 318 47 Q325 47 325 50.5 L324.2 68 H311.8 Z"
+                fill="#1e3a8a"
+              />
+              <path d="M315 47 L318 50.5 L321 47" fill="#e2e8f0" />
+              <rect x="319.5" y="54" width="3.5" height="2" rx="0.6" fill="#38bdf8" />
+
+              {/* Lengan depan membawa papan catatan */}
+              <path
+                d="M314 50 L311.5 58 L307.5 57.5"
+                stroke="#2563eb"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <rect x="302.5" y="53" width="6.5" height="8" rx="1" transform="rotate(-10 306 57)" fill="#f8fafc" stroke="#94a3b8" strokeWidth="0.7" />
+              <circle cx="307.5" cy="57.5" r="1.8" fill="#e2b48a" />
+
+              {/* Leher, rambut, wajah menghadap ke kiri & topi pelabuhan */}
+              <rect x="316" y="43" width="4" height="4.5" rx="2" fill="#d4a373" />
+              <circle cx="318" cy="38.5" r="5.8" fill="#e2b48a" />
+              <path d="M318.5 33.5 Q323 33.5 323.5 38 L321 39 Z" fill="#1e293b" />
+              <circle cx="315" cy="38" r="0.9" fill="#0f172a" />
+              <path
+                d="M311.5 36.5 Q318 29.5 324.5 36.5 V38 H309 Q309 36.5 311.5 36.5 Z"
+                fill="#f8fafc"
+              />
+              <rect x="312" y="36" width="12.5" height="1.8" fill="#1d4ed8" />
             </g>
           </g>
 

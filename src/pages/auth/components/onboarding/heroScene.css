@@ -532,7 +532,8 @@
 }
 
 .hero-officer-check {
-  transform-origin: 126px 84px;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: heroOfficerCheck 4.2s ease-in-out infinite;
 }
 
@@ -542,6 +543,17 @@
 
 .hero-seagulls {
   animation: heroSeagullGlide 16s ease-in-out infinite alternate;
+}
+
+.hero-seagulls path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: heroSeagullFlap 2.4s ease-in-out infinite;
+}
+
+.hero-seagulls path:nth-child(2) {
+  animation-duration: 2.05s;
+  animation-delay: -0.9s;
 }
 
 @keyframes heroIotBlink {
@@ -587,7 +599,7 @@
     transform: rotate(0deg);
   }
   40%, 60% {
-    transform: rotate(3.5deg);
+    transform: rotate(1.8deg);
   }
 }
 
@@ -596,7 +608,7 @@
     transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translate3d(14px, -2px, 0);
+    transform: translate3d(12px, 0, 0);
   }
 }
 
@@ -609,6 +621,24 @@
   }
   100% {
     transform: translate3d(42px, 2px, 0);
+  }
+}
+
+@keyframes heroSeagullFlap {
+  0%, 100% {
+    transform: scale3d(1, 1, 1);
+  }
+  22% {
+    transform: scale3d(0.92, -0.7, 1);
+  }
+  44% {
+    transform: scale3d(1, 0.95, 1);
+  }
+  66% {
+    transform: scale3d(0.93, -0.65, 1);
+  }
+  84% {
+    transform: scale3d(1, 0.35, 1);
   }
 }
 
@@ -625,7 +655,8 @@
   .hero-crate-weigh,
   .hero-officer-check,
   .hero-worker-move,
-  .hero-seagulls {
+  .hero-seagulls,
+  .hero-seagulls path {
     animation: none;
   }
   .hero-celestial-sun,

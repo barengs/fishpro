@@ -161,8 +161,8 @@ export function AuthOceanArt2D({ currentView }: AuthOceanArt2DProps) {
           strokeLinecap="round"
           opacity="0.72"
         >
-          <path d="M1330 270 Q1340 261 1350 270 Q1360 261 1370 270" />
-          <path d="M1385 292 Q1393 285 1401 292 Q1409 285 1417 292" />
+          <path d="M1330 270 Q1340 261 1350 270 Q1360 261 1370 270" vectorEffect="non-scaling-stroke" />
+          <path d="M1385 292 Q1393 285 1401 292 Q1409 285 1417 292" vectorEffect="non-scaling-stroke" />
         </g>
 
         {/* Matahari & Bulan (mengikuti cakrawala saat ganti tema) */}
@@ -307,28 +307,113 @@ export function AuthOceanArt2D({ currentView }: AuthOceanArt2DProps) {
             <line x1="107" y1="84" x2="133" y2="84" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" />
             <line x1="107" y1="91" x2="125" y2="91" stroke="#bae6fd" strokeWidth="2" strokeLinecap="round" />
 
-            {/* Petugas di belakang meja */}
+            {/* Petugas di belakang meja loket (atas garis y=102) */}
             <g className="auth-officer-nod">
-              <circle cx="85" cy="74" r="9" fill="#f5d0a9" />
-              <rect x="75" y="84" width="20" height="18" rx="4" fill="#1d4ed8" />
+              {/* Bahu & seragam biru dengan dasi & badge */}
+              <path
+                d="M73 88 Q73 83 85 83 Q97 83 97 88 L96 102 H74 Z"
+                fill="#1d4ed8"
+              />
+              <path d="M80 83.5 L85 89 L90 83.5" fill="#f8fafc" />
+              <path d="M84 87.5 L86 87.5 L86.5 96 L85 98 L83.5 96 Z" fill="#0f172a" />
+              <rect x="89.5" y="91" width="4.5" height="2.2" rx="0.8" fill="#38bdf8" />
+              {/* Leher, rambut, kepala & topi dinas */}
+              <rect x="82.5" y="78" width="5" height="5.5" rx="2" fill="#e2b48a" />
+              <circle cx="85" cy="72" r="7.5" fill="#f5d0a9" />
+              <path d="M77.5 70 Q79 65 85 65 Q91 65 92.5 70" fill="#1e293b" />
+              <circle cx="88" cy="71.5" r="1" fill="#0f172a" />
+              <path
+                d="M76.5 68.5 Q85 60 93.5 68.5 L96.5 69.5 H75.5 Z"
+                fill="#f8fafc"
+              />
+              <rect x="77" y="67.2" width="16" height="2.4" fill="#1e3a8a" />
+              <circle cx="85" cy="64.5" r="1.4" fill="#facc15" />
             </g>
 
-            {/* Pendaftar 1 (membawa berkas) */}
+            {/* Pendaftar 1 (membawa berkas, kaki tepat di lantai dermaga y=168) */}
             <g className="auth-person-bob">
-              <circle cx="232" cy="96" r="10" fill="#f5d0a9" />
-              <rect x="222" y="108" width="20" height="36" rx="5" fill="#ea580c" />
-              <rect x="223" y="144" width="8" height="24" rx="3" fill="#1e293b" />
-              <rect x="233" y="144" width="8" height="24" rx="3" fill="#1e293b" />
-              {/* Berkas pendaftaran */}
-              <rect x="209" y="114" width="14" height="18" rx="2" fill="#ffffff" />
+              {/* Kaki & sepatu */}
+              <rect x="224" y="137" width="7" height="27" rx="3" fill="#1e293b" />
+              <rect x="233" y="137" width="7" height="27" rx="3" fill="#0f172a" />
+              <path d="M221 163.5 H231 V168 H220 Q220 163.5 221 163.5 Z" fill="#0f172a" />
+              <path d="M232 163.5 H240.5 V168 H231.5 Z" fill="#020617" />
+
+              {/* Lengan belakang */}
+              <path d="M238.5 110 L242 126" stroke="#c2410c" strokeWidth="4.6" strokeLinecap="round" fill="none" />
+              <circle cx="242" cy="127" r="2.2" fill="#f5d0a9" />
+
+              {/* Badan jaket/kemeja pelaut */}
+              <path
+                d="M222 109.5 Q222 105 232 105 Q242 105 242 109.5 L240.5 138 H223.5 Z"
+                fill="#ea580c"
+              />
+              <path d="M227.5 105.5 L232 111 L236.5 105.5" fill="#1e293b" />
+              <rect x="223.5" y="134.5" width="17" height="3.2" fill="#0f172a" />
+
+              {/* Berkas dokumen & lengan depan */}
+              <g transform="rotate(-10 213 118)">
+                <rect x="206" y="109" width="13" height="17" rx="2" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+                <rect x="208.5" y="112" width="8" height="2" rx="0.8" fill="#2563eb" />
+                <rect x="208.5" y="116.5" width="6" height="1.5" rx="0.7" fill="#94a3b8" />
+              </g>
+              <path
+                d="M225.5 110 L221 120.5 L215.5 119.5"
+                stroke="#f97316"
+                strokeWidth="4.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <circle cx="215.5" cy="119.5" r="2.2" fill="#f5d0a9" />
+
+              {/* Leher, rambut & wajah menghadap ke kiri */}
+              <rect x="229.5" y="100" width="5" height="6" rx="2.5" fill="#e2b48a" />
+              <circle cx="232" cy="94" r="8.2" fill="#f5d0a9" />
+              <path d="M225 90.5 Q226 84 233.5 85 Q240 85.5 240.5 93 L237 94 Q236 89.5 231 89.5 Z" fill="#292524" />
+              <circle cx="227.5" cy="93.5" r="1" fill="#0f172a" />
             </g>
 
-            {/* Pendaftar 2 (mengantre) */}
+            {/* Pendaftar 2 (mengantre di belakang, kaki tepat di lantai dermaga y=168) */}
             <g className="auth-person-bob-delayed">
-              <circle cx="294" cy="98" r="10" fill="#e2b48a" />
-              <rect x="284" y="110" width="20" height="34" rx="5" fill="#0f766e" />
-              <rect x="285" y="144" width="8" height="24" rx="3" fill="#1e293b" />
-              <rect x="295" y="144" width="8" height="24" rx="3" fill="#1e293b" />
+              {/* Kaki & sepatu */}
+              <rect x="286" y="138" width="6.8" height="26" rx="3" fill="#1e293b" />
+              <rect x="295" y="138" width="6.8" height="26" rx="3" fill="#0f172a" />
+              <path d="M283.5 163.5 H293 V168 H282.5 Q282.5 163.5 283.5 163.5 Z" fill="#0f172a" />
+              <path d="M294 163.5 H302.5 V168 H293.5 Z" fill="#020617" />
+
+              {/* Lengan belakang */}
+              <path d="M300.5 112 L303.5 127.5" stroke="#115e59" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+              <circle cx="303.5" cy="128.5" r="2.1" fill="#e2b48a" />
+
+              {/* Badan baju teal */}
+              <path
+                d="M284.5 111.5 Q284.5 107 294 107 Q303.5 107 303.5 111.5 L302 139 H286 Z"
+                fill="#0f766e"
+              />
+              <path d="M290 107.5 L294 112 L298 107.5" fill="#ccfbf1" opacity="0.85" />
+              <rect x="286" y="135.5" width="16" height="3" fill="#0f172a" />
+
+              {/* Lengan depan */}
+              <path
+                d="M287.5 112 L284 123 L287 129"
+                stroke="#0d9488"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <circle cx="287" cy="129.5" r="2.1" fill="#e2b48a" />
+
+              {/* Leher, rambut, topi & wajah menghadap ke kiri */}
+              <rect x="291.5" y="102" width="5" height="6" rx="2.5" fill="#d4a373" />
+              <circle cx="294" cy="96" r="8" fill="#e2b48a" />
+              <path d="M294 88 Q301.5 88.5 302 95.5 L298 96 Z" fill="#1e293b" />
+              <circle cx="289.8" cy="95.5" r="1" fill="#0f172a" />
+              {/* Topi pelaut kuning */}
+              <path
+                d="M285.5 92.5 Q294 84 301.5 92.5 H283 Q283 91 285.5 92.5 Z"
+                fill="#eab308"
+              />
             </g>
           </g>
 
