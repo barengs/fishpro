@@ -457,7 +457,8 @@
 }
 
 .hero-ship-bob {
-  transform-origin: 920px 510px;
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
   animation: heroShipBob 5.5s ease-in-out infinite;
 }
 

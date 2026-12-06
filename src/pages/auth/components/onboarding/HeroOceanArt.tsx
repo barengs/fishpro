@@ -130,7 +130,7 @@ export function HeroOceanArt() {
     };
   }, []);
 
-  const svgViewBox = isMobile ? "670 0 380 820" : "0 0 1440 820";
+  const svgViewBox = isMobile ? "685 0 420 820" : "0 0 1440 820";
 
   return (
     <div
@@ -173,45 +173,45 @@ export function HeroOceanArt() {
           </g>
 
           {/* Siluet kawanan ikan 2D berenang pelan */}
-          <g className="hero-fish-school" fill={isDark ? "#38bdf8" : "#7dd3fc"} opacity="0.26">
-            <g transform="translate(960, 250)">
+          <g className="hero-fish-school" fill={isDark ? "#38bdf8" : "#7dd3fc"} opacity="0.28">
+            <g transform="translate(945, 240) scale(1.35)">
               <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
             </g>
-            <g transform="translate(1030, 286) scale(0.8)">
+            <g transform="translate(1035, 282) scale(1.08)">
               <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
             </g>
-            <g transform="translate(915, 310) scale(0.7)">
+            <g transform="translate(895, 314) scale(0.92)">
               <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
             </g>
-            <g transform="translate(260, 440) scale(-0.9, 0.9)">
+            <g transform="translate(260, 435) scale(-1.18, 1.18)">
               <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
             </g>
-            <g transform="translate(330, 475) scale(-0.65, 0.65)">
+            <g transform="translate(345, 480) scale(-0.88, 0.88)">
               <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
             </g>
           </g>
 
           {/* Gelembung air */}
-          <g className="hero-bubbles" fill="none" stroke="#bae6fd" strokeWidth="1.2" opacity="0.34">
-            <circle cx="880" cy="520" r="4" />
-            <circle cx="892" cy="480" r="2.5" />
-            <circle cx="1140" cy="430" r="5" />
-            <circle cx="1156" cy="390" r="3" />
-            <circle cx="320" cy="580" r="4" />
-            <circle cx="334" cy="540" r="2.2" />
+          <g className="hero-bubbles" fill="none" stroke="#bae6fd" strokeWidth="1.4" opacity="0.36">
+            <circle cx="880" cy="520" r="5.5" />
+            <circle cx="894" cy="476" r="3.2" />
+            <circle cx="1140" cy="430" r="6.5" />
+            <circle cx="1158" cy="386" r="3.8" />
+            <circle cx="320" cy="580" r="5" />
+            <circle cx="336" cy="536" r="3" />
           </g>
 
           {/* Lanjutan tiang pancang dermaga hingga dasar laut */}
           <g fill="url(#underwaterPilingGrad)">
-            <rect x="1089" y="0" width="14" height="770" />
-            <rect x="1203" y="0" width="14" height="770" />
-            <rect x="1319" y="0" width="14" height="770" />
+            <rect x="924.4" y="0" width="22.4" height="770" />
+            <rect x="1106.8" y="0" width="22.4" height="770" />
+            <rect x="1292.4" y="0" width="22.4" height="770" />
           </g>
 
           {/* Siluet dasar laut */}
           <path
             className="hero-seabed-shape"
-            d="M0 745 Q240 710 490 742 T980 732 T1440 748 L1440 820 L0 820 Z"
+            d="M0 730 Q240 692 490 726 T980 714 T1440 732 L1440 820 L0 820 Z"
             fill="#020712"
             opacity="0.72"
           />
@@ -318,34 +318,34 @@ export function HeroOceanArt() {
           </g>
 
           {/* Burung camar pelabuhan melintas pelan */}
-          <g className="hero-seagulls" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.65">
-            <path d="M910 250 Q918 242 925 250 Q932 242 940 250" vectorEffect="non-scaling-stroke" />
-            <path d="M955 270 Q961 264 966 270 Q971 264 977 270" vectorEffect="non-scaling-stroke" />
+          <g className="hero-seagulls" fill="none" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" opacity="0.76">
+            <path d="M840 286 Q852 273 864 286 Q876 273 888 286" vectorEffect="non-scaling-stroke" />
+            <path d="M915 312 Q924 302 933 312 Q942 302 951 312" vectorEffect="non-scaling-stroke" />
           </g>
 
           {/* Siluet pulau / pesisir jauh */}
           <path
-            d="M0 505 Q190 470 390 496 T820 486 T1210 494 L1440 480 L1440 530 L0 530 Z"
+            d="M0 498 Q190 458 390 488 T820 474 T1210 484 L1440 468 L1440 520 L0 520 Z"
             fill={isDark ? "#0b1d3a" : "#2e73ba"}
             opacity="0.72"
           />
 
           {/* Permukaan laut atas (siang cerah & malam dalam) */}
-          <rect x="0" y="510" width="1440" height="310" fill="url(#heroWaterDay)" />
+          <rect x="0" y="500" width="1440" height="320" fill="url(#heroWaterDay)" />
           <rect
             className="hero-water-night-overlay"
             x="0"
-            y="510"
+            y="500"
             width="1440"
-            height="310"
+            height="320"
             fill="url(#heroWaterNight)"
           />
 
           <ellipse
             cx="1140"
-            cy="548"
-            rx="125"
-            ry="13"
+            cy="536"
+            rx="135"
+            ry="14"
             fill={isDark ? "#e2e8f0" : "#fef08a"}
             opacity={isDark ? "0.14" : "0.32"}
           />
@@ -353,14 +353,14 @@ export function HeroOceanArt() {
           {/* Ombak lapisan belakang */}
           <g className="hero-wave hero-wave-back" opacity="0.48">
             <path
-              d="M0 524 Q90 510 180 524 T360 524 T540 524 T720 524 T900 524 T1080 524 T1260 524 T1440 524 T1620 524 T1800 524 L1800 820 L0 820 Z"
+              d="M0 538 Q90 523 180 538 T360 538 T540 538 T720 538 T900 538 T1080 538 T1260 538 T1440 538 T1620 538 T1800 538 L1800 820 L0 820 Z"
               fill={isDark ? "#102a52" : "#38bdf8"}
             />
           </g>
 
           {/* Kapal Nelayan Stylized */}
           <g className="hero-ship-bob">
-            <g transform="translate(830, 430)">
+            <g transform="translate(596, 442) scale(1.56)">
               <ellipse cx="95" cy="112" rx="92" ry="9" fill="#040b17" opacity="0.28" />
               <line x1="88" y1="6" x2="88" y2="52" stroke="#e2e8f0" strokeWidth="3.5" strokeLinecap="round" />
               <line x1="72" y1="22" x2="104" y2="22" stroke="#e2e8f0" strokeWidth="2.5" strokeLinecap="round" />
@@ -376,14 +376,14 @@ export function HeroOceanArt() {
           </g>
 
           {/* Dermaga & Aktivitas Penimbangan IoT */}
-          <g transform="translate(1045, 442)">
+          <g transform="translate(854, 446) scale(1.6)">
             {/* Tiang pancang dermaga (menembus hingga dasar laut) */}
             <rect x="44" y="96" width="14" height="320" fill="#1e293b" />
             <rect x="158" y="96" width="14" height="320" fill="#1e293b" />
             <rect x="274" y="96" width="14" height="320" fill="#1e293b" />
             {/* Lantai dermaga */}
-            <rect x="10" y="84" width="395" height="18" rx="3" fill="#475569" />
-            <rect x="10" y="84" width="395" height="5" rx="2" fill="#94a3b8" />
+            <rect x="14" y="84" width="420" height="18" rx="3" fill="#475569" />
+            <rect x="14" y="84" width="420" height="5" rx="2" fill="#94a3b8" />
 
             {/* Lampu dermaga */}
             <circle cx="72" cy="22" r="56" fill="url(#dockLampHalo)" />
@@ -559,13 +559,13 @@ export function HeroOceanArt() {
           {/* Ombak lapisan tengah & depan */}
           <g className="hero-wave hero-wave-mid" opacity="0.65">
             <path
-              d="M0 558 Q110 542 220 558 T440 558 T660 558 T880 558 T1100 558 T1320 558 T1540 558 T1760 558 L1760 820 L0 820 Z"
+              d="M0 626 Q110 606 220 626 T440 626 T660 626 T880 626 T1100 626 T1320 626 T1540 626 T1760 626 L1760 820 L0 820 Z"
               fill={isDark ? "#0d254a" : "#0284c7"}
             />
           </g>
           <g className="hero-wave hero-wave-front" opacity="0.88">
             <path
-              d="M0 598 Q130 584 260 598 T520 598 T780 598 T1040 598 T1300 598 T1560 598 T1820 598 L1820 820 L0 820 Z"
+              d="M0 676 Q130 656 260 676 T520 676 T780 676 T1040 676 T1300 676 T1560 676 T1820 676 L1820 820 L0 820 Z"
               fill={isDark ? "#081c3a" : "#075985"}
             />
           </g>
