@@ -90,6 +90,7 @@ export function RoleShellLayout({
       {/* 1. Desktop Left Sidebar */}
       <aside
         aria-label={sidebarAriaLabel}
+        data-lenis-prevent
         className={`hidden md:flex flex-col bg-white dark:bg-[#111827] text-ink dark:text-white fixed top-0 bottom-0 left-0 z-30 transition-all duration-200 overflow-hidden ${
           sidebarOpen
             ? "w-[240px] border-r border-[#E5E7EB] dark:border-slate-800"
@@ -97,7 +98,7 @@ export function RoleShellLayout({
         }`}
       >
         <div className="w-[240px] flex flex-col h-full shrink-0 overflow-hidden justify-between">
-          <div className="flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             {/* Brand Header */}
             <div className="h-16 px-4 border-b border-[#E5E7EB]/80 dark:border-slate-800 flex items-center shrink-0">
               <Link to={homePath} className="no-underline flex flex-col">
@@ -109,7 +110,10 @@ export function RoleShellLayout({
             </div>
 
             {/* Navigation Links */}
-            <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 min-h-0">
+            <div
+              data-lenis-prevent
+              className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-3 min-h-0"
+            >
               {renderNav()}
             </div>
           </div>
@@ -138,11 +142,12 @@ export function RoleShellLayout({
         <div
           role="dialog"
           aria-label="Menu navigasi"
+          data-lenis-prevent
           className={`relative w-[240px] max-w-[80vw] h-full bg-white dark:bg-[#111827] border-r border-[#E5E7EB] dark:border-slate-800 text-ink dark:text-white flex flex-col shadow-popover z-10 transition-transform duration-300 ease-in-out overflow-hidden justify-between ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <div className="h-16 px-4 border-b border-[#E5E7EB]/80 dark:border-slate-800 flex items-center justify-between shrink-0">
               <Link
                 to={homePath}
@@ -164,7 +169,10 @@ export function RoleShellLayout({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 min-h-0">
+            <div
+              data-lenis-prevent
+              className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-3 min-h-0"
+            >
               {renderNav(() => setMobileOpen(false))}
             </div>
           </div>

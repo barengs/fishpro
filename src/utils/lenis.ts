@@ -71,15 +71,16 @@ export async function initLenis(): Promise<() => void> {
           orientation: "vertical",
           gestureOrientation: "vertical",
           smoothWheel: true,
+          allowNestedScroll: true,
           wheelMultiplier: isMobileDevice() ? 0.9 : 1,
           touchMultiplier: 1.5,
           prevent: (node: HTMLElement) => {
-            // Pastikan Lenis tidak bentrok dengan scroll di dalam modal / dropdown / dialog
+            // Pastikan Lenis tidak bentrok dengan scroll di dalam sidebar, modal, dropdown, atau dialog
             return (
               node.hasAttribute("data-lenis-prevent") ||
               Boolean(
                 node.closest(
-                  "[data-lenis-prevent], dialog, [role='dialog'], [role='menu'], [role='listbox'], .modal-content, .scrollable",
+                  "[data-lenis-prevent], aside, dialog, [role='dialog'], [role='menu'], [role='listbox'], .modal-content, .scrollable",
                 ),
               )
             );
