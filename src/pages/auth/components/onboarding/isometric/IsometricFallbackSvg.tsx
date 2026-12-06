@@ -3,21 +3,26 @@ interface IsometricFallbackSvgProps {
   harborWeight: number;
   lighthouseWeight: number;
   faqWeight: number;
+  variant?: "onboarding" | "authPanel";
 }
 
 /**
  * Fallback 2.5D Isometric SVG jika konteks WebGL tidak tersedia.
- * Menampilkan kapal dari atas (Hero), pelabuhan dari atas (Section 2),
- * dan mercusuar pulau karang dari atas (Section 3 & 4).
+ * Menampilkan kapal dari atas (Hero / Masuk), pelabuhan dari atas (Section 2 / Daftar),
+ * dan mercusuar pulau karang dari atas (Section 3-4 / Lupa Sandi).
  */
 export function IsometricFallbackSvg({
   isDark,
   harborWeight,
   lighthouseWeight,
   faqWeight,
+  variant = "onboarding",
 }: IsometricFallbackSvgProps) {
   const showLighthouse = lighthouseWeight >= 0.45;
   const showHarbor = !showLighthouse && harborWeight >= 0.45;
+  const isAuth = variant === "authPanel";
+  const viewW = isAuth ? 800 : 1440;
+  const viewH = isAuth ? 900 : 820;
   const skyBg = isDark ? "#051226" : "#0b67a3";
   const gridStroke = isDark ? "rgba(56, 189, 248, 0.14)" : "rgba(186, 230, 253, 0.24)";
   const quayFill = isDark ? "#1e293b" : "#edf2f7";
@@ -25,8 +30,8 @@ export function IsometricFallbackSvg({
 
   return (
     <svg
-      className="hero-art-svg"
-      viewBox="0 0 1440 820"
+      className={isAuth ? "auth-isometric-canvas" : "hero-art-svg"}
+      viewBox={`0 0 ${viewW} ${viewH}`}
       preserveAspectRatio="xMidYMid slice"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -56,16 +61,16 @@ export function IsometricFallbackSvg({
         </pattern>
       </defs>
 
-      <rect width="1440" height="820" fill={skyBg} />
-      <rect width="1440" height="820" fill="url(#isoSeaGrid)" />
+      <rect width={viewW} height={viewH} fill={skyBg} />
+      <rect width={viewW} height={viewH} fill="url(#isoSeaGrid)" />
 
-      {/* Tahap 1: Kapal Nelayan dari Atas (Hero) */}
+      {/* Tahap 1: Kapal Nelayan dari Atas (Hero / Masuk) */}
       <g
         style={{
           opacity: showHarbor || showLighthouse ? 0 : 1,
           transition: "opacity 0.55s ease",
         }}
-        transform="translate(815, 290)"
+        transform={isAuth ? "translate(205, 420)" : "translate(815, 290)"}
       >
         {/* Bayangan diagonal jatuh ke kanan bawah */}
         <polygon points="85,125 320,25 375,115 160,235" fill="#020817" opacity="0.28" />
@@ -98,52 +103,86 @@ export function IsometricFallbackSvg({
         <rect x="228" y="68" width="18" height="14" rx="3" fill="#0284c7" transform="rotate(-22 237 75)" />
       </g>
 
-      {/* Tahap 2: Pelabuhan & Dermaga TPI dari Atas (Section 2) */}
+      {/* Tahap 2: Pelabuhan & Dermaga TPI (Onboarding) atau Loket Pendaftaran (Auth Daftar) */}
       <g
         style={{
           opacity: showHarbor ? 1 : 0,
           transition: "opacity 0.55s ease",
         }}
-        transform="translate(520, 105)"
+        transform={isAuth ? "translate(30, 345) scale(0.86)" : "translate(520, 105)"}
       >
-        {/* Dermaga beton T-pier di atas laut berombak */}
-        <polygon points="300,190 830,105 880,340 350,415" fill={quaySide} />
-        <polygon points="300,174 830,89 880,324 350,399" fill={quayFill} />
-        {/* Jetty menjorok ke kiri atas laut */}
-        <polygon points="105,155 190,140 245,395 160,410" fill={quaySide} />
-        <polygon points="105,140 190,125 245,380 160,395" fill={quayFill} />
-        <polygon points="180,220 330,196 350,275 200,300" fill={quayFill} />
-        <line x1="108" y1="142" x2="162" y2="394" stroke="#f97316" strokeWidth="6" />
-        <line x1="352" y1="398" x2="878" y2="323" stroke="#f97316" strokeWidth="6" />
-        {/* Gudang Hangar TPI rendah + skylight biru */}
-        <rect x="495" y="128" width="245" height="92" rx="14" fill="#ffffff" />
-        <rect x="492" y="124" width="251" height="18" rx="6" fill="#1e3a8a" />
-        <rect x="520" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
-        <rect x="572" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
-        <rect x="624" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
-        <rect x="676" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
-        {/* Pos Syahbandar + Pilon Oranye */}
-        <rect x="372" y="96" width="96" height="106" rx="16" fill="#f8fafc" />
-        <rect x="372" y="132" width="96" height="14" rx="4" fill={isDark ? "#fde68a" : "#0f1e36"} />
-        <rect x="474" y="72" width="42" height="132" rx="7" fill="#f97316" />
-        {/* Dua kapal nelayan bersandar & timbangan IoT */}
-        <path d="M 32 195 L 105 140 L 138 335 L 68 375 Z" fill="#c8372d" />
-        <rect x="55" y="210" width="44" height="62" rx="10" fill="#ffffff" />
-        <path d="M 415 415 L 645 382 L 668 446 L 438 475 Z" fill="#0369a1" />
-        <rect x="475" y="405" width="56" height="40" rx="8" fill="#ffffff" />
-        <rect x="235" y="210" width="52" height="30" rx="6" fill="#061529" stroke="#38bdf8" strokeWidth="2" />
-        <text x="261" y="229" textAnchor="middle" fill="#38bdf8" fontSize="11" fontFamily="monospace" fontWeight="700">
-          38.2kg
-        </text>
+        {isAuth ? (
+          <>
+            {/* Dermaga Loket Pendaftaran dari Atas */}
+            <polygon points="150,200 790,110 835,345 195,425" fill={quaySide} />
+            <polygon points="150,184 790,94 835,329 195,409" fill={quayFill} />
+            <line x1="196" y1="408" x2="834" y2="328" stroke="#f97316" strokeWidth="6" />
+            {/* Jalur karpet antrean biru */}
+            <polygon points="215,295 450,262 465,310 230,342" fill="#1d4ed8" />
+            {/* Kios Loket Pendaftaran + kanopi biru & pilon oranye */}
+            <rect x="405" y="128" width="210" height="106" rx="16" fill="#f8fafc" />
+            <rect x="415" y="185" width="185" height="34" rx="6" fill="#1e3a8a" />
+            <rect x="392" y="102" width="236" height="44" rx="12" fill="#1e3a8a" />
+            <rect x="425" y="110" width="44" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
+            <rect x="485" y="110" width="44" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
+            <rect x="545" y="110" width="44" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
+            <rect x="635" y="76" width="42" height="135" rx="7" fill="#f97316" />
+            {/* Monitor loket & orang mengantre bawa berkas */}
+            <rect x="528" y="176" width="38" height="24" rx="4" fill="#061529" stroke="#38bdf8" strokeWidth="2" />
+            <circle cx="485" cy="236" r="11" fill="#f97316" />
+            <circle cx="380" cy="268" r="11" fill="#0284c7" />
+            {/* Kapal bersandar menunggu verifikasi */}
+            <path d="M 330 430 L 620 390 L 645 458 L 355 492 Z" fill="#0284c7" />
+            <rect x="405" y="420" width="60" height="44" rx="9" fill="#ffffff" />
+          </>
+        ) : (
+          <>
+            {/* Dermaga beton T-pier di atas laut berombak */}
+            <polygon points="300,190 830,105 880,340 350,415" fill={quaySide} />
+            <polygon points="300,174 830,89 880,324 350,399" fill={quayFill} />
+            {/* Jetty menjorok ke kiri atas laut */}
+            <polygon points="105,155 190,140 245,395 160,410" fill={quaySide} />
+            <polygon points="105,140 190,125 245,380 160,395" fill={quayFill} />
+            <polygon points="180,220 330,196 350,275 200,300" fill={quayFill} />
+            <line x1="108" y1="142" x2="162" y2="394" stroke="#f97316" strokeWidth="6" />
+            <line x1="352" y1="398" x2="878" y2="323" stroke="#f97316" strokeWidth="6" />
+            {/* Gudang Hangar TPI rendah + skylight biru */}
+            <rect x="495" y="128" width="245" height="92" rx="14" fill="#ffffff" />
+            <rect x="492" y="124" width="251" height="18" rx="6" fill="#1e3a8a" />
+            <rect x="520" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
+            <rect x="572" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
+            <rect x="624" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
+            <rect x="676" y="148" width="38" height="22" rx="4" fill="#38bdf8" opacity="0.85" />
+            {/* Pos Syahbandar + Pilon Oranye */}
+            <rect x="372" y="96" width="96" height="106" rx="16" fill="#f8fafc" />
+            <rect x="372" y="132" width="96" height="14" rx="4" fill={isDark ? "#fde68a" : "#0f1e36"} />
+            <rect x="474" y="72" width="42" height="132" rx="7" fill="#f97316" />
+            {/* Dua kapal nelayan bersandar & timbangan IoT */}
+            <path d="M 32 195 L 105 140 L 138 335 L 68 375 Z" fill="#c8372d" />
+            <rect x="55" y="210" width="44" height="62" rx="10" fill="#ffffff" />
+            <path d="M 415 415 L 645 382 L 668 446 L 438 475 Z" fill="#0369a1" />
+            <rect x="475" y="405" width="56" height="40" rx="8" fill="#ffffff" />
+            <rect x="235" y="210" width="52" height="30" rx="6" fill="#061529" stroke="#38bdf8" strokeWidth="2" />
+            <text x="261" y="229" textAnchor="middle" fill="#38bdf8" fontSize="11" fontFamily="monospace" fontWeight="700">
+              38.2kg
+            </text>
+          </>
+        )}
       </g>
 
-      {/* Tahap 3 & 4: Pulau Mercusuar dari Atas (Section 3 & 4) */}
+      {/* Tahap 3 & 4: Pulau Mercusuar dari Atas (Section 3 & 4 / Lupa) */}
       <g
         style={{
           opacity: showLighthouse ? 1 : 0,
           transition: "opacity 0.6s ease",
         }}
-        transform={faqWeight >= 0.45 ? "translate(230, 310)" : "translate(860, 130)"}
+        transform={
+          isAuth
+            ? "translate(195, 385)"
+            : faqWeight >= 0.45
+              ? "translate(230, 310)"
+              : "translate(860, 130)"
+        }
       >
         <ellipse cx="210" cy="240" rx="170" ry="95" fill="#475569" opacity="0.88" />
         <ellipse cx="210" cy="222" rx="125" ry="70" fill={quayFill} />

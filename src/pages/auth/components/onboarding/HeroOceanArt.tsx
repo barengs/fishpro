@@ -1,21 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../../../components/theme/useTheme";
 import { IsometricFallbackSvg } from "./isometric/IsometricFallbackSvg";
+import { hasWebGLContext } from "./isometric/isometricHelpers";
 import type { IsometricDioramaHandle } from "./isometric/mountIsometricDiorama";
-
-function hasWebGLContext(): boolean {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return false;
-  }
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      canvas.getContext("webgl2") || canvas.getContext("webgl"),
-    );
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Ilustrasi diorama isometrik 3/4 dari atas untuk halaman onboarding:

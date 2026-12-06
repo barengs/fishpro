@@ -6,11 +6,25 @@ import {
 } from "./buildLighthouseDiorama";
 import { buildPortHarborDiorama, HARBOR_HUB_ORIGIN } from "./buildPortHarborDiorama";
 import {
+  buildRegistrationDeskDiorama,
+  REGISTER_HUB_ORIGIN,
+} from "./buildRegistrationDeskDiorama";
+import {
   applyDioramaTheme,
   createMaterialRegistry,
   disposeGroupResources,
   sampleOceanWaveHeight,
 } from "./isometricHelpers";
+
+export type AuthDioramaView = "masuk" | "daftar" | "lupa";
+
+export interface MountDioramaOptions {
+  initialDark?: boolean;
+  cameraMode?: "onboarding" | "authPanel";
+  initialAuthView?: AuthDioramaView;
+  initialWidth?: number;
+  initialHeight?: number;
+}
 
 export interface IsometricDioramaHandle {
   setThemeMode: (isDark: boolean) => void;
@@ -19,6 +33,7 @@ export interface IsometricDioramaHandle {
     lighthouseWeight: number,
     faqWeight: number,
   ) => void;
+  setAuthView: (view: AuthDioramaView) => void;
   resize: (width: number, height: number) => void;
   dispose: () => void;
 }
@@ -35,8 +50,18 @@ const NIGHT_HEMI_GROUND = new THREE.Color("#040c1c");
 export function mountIsometricDiorama(
   canvas: HTMLCanvasElement,
   onContextLost: () => void,
-  initialDark = false,
+  initialDarkOrOptions: boolean | MountDioramaOptions = false,
 ): IsometricDioramaHandle {
+  const opts: MountDioramaOptions =
+    typeof initialDarkOrOptions === "boolean"
+      ? { initialDark: initialDarkOrOptions }
+      : initialDarkOrOptions;
+  const initialDark = opts.initialDark ?? false;
+  const cameraMode = opts.cameraMode ?? "onboarding";
+  const initialAuthView = opts.initialAuthView ?? "masuk";
+
+  const initW = Math.max(1, opts.initialWidth || window.innerWidth);
+  const initH = Math.max(1, opts.initialHeight || window.innerHeight);
   const isMobile = typeof window !== "undefined" && window.innerWidth <= 920;
   const reducedMotion =
     typeof window !== "undefined" &&
@@ -49,7 +74,7 @@ export function mountIsometricDiorama(
     alpha: false,
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setSize(initW, initH, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
@@ -67,12 +92,15 @@ export function mountIsometricDiorama(
   scene.fog = fog;
   scene.background = fog.color.clone();
 
-  const camera = new THREE.PerspectiveCamera(
-    26,
-    window.innerWidth / Math.max(1, window.innerHeight),
-    0.5,
-    180,
-  );
+  const initAspect = initW / initH;
+  const resolveFov = (aspect: number) => {
+    if (cameraMode !== "authPanel") return 26;
+    const baseHalfTan = Math.tan(THREE.MathUtils.degToRad(14));
+    const adjustedHalfTan = baseHalfTan / Math.max(0.68, Math.min(1, aspect * 0.96));
+    return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan(adjustedHalfTan) * 2), 28, 39);
+  };
+
+  const camera = new THREE.PerspectiveCamera(resolveFov(initAspect), initAspect, 0.5, 180);
 
   // Materials + Undulating 3D Ocean Surface Mesh
   const reg = createMaterialRegistry();
@@ -108,6 +136,14 @@ export function mountIsometricDiorama(
   );
   scene.add(lighthouseNightGlow);
 
+  const registerNightGlow = new THREE.PointLight("#fbbf24", initialDark ? 5.0 : 0, 18, 1.4);
+  registerNightGlow.position.set(
+    REGISTER_HUB_ORIGIN.x + 1.2,
+    4.2,
+    REGISTER_HUB_ORIGIN.z - 0.8,
+  );
+  scene.add(registerNightGlow);
+
   // Lights aligned with reference diorama diagonal shadow angle (upper-left -> lower-right)
   const hemiLight = new THREE.HemisphereLight(DAY_HEMI_SKY, DAY_HEMI_GROUND, 1.2);
   scene.add(hemiLight);
@@ -131,12 +167,15 @@ export function mountIsometricDiorama(
   fillLight.position.set(16, 12, 18);
   scene.add(fillLight);
 
-  // Build isometric diorama hubs: Hero ship, Section 2 Harbor, Section 3/4 Lighthouse
+  // Build isometric diorama hubs: Hero ship, Onboarding TPI harbor, Registration Loket, Lighthouse
   const heroShip = buildHeroShipDiorama(reg);
   const portHarbor = buildPortHarborDiorama(reg);
+  const registrationDesk =
+    cameraMode === "authPanel" ? buildRegistrationDeskDiorama(reg) : null;
   const lighthouse = buildLighthouseDiorama(reg);
   scene.add(heroShip.group);
   scene.add(portHarbor.group);
+  if (registrationDesk) scene.add(registrationDesk.group);
   scene.add(lighthouse.group);
 
   let targetNight = initialDark ? 1 : 0;
@@ -145,10 +184,14 @@ export function mountIsometricDiorama(
   applyDioramaTheme(reg, initialDark);
 
   let targetHarborWeight = 0;
-  let targetLighthouseWeight = 0;
+  let targetRegisterWeight =
+    cameraMode === "authPanel" && initialAuthView === "daftar" ? 1 : 0;
+  let targetLighthouseWeight =
+    cameraMode === "authPanel" && initialAuthView === "lupa" ? 1 : 0;
   let targetFaqWeight = 0;
-  let currentHarborWeight = 0;
-  let currentLighthouseWeight = 0;
+  let currentHarborWeight = targetHarborWeight;
+  let currentRegisterWeight = targetRegisterWeight;
+  let currentLighthouseWeight = targetLighthouseWeight;
   let currentFaqWeight = 0;
 
   const currentPos = new THREE.Vector3();
@@ -156,7 +199,54 @@ export function mountIsometricDiorama(
   const desiredPos = new THREE.Vector3();
   const desiredLook = new THREE.Vector3();
 
-  const computeCameraTargets = (harborW: number, lighthouseW: number, faqW: number) => {
+  const computeCameraTargets = (
+    harborW: number,
+    registerW: number,
+    lighthouseW: number,
+    faqW: number,
+  ) => {
+    if (cameraMode === "authPanel") {
+      // Split panel: copy text occupies top ~32%, diorama framed cleanly below center
+      const authMasukPos = new THREE.Vector3(-14.5, 22.8, 20.8);
+      const authMasukLook = new THREE.Vector3(0.4, 0.4, -2.1);
+
+      const authDaftarPos = new THREE.Vector3(
+        REGISTER_HUB_ORIGIN.x - 16.5,
+        26.2,
+        REGISTER_HUB_ORIGIN.z + 22.8,
+      );
+      const authDaftarLook = new THREE.Vector3(
+        REGISTER_HUB_ORIGIN.x - 0.5,
+        0.9,
+        REGISTER_HUB_ORIGIN.z - 2.0,
+      );
+
+      const authLupaPos = new THREE.Vector3(
+        LIGHTHOUSE_HUB_ORIGIN.x - 14.5,
+        23.5,
+        LIGHTHOUSE_HUB_ORIGIN.z + 20.5,
+      );
+      const authLupaLook = new THREE.Vector3(
+        LIGHTHOUSE_HUB_ORIGIN.x + 0.4,
+        1.2,
+        LIGHTHOUSE_HUB_ORIGIN.z - 2.2,
+      );
+
+      // Clean direct blend among Masuk (Ship), Daftar (Loket Pendaftaran), and Lupa (Mercusuar)
+      const masukW = Math.max(0, 1 - registerW - lighthouseW);
+      desiredPos
+        .set(0, 0, 0)
+        .addScaledVector(authMasukPos, masukW)
+        .addScaledVector(authDaftarPos, registerW)
+        .addScaledVector(authLupaPos, lighthouseW);
+      desiredLook
+        .set(0, 0, 0)
+        .addScaledVector(authMasukLook, masukW)
+        .addScaledVector(authDaftarLook, registerW)
+        .addScaledVector(authLupaLook, lighthouseW);
+      return;
+    }
+
     const mobile = window.innerWidth <= 920;
 
     // 1. Hero ship top-down 3/4 view
@@ -227,6 +317,7 @@ export function mountIsometricDiorama(
     harborNightGlow.intensity = nightAmt * 5.6;
     scaleNightGlow.intensity = nightAmt * 3.2;
     lighthouseNightGlow.intensity = nightAmt * 6.8;
+    registerNightGlow.intensity = nightAmt * 5.2;
     lighthouse.setNightAmount(nightAmt);
 
     // Subtle twilight toning for Sections 3 & 4 without hiding the lighthouse
@@ -235,7 +326,12 @@ export function mountIsometricDiorama(
     hemiLight.intensity *= depthDim;
   };
 
-  computeCameraTargets(0, 0, 0);
+  computeCameraTargets(
+    currentHarborWeight,
+    currentRegisterWeight,
+    currentLighthouseWeight,
+    currentFaqWeight,
+  );
   currentPos.copy(desiredPos);
   currentLook.copy(desiredLook);
   camera.position.copy(currentPos);
@@ -279,6 +375,11 @@ export function mountIsometricDiorama(
     const elapsed = reducedMotion ? 0 : (now - startTime) * 0.001;
 
     currentHarborWeight = THREE.MathUtils.lerp(currentHarborWeight, targetHarborWeight, 0.09);
+    currentRegisterWeight = THREE.MathUtils.lerp(
+      currentRegisterWeight,
+      targetRegisterWeight,
+      0.09,
+    );
     currentLighthouseWeight = THREE.MathUtils.lerp(
       currentLighthouseWeight,
       targetLighthouseWeight,
@@ -287,7 +388,12 @@ export function mountIsometricDiorama(
     currentFaqWeight = THREE.MathUtils.lerp(currentFaqWeight, targetFaqWeight, 0.09);
     currentNight = THREE.MathUtils.lerp(currentNight, targetNight, 0.08);
 
-    computeCameraTargets(currentHarborWeight, currentLighthouseWeight, currentFaqWeight);
+    computeCameraTargets(
+      currentHarborWeight,
+      currentRegisterWeight,
+      currentLighthouseWeight,
+      currentFaqWeight,
+    );
     currentPos.lerp(desiredPos, 0.11);
     currentLook.lerp(desiredLook, 0.11);
     camera.position.copy(currentPos);
@@ -299,6 +405,7 @@ export function mountIsometricDiorama(
     if (!reducedMotion) {
       heroShip.update(elapsed);
       portHarbor.update(elapsed);
+      registrationDesk?.update(elapsed);
       lighthouse.update(elapsed);
     }
 
@@ -317,12 +424,20 @@ export function mountIsometricDiorama(
       targetLighthouseWeight = THREE.MathUtils.clamp(lighthouseWeight, 0, 1);
       targetFaqWeight = THREE.MathUtils.clamp(faqWeight, 0, 1);
     },
+    setAuthView(view: AuthDioramaView) {
+      targetHarborWeight = 0;
+      targetRegisterWeight = view === "daftar" ? 1 : 0;
+      targetLighthouseWeight = view === "lupa" ? 1 : 0;
+      targetFaqWeight = 0;
+    },
     resize(width: number, height: number) {
       if (disposed || width <= 0 || height <= 0) return;
-      const mobile = width <= 920;
+      const mobile = window.innerWidth <= 920;
+      const aspect = width / height;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
+      camera.fov = resolveFov(aspect);
+      camera.aspect = aspect;
       camera.updateProjectionMatrix();
     },
     dispose() {

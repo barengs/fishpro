@@ -649,6 +649,18 @@ export function animateCrewStride(person: THREE.Group, swingAngle: number) {
   if (rightLeg) rightLeg.rotation.x = -swingAngle;
 }
 
+export function hasWebGLContext(): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return false;
+  }
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
 export function disposeGroupResources(reg: ThemeReactiveMaterials) {
   reg.disposables.geometries.forEach((g) => g.dispose());
   reg.disposables.materials.forEach((m) => m.dispose());
