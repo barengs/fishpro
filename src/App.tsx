@@ -146,6 +146,11 @@ const CaptainsPage = lazy(() =>
     default: m.CaptainsPage,
   })),
 );
+const OwnerCatchesPage = lazy(() =>
+  import("./pages/owner/OwnerCatchesPage").then((m) => ({
+    default: m.OwnerCatchesPage,
+  })),
+);
 
 // Lazy-loaded Captain pages
 const CaptainLayout = lazy(() =>
@@ -370,6 +375,7 @@ export default function App() {
                 <Route index element={<OwnerDashboard />} />
                 <Route path="fleet" element={<FleetPage />} />
                 <Route path="captains" element={<CaptainsPage />} />
+                <Route path="catches" element={<OwnerCatchesPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
 

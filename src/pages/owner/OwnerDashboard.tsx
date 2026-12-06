@@ -99,13 +99,10 @@ export function OwnerDashboard() {
         if (ignore) return;
         setShips(ownerShips);
 
-        const fleetCatchesPromises = ownerShips.map((s) =>
-          catchesService.getAll({ ship_id: s.id }).catch(() => []),
+        const allCatches = sortCatchesLatest(
+          await catchesService.getForFleet(ownerShips).catch(() => []),
         );
-        const catchesArrays = await Promise.all(fleetCatchesPromises);
         if (ignore) return;
-
-        const allCatches = sortCatchesLatest(catchesArrays.flat());
         setOwnerCatches(allCatches);
 
         const activeShipsCount = ownerShips.filter(
@@ -303,7 +300,7 @@ export function OwnerDashboard() {
           trendLabel="laporan tercatat"
           tone="emerald"
           Icon={Fish}
-          to="/owner/fleet"
+          to="/owner/catches"
           loading={loading}
         />
         <DropXGradientKpiCard
@@ -313,7 +310,7 @@ export function OwnerDashboard() {
           trendLabel="berat ikan & GT"
           tone="cyan"
           Icon={Coins}
-          to="/owner/fleet"
+          to="/owner/catches"
           loading={loading}
         />
         <DropXGradientKpiCard
@@ -382,8 +379,8 @@ export function OwnerDashboard() {
           items={recentLandingItems}
           loading={loading}
           title="Tangkapan Terbaru"
-          detailTo="/owner/fleet"
-          detailLabel="Lihat armada"
+          detailTo="/owner/catches"
+          detailLabel="Lihat log tangkapan"
           emptyMessage="Belum ada laporan tangkapan untuk kapal milik Anda."
         />
       </div>

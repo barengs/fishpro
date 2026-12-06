@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from "react-router-dom";
-import { Anchor, LayoutDashboard, Ship } from "lucide-react";
+import { Anchor, ClipboardList, LayoutDashboard, Ship } from "lucide-react";
 import {
   RoleShellLayout,
   type QuickSearchItem,
@@ -33,6 +33,21 @@ const ownerSearchItems: QuickSearchItem[] = [
     icon: Anchor,
     keywords: ["nahkoda", "captain", "lisensi", "sikpi", "kapten"],
   },
+  {
+    label: "Laporan Tangkapan",
+    to: "/owner/catches",
+    category: "Operasional",
+    icon: ClipboardList,
+    keywords: [
+      "tangkapan",
+      "laporan",
+      "log",
+      "ikan",
+      "pnbp",
+      "riwayat",
+      "wpp",
+    ],
+  },
   ...createAccountSearchItems("/owner"),
 ];
 
@@ -58,6 +73,12 @@ const ownerNavGroups: SidebarNavGroup[] = [
         to: "/owner/captains",
         Icon: Anchor,
         prefetch: () => import("../CaptainsPage"),
+      },
+      {
+        label: "Laporan Tangkapan",
+        to: "/owner/catches",
+        Icon: ClipboardList,
+        prefetch: () => import("../OwnerCatchesPage"),
       },
     ],
   },
