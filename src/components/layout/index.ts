@@ -2,6 +2,7 @@ export * from "./accountNavConfig";
 export * from "./FullscreenToggle";
 export * from "./MobileTopbar";
 export * from "./NotificationBell";
+export * from "./PageBreadcrumb";
 export * from "./PageHeader";
 export * from "./PageToolbar";
 export * from "./PageTransitionContext";

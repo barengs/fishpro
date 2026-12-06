@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { PageBreadcrumb } from "./PageBreadcrumb";
 
 interface PageHeaderProps {
   title: string;
@@ -22,6 +23,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
       <div>
+        <PageBreadcrumb fallbackTitle={title} />
         <h1 className="m-0 text-3xl font-extrabold tracking-tight">{title}</h1>
         <div className="text-sm text-soft mt-1">{desc}</div>
       </div>

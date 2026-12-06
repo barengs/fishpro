@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { Fish, Tag } from "lucide-react";
+import { PageBreadcrumb } from "../../components/layout";
 import { SpeciesListTab } from "./species/SpeciesListTab";
 import { FishListTab } from "./species/FishListTab";
 
@@ -36,6 +37,7 @@ export function SpeciesPage() {
   return (
     <div>
       <div className="mb-6">
+        <PageBreadcrumb />
         <h1 className="m-0 text-2xl sm:text-3xl font-extrabold tracking-tight text-strong">
           Katalog Spesies & Ikan
         </h1>

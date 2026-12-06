@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { Brain, Receipt, Ship } from "lucide-react";
+import { PageBreadcrumb } from "../../components/layout";
 import { ShipQuotaTab } from "./quota/ShipQuotaTab";
 import { TariffConfigTab } from "./quota/TariffConfigTab";
 import { PnbpAiPipelineTab } from "./quota/PnbpAiPipelineTab";
@@ -38,6 +39,7 @@ export function QuotaPnbpPage() {
   return (
     <div>
       <div className="mb-6">
+        <PageBreadcrumb />
         <h1 className="m-0 text-2xl sm:text-3xl font-extrabold tracking-tight text-strong">
           Manajemen Kuota & PNBP
         </h1>

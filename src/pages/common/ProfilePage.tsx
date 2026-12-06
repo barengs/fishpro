@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronRight, Home } from "lucide-react";
+import { PageBreadcrumb } from "../../components/layout";
 import { useToast } from "../../components/toast";
 import {
   AlertBanner,
@@ -226,23 +226,7 @@ export function ProfilePage() {
     <div className="flex flex-col gap-5">
       {/* Breadcrumb & Header */}
       <div>
-        <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-subtext dark:text-[#98a6c0] mb-1.5">
-          <Home size={13} aria-hidden="true" />
-          <ChevronRight
-            size={13}
-            className="text-slate-400"
-            aria-hidden="true"
-          />
-          <span>Akun</span>
-          <ChevronRight
-            size={13}
-            className="text-slate-400"
-            aria-hidden="true"
-          />
-          <span className="text-ink dark:text-[#e8edf7] font-semibold">
-            {activeTab === "settings" ? "Ganti Kata Sandi" : "Profil"}
-          </span>
-        </div>
+        <PageBreadcrumb />
         <h1 className="m-0 text-[22px] sm:text-[24px] font-bold tracking-tight text-ink dark:text-[#e8edf7] leading-tight">
           {activeTab === "settings" ? "Pengaturan Akun" : "Profil Pengguna"}
         </h1>

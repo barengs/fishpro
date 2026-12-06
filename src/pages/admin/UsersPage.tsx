@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { Anchor, Building2, UserCog } from "lucide-react";
+import { PageBreadcrumb } from "../../components/layout";
 import { OwnersTab } from "./OwnersTab";
 import { CaptainsTab } from "./CaptainsTab";
 import { AdminUsersTab } from "./roles-menus/AdminUsersTab";
@@ -38,6 +39,7 @@ export function UsersPage() {
   return (
     <div>
       <div className="mb-6">
+        <PageBreadcrumb />
         <h1 className="m-0 text-2xl sm:text-3xl font-extrabold tracking-tight text-strong">
           Manajemen Pengguna
         </h1>

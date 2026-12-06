@@ -1,6 +1,7 @@
 import React from "react";
 import { Plus, Search } from "lucide-react";
 import { LoadingButtonContent } from "../ui";
+import { PageBreadcrumb } from "./PageBreadcrumb";
 
 interface SubTab {
   key: string;
@@ -46,6 +47,7 @@ export function PageToolbar({
     <div className="mb-6">
       {hasHeader && (
         <div>
+          <PageBreadcrumb fallbackTitle={title} />
           <h1 className="m-0 text-[28px] leading-[1.2] tracking-[-0.02em] font-extrabold text-[#0f172a] dark:text-[#e8edf7]">
             {title}
           </h1>
