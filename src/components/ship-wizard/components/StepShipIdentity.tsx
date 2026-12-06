@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { FormField, SelectField, inputCls } from "../../ui";
 import { type ShipFormData } from "../shipFormTypes";
 import { type Owner } from "../../../services/owners";
@@ -76,13 +76,6 @@ export function StepShipIdentity({
     }),
   ];
 
-  const selectedOwner = owners.find(
-    (o) => String(o.id) === String(fixedOwnerId || form.owner),
-  );
-  const ownerOtherShips = (selectedOwner?.ships || []).filter(
-    (s) => s.id !== editingShipId,
-  );
-
   const selectedCaptain = captains.find(
     (c) => String(c.id) === String(form.captain),
   );
@@ -135,24 +128,6 @@ export function StepShipIdentity({
             onChange={(e) => setForm({ ...form, owner: e.target.value })}
             options={ownerOptions}
           />
-          {selectedOwner && (
-            <div
-              className={`flex items-start gap-1.5 px-2.5 py-2 rounded-lg text-[11.5px] leading-snug border ${
-                ownerOtherShips.length > 0
-                  ? "bg-blue-50/80 dark:bg-blue-950/30 border-blue-200/80 dark:border-blue-800/50 text-blue-800 dark:text-blue-200"
-                  : "bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700 text-subtext dark:text-slate-300"
-              }`}
-            >
-              <Info size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                {ownerOtherShips.length > 0
-                  ? `Sudah terdaftar di ${ownerOtherShips.length} kapal (${ownerOtherShips
-                      .map((s) => s.name)
-                      .join(", ")}). Kapal ini akan ditambahkan ke armadanya.`
-                  : "Belum memiliki kapal terdaftar sebelumnya."}
-              </span>
-            </div>
-          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
