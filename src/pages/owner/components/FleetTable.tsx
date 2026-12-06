@@ -126,39 +126,16 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
                   const pct = hasQuota ? quota!.quota_percentage : 0;
                   const width = `${pct}%`;
 
-                  const isIdle = !s.captain;
                   const isWarn = hasQuota && pct < 15;
                   const isWatch = hasQuota && pct < 35;
 
                   const chipLabel = !s.active
                     ? "Nonaktif"
-                    : !hasQuota
-                      ? "Belum diatur"
-                      : isIdle
-                        ? "Tanpa nahkoda"
-                        : isWarn
-                          ? "Kritis"
-                          : isWatch
-                            ? "Waspada"
-                            : "Aktif";
-
-                  const chipBg =
-                    !s.active || !hasQuota
-                      ? "#EEF1F6"
-                      : isWarn
-                        ? "#FFF1E0"
-                        : isIdle
-                          ? "#EEF1F6"
-                          : "#E8F0FE";
-
-                  const chipColor =
-                    !s.active || !hasQuota
-                      ? "#4A5872"
-                      : isWarn
-                        ? "#B54708"
-                        : isIdle
-                          ? "#4A5872"
-                          : "#1A56DB";
+                    : isWarn
+                      ? "Kritis"
+                      : isWatch
+                        ? "Waspada"
+                        : "Aktif";
 
                   return (
                     <tr
@@ -193,12 +170,7 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
                         )}
                       </td>
                       <td className="py-3 pl-2 text-right whitespace-nowrap">
-                        <StatusChip
-                          size="sm"
-                          label={chipLabel}
-                          bg={chipBg}
-                          color={chipColor}
-                        />
+                        <StatusChip size="sm" label={chipLabel} />
                       </td>
                     </tr>
                   );

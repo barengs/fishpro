@@ -50,15 +50,8 @@ export function FleetPage() {
             <span className="text-sm font-semibold">{r.name}</span>
             <span className="sm:hidden">
               <StatusChip
-                label={
-                  !r.active
-                    ? "Nonaktif"
-                    : !r.captain
-                      ? "Belum ada nahkoda"
-                      : "Aktif"
-                }
-                bg={!r.active || !r.captain ? "#FFF1E0" : undefined}
-                color={!r.active || !r.captain ? "#B54708" : undefined}
+                size="sm"
+                label={r.active ? "Aktif" : "Nonaktif"}
               />
             </span>
           </div>
@@ -103,15 +96,14 @@ export function FleetPage() {
       key: "st",
       header: "Status",
       flex: 1,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: (r) =>
-        !r.active ? (
-          <StatusChip label="Nonaktif" fixedWidth="w-[152px]" />
-        ) : !r.captain ? (
-          <StatusChip label="Belum ada nahkoda" fixedWidth="w-[152px]" />
+        r.active ? (
+          <StatusChip label="Aktif" fixedWidth />
         ) : (
-          <StatusChip label="Aktif" fixedWidth="w-[152px]" />
+          <StatusChip label="Nonaktif" fixedWidth />
         ),
     },
     {
