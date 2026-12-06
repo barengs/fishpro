@@ -146,7 +146,7 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
                         {i + 1}
                       </td>
                       <td className="py-3 pr-3 min-w-0">
-                        <div className="text-[13px] font-semibold text-ink dark:text-slate-100 truncate max-w-[160px]">
+                        <div className="text-[13px] font-semibold text-ink dark:text-slate-100 truncate max-w-[180px] sm:max-w-none">
                           {s.name}
                         </div>
                         <div className="text-[11px] font-mono text-faint tabular-nums">

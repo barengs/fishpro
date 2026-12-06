@@ -27,7 +27,6 @@ import {
   WppVerticalBarChart,
 } from "../../components/dashboard";
 import { FleetTable } from "./components/FleetTable";
-import { OwnerShipQuotaCard } from "./components/OwnerShipQuotaCard";
 import { PnbpPredictionBars } from "./components/PnbpPredictionBars";
 import { WppPotentialCard } from "../../components/wpp";
 import { shipsService, type Ship as ShipType } from "../../services/ships";
@@ -375,33 +374,22 @@ export function OwnerDashboard() {
         </div>
       </div>
 
-      {/* Row 4: Per-Ship Quota Breakdown + Proyeksi PNBP Bar Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <OwnerShipQuotaCard
-          ships={ships}
-          loading={loading}
-          detailTo="/owner/fleet"
-        />
+      {/* Row 5: Proyeksi PNBP Bar Chart + Tangkapan Terbaru */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
         <PnbpPredictionBars />
+        <RecentCatchesDropXCard
+          catches={ownerCatches}
+          items={recentLandingItems}
+          loading={loading}
+          title="Tangkapan Terbaru"
+          detailTo="/owner/fleet"
+          detailLabel="Lihat armada"
+          emptyMessage="Belum ada laporan tangkapan untuk kapal milik Anda."
+        />
       </div>
 
-      {/* Row 5: Armada Kapal Table + Tangkapan Terbaru */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7">
-          <FleetTable ships={ships.length > 0 ? ships : undefined} />
-        </div>
-        <div className="lg:col-span-5">
-          <RecentCatchesDropXCard
-            catches={ownerCatches}
-            items={recentLandingItems}
-            loading={loading}
-            title="Tangkapan Terbaru"
-            detailTo="/owner/fleet"
-            detailLabel="Lihat armada"
-            emptyMessage="Belum ada laporan tangkapan untuk kapal milik Anda."
-          />
-        </div>
-      </div>
+      {/* Row 6: Armada Kapal Table */}
+      <FleetTable ships={ships.length > 0 ? ships : undefined} />
 
       {/* Row 7: Bottom 4 Compact Mini Stats Strip */}
       <DropXMiniStatsStrip items={bottomMiniItems} loading={loading} />
