@@ -96,7 +96,7 @@ export function StatusChip({
 
   return (
     <span
-      className={`inline-flex items-center justify-center gap-1.5 rounded-sm font-bold text-center whitespace-nowrap shadow-2xs select-none transition-all ${sizeClass} ${widthClass} ${colorClass} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm font-bold text-center whitespace-nowrap shadow-2xs select-none transition-all ${sizeClass} ${widthClass} ${colorClass} ${className}`}
       style={inlineStyle}
     >
       {icon}

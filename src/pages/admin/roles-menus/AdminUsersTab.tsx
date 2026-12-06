@@ -123,6 +123,7 @@ export function AdminUsersTab() {
       key: "role",
       header: "Peran",
       flex: 1.5,
+      minWidth: 148,
       align: "center",
       render: (r) => {
         const roleStr = (r.role || "").toLowerCase();
@@ -168,6 +169,7 @@ export function AdminUsersTab() {
       key: "status",
       header: "Status",
       flex: 1,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: (r) =>

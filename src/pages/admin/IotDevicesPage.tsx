@@ -112,6 +112,7 @@ export function IotDevicesPage() {
       key: "status",
       header: "Status",
       flex: 1,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: (r) =>

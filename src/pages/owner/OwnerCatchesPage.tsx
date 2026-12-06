@@ -239,7 +239,7 @@ export function OwnerCatchesPage() {
       key: "st",
       header: "Status",
       flex: 1,
-      minWidth: 112,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: () => <StatusChip label="Tercatat" fixedWidth />,

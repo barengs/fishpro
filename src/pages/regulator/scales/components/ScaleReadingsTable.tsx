@@ -162,6 +162,7 @@ export function ScaleReadingsTable({
       key: "status",
       header: "Status",
       flex: 2,
+      minWidth: 152,
       align: "center",
       hideOnMobile: true,
       render: (r) =>
