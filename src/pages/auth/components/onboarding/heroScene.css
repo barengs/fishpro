@@ -367,7 +367,8 @@
   transform: translate3d(0, calc((1 - var(--scroll-dive, 0)) * 90px), 0);
 }
 
-.hero-art-svg {
+.hero-art-svg,
+.hero-isometric-canvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -380,15 +381,15 @@
   background:
     linear-gradient(
       90deg,
-      rgba(5, 13, 28, 0.68) 0%,
-      rgba(5, 13, 28, 0.36) 44%,
-      rgba(5, 13, 28, 0.06) 76%
+      rgba(5, 13, 28, 0.72) 0%,
+      rgba(5, 13, 28, 0.36) 40%,
+      rgba(5, 13, 28, 0.04) 70%
     ),
     linear-gradient(
       180deg,
-      rgba(5, 13, 28, 0.22) 0%,
+      rgba(5, 13, 28, 0.2) 0%,
       rgba(5, 13, 28, 0) 35%,
-      rgba(5, 13, 28, 0.28) 100%
+      rgba(5, 13, 28, 0.42) 100%
     );
 }
 
@@ -396,16 +397,25 @@
   background:
     linear-gradient(
       90deg,
-      rgba(8, 28, 64, 0.44) 0%,
-      rgba(8, 28, 64, 0.16) 42%,
-      rgba(8, 28, 64, 0) 70%
+      rgba(6, 26, 58, 0.62) 0%,
+      rgba(6, 26, 58, 0.24) 38%,
+      rgba(6, 26, 58, 0) 64%
     ),
     linear-gradient(
       180deg,
-      rgba(8, 28, 64, 0.12) 0%,
-      rgba(8, 28, 64, 0) 38%,
-      rgba(7, 48, 86, 0.18) 100%
+      rgba(6, 26, 58, 0.16) 0%,
+      rgba(6, 26, 58, 0) 38%,
+      rgba(5, 22, 50, 0.38) 100%
     );
+}
+
+.hero-isometric-scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 12, 26, 0.28);
+  opacity: var(--deep-stage, 0);
+  pointer-events: none;
 }
 
 /* Transisi Siang <-> Malam: matahari & bulan naik/turun dari cakrawala */
@@ -741,6 +751,28 @@
   align-items: center;
 }
 
+.onboarding-section.flow-section-showcase {
+  min-height: 104svh;
+  padding: 96px 0 40px;
+  align-items: stretch;
+}
+
+.flow-showcase-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: calc(104svh - 136px);
+}
+
+.flow-showcase-intro {
+  max-width: 440px;
+}
+
+.flow-showcase-lead {
+  color: #e2e8f0 !important;
+  font-size: 15px !important;
+}
+
 .onboarding-section h2 {
   font-size: clamp(27px, 3.4vw, 38px);
   line-height: 1.16;
@@ -859,6 +891,7 @@
 .roles-panel {
   margin-top: 28px;
   padding: 8px 28px;
+  background: rgba(5, 13, 28, 0.62);
 }
 
 .role-row {
@@ -1099,6 +1132,16 @@
     min-height: auto;
     align-items: flex-start;
     padding: 92px 0 48px;
+  }
+
+  .onboarding-section.flow-section-showcase {
+    min-height: auto;
+    padding: 230px 0 48px;
+  }
+
+  .flow-showcase-wrap {
+    min-height: auto;
+    gap: 28px;
   }
   .hero-copy {
     padding: 4px 0;
