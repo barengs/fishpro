@@ -267,7 +267,7 @@ export function DateRangeDropdown({
   return (
     <div ref={triggerRef} className="relative w-full">
       <div
-        className={`w-full h-[46px] border rounded-[12px] bg-white dark:bg-[#0f1729] flex items-center justify-between transition-colors ${className} ${
+        className={`w-full h-[46px] border rounded-lg bg-white dark:bg-[#0f1729] flex items-center justify-between transition-colors ${className} ${
           open
             ? "border-[#2563eb] dark:border-[#5b94ff] ring-2 ring-[#2563eb]/15"
             : "border-[#d9dee8] dark:border-[#2a3753]"
@@ -298,7 +298,7 @@ export function DateRangeDropdown({
               type="button"
               aria-label="Hapus filter tanggal"
               onClick={() => onChange({ startDate: "", endDate: "" })}
-              className="w-6 h-6 rounded-md flex items-center justify-center text-[#64718a] hover:text-[#0f172a] dark:text-slate-400 dark:hover:text-white hover:bg-[#f1f4f9] dark:hover:bg-slate-800 border-0 bg-transparent cursor-pointer transition-colors"
+              className="w-6 h-6 rounded-sm flex items-center justify-center text-[#64718a] hover:text-[#0f172a] dark:text-slate-400 dark:hover:text-white hover:bg-[#f1f4f9] dark:hover:bg-slate-800 border-0 bg-transparent cursor-pointer transition-colors"
             >
               <X size={13} aria-hidden="true" />
             </button>
@@ -327,7 +327,7 @@ export function DateRangeDropdown({
             role="dialog"
             aria-label={ariaLabel}
             style={popoverStyle}
-            className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-[12px] shadow-xl p-3 overflow-y-auto animate-in fade-in zoom-in-95 duration-100"
+            className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-lg shadow-xl p-3 overflow-y-auto animate-in fade-in zoom-in-95 duration-100"
           >
             {/* Quick Presets */}
             <div className="flex flex-wrap gap-1.5 pb-2.5 mb-2.5 border-b border-[#F1F5F9] dark:border-slate-800">
@@ -346,7 +346,7 @@ export function DateRangeDropdown({
                     key={p.key}
                     type="button"
                     onClick={() => applyPreset(p.key)}
-                    className={`px-2.5 py-1 rounded-md text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-sm text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                       isAllActive
                         ? "bg-[#2563eb] text-white border-[#2563eb]"
                         : "bg-[#F8FAFC] dark:bg-slate-800/70 text-[#334155] dark:text-slate-300 border-[#E2E8F0] dark:border-slate-700 hover:bg-[#EFF6FF] hover:text-[#2563eb] dark:hover:bg-slate-800"
@@ -364,7 +364,7 @@ export function DateRangeDropdown({
                 type="button"
                 aria-label="Bulan sebelumnya"
                 onClick={goPrevMonth}
-                className="w-7 h-7 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] dark:hover:bg-slate-700 flex items-center justify-center text-ink dark:text-white cursor-pointer"
+                className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] dark:hover:bg-slate-700 flex items-center justify-center text-ink dark:text-white cursor-pointer"
               >
                 <ChevronLeft size={14} aria-hidden="true" />
               </button>
@@ -375,7 +375,7 @@ export function DateRangeDropdown({
                 type="button"
                 aria-label="Bulan berikutnya"
                 onClick={goNextMonth}
-                className="w-7 h-7 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] dark:hover:bg-slate-700 flex items-center justify-center text-ink dark:text-white cursor-pointer"
+                className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] dark:hover:bg-slate-700 flex items-center justify-center text-ink dark:text-white cursor-pointer"
               >
                 <ChevronRight size={14} aria-hidden="true" />
               </button>
@@ -412,7 +412,7 @@ export function DateRangeDropdown({
                     key={cell.iso}
                     type="button"
                     onClick={() => handleDayClick(cell.iso)}
-                    className={`h-8 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer border ${
+                    className={`h-8 rounded-md text-xs font-semibold tabular-nums transition-colors cursor-pointer border ${
                       isEdge
                         ? "bg-[#2563eb] text-white border-[#2563eb]"
                         : isInRange

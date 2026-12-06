@@ -105,7 +105,7 @@ export function DataTable<T>({
     : startIndex;
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-[16px] overflow-hidden">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-xl overflow-hidden">
       <div className="overflow-x-auto">
         <div className={minWidthClassName}>
           {/* Table Column Headers */}
@@ -175,7 +175,7 @@ export function DataTable<T>({
                     style={{ flex: "0 0 50px" }}
                     className="shrink-0 flex justify-center"
                   >
-                    <Skeleton className="h-4 w-5 rounded-md" />
+                    <Skeleton className="h-4 w-5 rounded-sm" />
                   </div>
                 )}
                 {columns.map((c, cIdx) => {
@@ -225,21 +225,21 @@ export function DataTable<T>({
                     >
                       {isAction ? (
                         <div className="flex gap-2 justify-end">
-                          <Skeleton className="w-[36px] h-[36px] rounded-[9px]" />
-                          <Skeleton className="w-[36px] h-[36px] rounded-[9px]" />
-                          <Skeleton className="w-[36px] h-[36px] rounded-[9px]" />
+                          <Skeleton className="w-[36px] h-[36px] rounded-md" />
+                          <Skeleton className="w-[36px] h-[36px] rounded-md" />
+                          <Skeleton className="w-[36px] h-[36px] rounded-md" />
                         </div>
                       ) : isCentered ? (
-                        <Skeleton className="h-5 w-16 rounded-md" />
+                        <Skeleton className="h-5 w-16 rounded-sm" />
                       ) : isRight ? (
-                        <Skeleton className="h-4 w-14 rounded-md" />
+                        <Skeleton className="h-4 w-14 rounded-sm" />
                       ) : (
                         <div className="space-y-1.5 w-full pr-4">
                           <Skeleton
-                            className={`h-4 rounded-md ${cIdx === 0 ? "w-3/5" : "w-4/5"}`}
+                            className={`h-4 rounded-sm ${cIdx === 0 ? "w-3/5" : "w-4/5"}`}
                           />
                           <Skeleton
-                            className={`h-3 rounded-md opacity-60 ${cIdx === 0 ? "w-2/5" : "w-1/2"}`}
+                            className={`h-3 rounded-sm opacity-60 ${cIdx === 0 ? "w-2/5" : "w-1/2"}`}
                           />
                         </div>
                       )}
@@ -352,7 +352,7 @@ export function DataTable<T>({
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={safePage <= 1}
                 aria-label="Halaman sebelumnya"
-                className="w-8 h-8 rounded-lg border border-[#e8ebf0] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#64718a] dark:text-[#98a6c0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+                className="w-8 h-8 rounded-md border border-[#e8ebf0] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#64718a] dark:text-[#98a6c0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
               >
                 <ChevronLeft size={14} aria-hidden="true" />
               </button>
@@ -375,7 +375,7 @@ export function DataTable<T>({
                     key={item}
                     type="button"
                     onClick={() => setCurrentPage(item)}
-                    className={`w-8 h-8 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer border ${
+                    className={`w-8 h-8 rounded-md text-xs font-semibold tabular-nums transition-colors cursor-pointer border ${
                       isCurrent
                         ? "bg-[#2563eb] text-white border-[#2563eb] font-bold"
                         : "border-[#e8ebf0] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7]"
@@ -393,7 +393,7 @@ export function DataTable<T>({
                 }
                 disabled={safePage >= totalPages}
                 aria-label="Halaman berikutnya"
-                className="w-8 h-8 rounded-lg border border-[#e8ebf0] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#64718a] dark:text-[#98a6c0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+                className="w-8 h-8 rounded-md border border-[#e8ebf0] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#64718a] dark:text-[#98a6c0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
               >
                 <ChevronRight size={14} aria-hidden="true" />
               </button>

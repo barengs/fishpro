@@ -115,7 +115,7 @@ export function LockScreenPage() {
                 placeholder="Masukkan kata sandi Anda"
                 autoFocus
                 autoComplete="current-password"
-                className="w-full h-10 px-3.5 pr-10 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-[#111827] text-[13.5px] text-ink dark:text-white placeholder:text-faint focus:outline-none focus:border-[#6366F1] focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                className="w-full h-10 px-3.5 pr-10 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-[#111827] text-[13.5px] text-ink dark:text-white placeholder:text-faint focus:outline-none focus:border-[#6366F1] focus:ring-2 focus:ring-indigo-500/20 transition-all"
               />
               <button
                 type="button"
@@ -142,7 +142,7 @@ export function LockScreenPage() {
             type="submit"
             disabled={submitting}
             aria-busy={submitting || undefined}
-            className="w-full h-10 rounded-lg border-0 bg-[#6366F1] hover:bg-[#4F46E5] disabled:opacity-60 text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-subtle"
+            className="w-full h-10 rounded-md border-0 bg-[#6366F1] hover:bg-[#4F46E5] disabled:opacity-60 text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-subtle"
           >
             <LoadingButtonContent loading={submitting} spinnerSize={15}>
               <span>Buka Kunci</span>

@@ -60,7 +60,7 @@ export function NotFoundPage() {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-full sm:w-auto h-11 px-5 rounded-xl border border-slate-200/80 dark:border-fco-border-dark surface-card hover:surface-page text-xs font-semibold text-strong cursor-pointer transition-colors flex items-center justify-center gap-2 shadow-2xs"
+              className="w-full sm:w-auto h-11 px-5 rounded-lg border border-slate-200/80 dark:border-fco-border-dark surface-card hover:surface-page text-xs font-semibold text-strong cursor-pointer transition-colors flex items-center justify-center gap-2 shadow-2xs"
             >
               <ArrowLeft size={16} aria-hidden="true" />
               <span>Kembali</span>
@@ -68,7 +68,7 @@ export function NotFoundPage() {
 
             <Link
               to={destinationUrl}
-              className="w-full sm:w-auto h-11 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs no-underline"
+              className="w-full sm:w-auto h-11 px-5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs no-underline"
             >
               {isLoggedIn ? <LayoutDashboard size={16} /> : <Home size={16} />}
               <span>{destinationLabel}</span>

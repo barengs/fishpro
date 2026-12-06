@@ -49,26 +49,42 @@ export function AuthOceanArt2D({ currentView }: AuthOceanArt2DProps) {
     let cancelled = false;
     let instance: IsometricDioramaHandle | undefined;
 
-    const width = Math.max(1, container.clientWidth || Math.round(window.innerWidth * 0.5));
-    const height = Math.max(1, container.clientHeight || window.innerHeight);
+    const mountScene = (
+      mountFn: typeof import("./onboarding/isometric/mountIsometricDiorama").mountIsometricDiorama,
+    ) => {
+      if (cancelled) return;
+      const w = Math.max(1, container.clientWidth || Math.round(window.innerWidth * 0.5));
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      instance?.dispose();
+      instance = mountFn(canvas, () => setWebglReady(false), {
+        initialDark: isDarkRef.current,
+        cameraMode: "authPanel",
+        initialAuthView: viewRef.current,
+        initialWidth: w,
+        initialHeight: h,
+      });
+      handleRef.current = instance;
+    };
 
     import("./onboarding/isometric/mountIsometricDiorama")
       .then(({ mountIsometricDiorama }) => {
-        if (cancelled) return;
-        instance = mountIsometricDiorama(canvas, () => setWebglReady(false), {
-          initialDark: isDarkRef.current,
-          cameraMode: "authPanel",
-          initialAuthView: viewRef.current,
-          initialWidth: width,
-          initialHeight: height,
-        });
-        handleRef.current = instance;
+        mountScene(mountIsometricDiorama);
       })
       .catch(() => {
         if (!cancelled) {
           setWebglReady(false);
         }
       });
+
+    const onHmr = (ev: Event) => {
+      const mountFn = (ev as CustomEvent).detail;
+      if (!cancelled && typeof mountFn === "function") {
+        mountScene(mountFn);
+      }
+    };
+    if (import.meta.hot) {
+      window.addEventListener("fishpro:diorama-hmr", onHmr);
+    }
 
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -83,6 +99,9 @@ export function AuthOceanArt2D({ currentView }: AuthOceanArt2DProps) {
     return () => {
       cancelled = true;
       observer.disconnect();
+      if (import.meta.hot) {
+        window.removeEventListener("fishpro:diorama-hmr", onHmr);
+      }
       handleRef.current = null;
       instance?.dispose();
     };

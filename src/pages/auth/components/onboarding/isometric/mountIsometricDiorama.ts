@@ -276,10 +276,10 @@ export function mountIsometricDiorama(
     // 4. Section 4 FAQ Lighthouse gently panned to lower-left under "Pertanyaan umum", clear of right FAQ card
     const faqPos = mobile
       ? new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 12.0, 26.5, LIGHTHOUSE_HUB_ORIGIN.z + 22.5)
-      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 9.8, 23.5, LIGHTHOUSE_HUB_ORIGIN.z + 21.0);
+      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 10.2, 23.8, LIGHTHOUSE_HUB_ORIGIN.z + 21.6);
     const faqLook = mobile
       ? new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x, 1.0, LIGHTHOUSE_HUB_ORIGIN.z - 0.8)
-      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x + 3.4, 1.1, LIGHTHOUSE_HUB_ORIGIN.z - 0.6);
+      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x + 2.4, 1.1, LIGHTHOUSE_HUB_ORIGIN.z + 0.3);
 
     desiredPos
       .copy(heroPos)
@@ -448,4 +448,16 @@ export function mountIsometricDiorama(
       renderer.dispose();
     },
   };
+}
+
+if (import.meta.hot) {
+  import.meta.hot.accept((newMod) => {
+    if (newMod?.mountIsometricDiorama) {
+      window.dispatchEvent(
+        new CustomEvent("fishpro:diorama-hmr", {
+          detail: newMod.mountIsometricDiorama,
+        }),
+      );
+    }
+  });
 }

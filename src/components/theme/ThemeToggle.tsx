@@ -20,8 +20,8 @@ export function ThemeToggle({
       title={isDark ? "Mode terang" : "Mode gelap"}
       className={`${compact ? "w-9 h-9" : "w-10 h-10"} ${
         bordered
-          ? "rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800"
-          : "rounded-xl border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800"
+          ? "rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800"
+          : "rounded-lg border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800"
       } text-charcoal hover:text-ink dark:text-slate-300 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors relative overflow-hidden shrink-0 focus:outline-none`}
     >
       <span

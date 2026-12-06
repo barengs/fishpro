@@ -46,7 +46,7 @@ export function AccountQuickToggleButton({
       }}
       title={willActivate ? "Aktifkan akun" : "Nonaktifkan akun"}
       aria-label={willActivate ? "Aktifkan akun" : "Nonaktifkan akun"}
-      className={`w-9 h-9 rounded-[9px] border-none text-white flex items-center justify-center cursor-pointer transition-all shadow-none hover:brightness-110 active:scale-95 disabled:opacity-50 shrink-0 ${
+      className={`w-9 h-9 rounded-md border-none text-white flex items-center justify-center cursor-pointer transition-all shadow-none hover:brightness-110 active:scale-95 disabled:opacity-50 shrink-0 ${
         willActivate ? "bg-emerald-600" : "bg-slate-600"
       }`}
     >
@@ -97,7 +97,7 @@ export function AccountStatusFilterBar<T extends AccountStatusSummary>({
             key={item.key}
             type="button"
             onClick={() => onChange(item.key)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
               active
                 ? "bg-[#4F46E5] text-white border-[#4F46E5]"
                 : "bg-white dark:bg-[#0f1729] text-inkSoft dark:text-slate-300 border-[#E5E7EB] dark:border-slate-700 hover:bg-[#F3F4F6] dark:hover:bg-slate-800"
@@ -105,7 +105,7 @@ export function AccountStatusFilterBar<T extends AccountStatusSummary>({
           >
             <span>{item.label}</span>
             <span
-              className={`px-1.5 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums ${
+              className={`px-1.5 py-0.5 rounded-sm text-[10.5px] font-bold tabular-nums ${
                 active
                   ? "bg-white/20 text-white"
                   : item.highlight

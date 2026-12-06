@@ -119,7 +119,7 @@ export function SelectField({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label={!label ? ariaLabel : undefined}
-          className={`w-full h-[44px] border rounded-[10px] px-3.5 text-sm bg-white dark:bg-[#0f1729] flex items-center justify-between text-left cursor-pointer transition-colors focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] focus:ring-2 focus:ring-[#2563eb]/15 disabled:opacity-60 disabled:cursor-not-allowed ${className} ${
+          className={`w-full h-[44px] border rounded-lg px-3.5 text-sm bg-white dark:bg-[#0f1729] flex items-center justify-between text-left cursor-pointer transition-colors focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] focus:ring-2 focus:ring-[#2563eb]/15 disabled:opacity-60 disabled:cursor-not-allowed ${className} ${
             open
               ? "border-[#2563eb] dark:border-[#5b94ff] ring-2 ring-[#2563eb]/15"
               : "border-[#d9dee8] dark:border-[#2a3753]"
@@ -160,7 +160,7 @@ export function SelectField({
               aria-labelledby={label ? id : undefined}
               aria-label={!label ? ariaLabel : undefined}
               style={popoverStyle}
-              className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-[12px] shadow-xl p-1.5 overflow-y-auto animate-in fade-in zoom-in-95 duration-100"
+              className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-lg shadow-xl p-1.5 overflow-y-auto animate-in fade-in zoom-in-95 duration-100"
             >
               {searchable && (
                 <div
@@ -182,7 +182,7 @@ export function SelectField({
                       onClick={(e) => e.stopPropagation()}
                       placeholder={searchPlaceholder}
                       aria-label={`Cari ${label || ariaLabel || "opsi"}`}
-                      className="w-full h-9 border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-[8px] pl-8.5 pr-2.5 text-xs sm:text-sm text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff]"
+                      className="w-full h-9 border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-md pl-8.5 pr-2.5 text-xs sm:text-sm text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff]"
                     />
                   </div>
                 </div>
@@ -202,7 +202,7 @@ export function SelectField({
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => handleSelect(opt)}
-                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-[8px] text-sm transition-colors cursor-pointer select-none ${
+                      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-md text-sm transition-colors cursor-pointer select-none ${
                         opt.disabled
                           ? "opacity-40 cursor-not-allowed"
                           : isSelected

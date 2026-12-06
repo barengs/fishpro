@@ -306,16 +306,16 @@ export function WppPotentialCard({
 
   if (loading) {
     return (
-      <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 shadow-subtle animate-pulse">
-        <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded-lg w-1/3 mb-5" />
-        <div className="h-36 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-6" />
-        <div className="h-56 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+      <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 shadow-subtle animate-pulse">
+        <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded-md w-1/3 mb-5" />
+        <div className="h-36 bg-slate-100 dark:bg-slate-800 rounded-xl mb-6" />
+        <div className="h-56 bg-slate-100 dark:bg-slate-800 rounded-lg" />
       </section>
     );
   }
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 flex flex-col gap-6 shadow-subtle">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 flex flex-col gap-6 shadow-subtle">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="m-0 text-[16px] sm:text-[17px] font-bold text-ink dark:text-[#e8edf7] tracking-tight">
@@ -330,7 +330,7 @@ export function WppPotentialCard({
 
       {/* Section 1: Spotlight Recommendation OR Empty Dashed Card */}
       {hasData && activeWpp ? (
-        <div className="rounded-2xl bg-[#EEF2FF]/75 dark:bg-[#16203a] border border-[#E0E7FF] dark:border-indigo-500/25 p-5 sm:p-6">
+        <div className="rounded-xl bg-[#EEF2FF]/75 dark:bg-[#16203a] border border-[#E0E7FF] dark:border-indigo-500/25 p-5 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Left Identity + Button */}
             <div className="lg:col-span-5 min-w-0">
@@ -350,7 +350,7 @@ export function WppPotentialCard({
                 <button
                   type="button"
                   onClick={() => handleOpenRelocation(activeWpp)}
-                  className="mt-4 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white dark:bg-[#0f1729] border border-[#D1D5DB] dark:border-[#2a3753] hover:border-[#4F46E5] dark:hover:border-indigo-400 text-[12.5px] font-semibold text-ink dark:text-white shadow-2xs transition-colors cursor-pointer"
+                  className="mt-4 inline-flex items-center justify-center px-4 py-2 rounded-md bg-white dark:bg-[#0f1729] border border-[#D1D5DB] dark:border-[#2a3753] hover:border-[#4F46E5] dark:hover:border-indigo-400 text-[12.5px] font-semibold text-ink dark:text-white shadow-2xs transition-colors cursor-pointer"
                 >
                   Pilih zona ini
                 </button>
@@ -433,7 +433,7 @@ export function WppPotentialCard({
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#0f1729] p-5 sm:p-6">
+        <div className="rounded-xl border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#0f1729] p-5 sm:p-6">
           <div className="text-[13px] font-bold text-[#4F46E5] dark:text-indigo-400">
             Rekomendasi teratas
           </div>
@@ -499,7 +499,7 @@ export function WppPotentialCard({
 
                       <div
                         style={{ height: `${Math.round(barHeightPct * 1.78)}px` }}
-                        className={`w-[50px] sm:w-[56px] rounded-t-lg rounded-b-none flex items-start justify-center pt-2 transition-all duration-300 ${
+                        className={`w-[50px] sm:w-[56px] rounded-t-md rounded-b-none flex items-start justify-center pt-2 transition-all duration-300 ${
                           styleCfg.fillClass
                         } ${
                           isSelected
@@ -563,7 +563,7 @@ export function WppPotentialCard({
                     <div className="w-9 h-9 rounded-full border border-dashed border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#0f1729] flex items-center justify-center text-[11px] font-semibold text-faint tabular-nums mb-2">
                       {col.code}
                     </div>
-                    <div className="w-[50px] sm:w-[56px] h-[108px] rounded-t-lg rounded-b-none border border-b-0 border-dashed border-[#CBD5E1] dark:border-slate-700 bg-transparent flex items-start justify-center pt-3">
+                    <div className="w-[50px] sm:w-[56px] h-[108px] rounded-t-md rounded-b-none border border-b-0 border-dashed border-[#CBD5E1] dark:border-slate-700 bg-transparent flex items-start justify-center pt-3">
                       <span className="text-sm text-faint font-semibold leading-none">
                         —
                       </span>
@@ -595,18 +595,18 @@ export function WppPotentialCard({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#09090B]/35 backdrop-blur-[2px] animate-in fade-in duration-150"
         >
-          <div className="bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-popover relative">
+          <div className="bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-xl w-full max-w-md p-5 sm:p-6 shadow-popover relative">
             <button
               type="button"
               onClick={() => setSelectedRelocation(null)}
               aria-label="Tutup modal"
-              className="absolute top-4 right-4 text-subtext hover:text-ink dark:text-slate-400 dark:hover:text-white p-1 rounded-lg hover:bg-[#F9FAFB] dark:hover:bg-slate-800 transition-colors border-none bg-transparent cursor-pointer"
+              className="absolute top-4 right-4 text-subtext hover:text-ink dark:text-slate-400 dark:hover:text-white p-1 rounded-md hover:bg-[#F9FAFB] dark:hover:bg-slate-800 transition-colors border-none bg-transparent cursor-pointer"
             >
               <X size={18} />
             </button>
 
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-[#F9FAFB] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 text-charcoal dark:text-slate-200 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-md bg-[#F9FAFB] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 text-charcoal dark:text-slate-200 flex items-center justify-center shrink-0">
                 <MapPin size={16} />
               </div>
               <div>
@@ -620,13 +620,13 @@ export function WppPotentialCard({
             </div>
 
             {successMsg ? (
-              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-3">
+              <div className="p-3.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-3">
                 <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
                 <span>{successMsg}</span>
               </div>
             ) : (
               <form onSubmit={handleConfirmRelocation} className="flex flex-col gap-3.5">
-                <div className="p-3 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-800 text-xs flex flex-col gap-1.5">
+                <div className="p-3 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-800 text-xs flex flex-col gap-1.5">
                   <div className="flex justify-between">
                     <span className="text-subtext dark:text-slate-400">Kapal:</span>
                     <span className="font-semibold text-ink dark:text-white">
@@ -652,11 +652,11 @@ export function WppPotentialCard({
                   <textarea
                     rows={2}
                     defaultValue={`Mengoptimalkan tangkapan mengikuti musim puncak biomassa di WPP ${selectedRelocation.wpp_code} (Potensi AI: ${selectedRelocation.score}%).`}
-                    className="w-full text-xs p-2.5 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 text-ink dark:text-white focus:outline-hidden focus:border-brand-600"
+                    className="w-full text-xs p-2.5 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 text-ink dark:text-white focus:outline-hidden focus:border-brand-600"
                   />
                 </div>
 
-                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50 text-[11px] text-amber-800 dark:text-amber-300">
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50 text-[11px] text-amber-800 dark:text-amber-300">
                   <ShieldAlert size={14} className="shrink-0" />
                   <span>
                     Pengajuan ini akan diperiksa oleh pengawas pelabuhan sesuai sisa kuota di WPP tujuan.
@@ -668,7 +668,7 @@ export function WppPotentialCard({
                     type="button"
                     disabled={submitting}
                     onClick={() => setSelectedRelocation(null)}
-                    className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 text-xs font-medium text-ink dark:text-white cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 text-xs font-medium text-ink dark:text-white cursor-pointer disabled:opacity-50"
                   >
                     Batal
                   </button>
@@ -676,7 +676,7 @@ export function WppPotentialCard({
                     type="submit"
                     disabled={submitting}
                     aria-busy={submitting || undefined}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-subtle disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-subtle disabled:opacity-50 cursor-pointer"
                   >
                     <LoadingButtonContent
                       loading={submitting}

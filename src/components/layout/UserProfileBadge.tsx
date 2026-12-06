@@ -135,7 +135,7 @@ export function UserProfileBadge({
         aria-haspopup="menu"
         aria-expanded={dropdownOpen}
         aria-label={`Menu profil ${resolvedName} (${resolvedInitials})`}
-        className={`flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full transition-colors cursor-pointer text-left ${
+        className={`flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-md transition-colors cursor-pointer text-left ${
           bordered
             ? "border border-[#E5E7EB] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 hover:bg-[#F1F5F9] dark:hover:bg-slate-800"
             : "border-none bg-transparent hover:bg-gray-100/70 dark:hover:bg-slate-800"
@@ -143,7 +143,7 @@ export function UserProfileBadge({
       >
         <div
           style={avatarClass ? undefined : avatarStyle}
-          className={`w-7 h-7 rounded-lg ${avatarClass} text-white text-[11px] font-bold flex items-center justify-center shrink-0 shadow-subtle`}
+          className={`w-7 h-7 rounded-sm ${avatarClass} text-white text-[11px] font-bold flex items-center justify-center shrink-0 shadow-subtle`}
         >
           {resolvedInitials}
         </div>
@@ -172,7 +172,7 @@ export function UserProfileBadge({
       {dropdownOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-60 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl shadow-popover z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 top-full mt-2 w-60 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-xl shadow-popover z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-slate-800">
             <div className="text-[14px] font-bold text-ink dark:text-white truncate">

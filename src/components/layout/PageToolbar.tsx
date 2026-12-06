@@ -104,7 +104,7 @@ export function PageToolbar({
                 value={searchValue ?? ""}
                 onChange={(e) => onSearchChange?.(e.target.value)}
                 placeholder={searchPlaceholder ?? "Cari data..."}
-                className="w-full h-[46px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-[12px] pl-[42px] pr-3.5 text-sm font-medium text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] transition-colors"
+                className="w-full h-[46px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-lg pl-[42px] pr-3.5 text-sm font-medium text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] transition-colors"
               />
             </div>
           ) : (
@@ -121,7 +121,7 @@ export function PageToolbar({
                   disabled={addLoading}
                   aria-busy={addLoading || undefined}
                   onClick={onAdd}
-                  className="inline-flex items-center justify-center gap-2 h-[46px] px-5 rounded-[12px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors shadow-none whitespace-nowrap disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 h-[46px] px-5 rounded-lg border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors shadow-none whitespace-nowrap disabled:opacity-60"
                 >
                   <LoadingButtonContent loading={addLoading}>
                     <Plus size={18} strokeWidth={2.2} aria-hidden="true" />

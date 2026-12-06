@@ -112,7 +112,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
 
   const getFieldCls = (fieldName: string) => {
     const hasError = Boolean(fieldErrors[fieldName]);
-    return `w-full h-11 rounded-lg border text-[13.5px] transition-all bg-white dark:bg-slate-900 text-ink dark:text-white placeholder:text-subtext shadow-subtle ${
+    return `w-full h-11 rounded-md border text-[13.5px] transition-all bg-white dark:bg-slate-900 text-ink dark:text-white placeholder:text-subtext shadow-subtle ${
       hasError
         ? "has-error border-red-500 dark:border-red-500 bg-red-50/40 dark:bg-red-950/20 text-red-950 dark:text-red-100"
         : "border-line dark:border-slate-700 focus:outline-hidden focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900/40"
@@ -124,7 +124,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       {isSessionExpired && !errorMsg && (
         <div
           role="status"
-          className="flex items-center gap-2.5 p-3 px-3.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-500/20"
+          className="flex items-center gap-2.5 p-3 px-3.5 rounded-md bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-500/20"
         >
           <AlertCircle
             size={15}
@@ -140,7 +140,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       {errorMsg && Object.keys(fieldErrors).length === 0 && (
         <div
           role="alert"
-          className="flex items-center gap-2.5 p-3 px-3.5 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20"
+          className="flex items-center gap-2.5 p-3 px-3.5 rounded-md bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20"
         >
           <AlertCircle
             size={15}
@@ -239,7 +239,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
             disabled={loading}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md text-subtext hover:text-ink dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 border-none bg-transparent flex items-center justify-center cursor-pointer transition-colors"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-sm text-subtext hover:text-ink dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 border-none bg-transparent flex items-center justify-center cursor-pointer transition-colors"
           >
             {showPassword ? (
               <EyeOff size={16} aria-hidden="true" />
@@ -284,7 +284,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
         disabled={loading}
         aria-busy={loading || undefined}
         whileTap={buttonTapVariants}
-        className="w-full py-2.5 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[13.5px] font-semibold shadow-subtle transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed select-none mt-1"
+        className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-[13.5px] font-semibold shadow-subtle transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed select-none mt-1"
       >
         <LoadingButtonContent loading={loading}>
           <span>Masuk</span>

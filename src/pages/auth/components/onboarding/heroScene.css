@@ -104,7 +104,7 @@
 .glass-panel {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: 10px;
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: blur(14px) saturate(135%);
   backdrop-filter: blur(14px) saturate(135%);
@@ -154,14 +154,14 @@
   letter-spacing: 0.01em;
   color: var(--nfg);
   text-decoration: none;
-  border-radius: 8px;
+  border-radius: 6px;
   transition: color 0.3s;
 }
 
 .onboarding-logo i {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--brand);
   display: grid;
   place-items: center;
@@ -234,7 +234,7 @@
   all: unset;
   box-sizing: border-box;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-weight: 600;
   font-size: 15px;
   color: var(--fg);
@@ -273,7 +273,7 @@
 .onboarding-btn {
   height: 40px;
   padding: 0 18px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--nline);
   background: rgba(5, 13, 28, 0.45);
   color: var(--nfg);
@@ -733,7 +733,7 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   transition: opacity 0.15s, color 0.15s;
 }
@@ -954,7 +954,7 @@
   background: none;
   border: none;
   padding: 6px 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   white-space: nowrap;
 }
 
@@ -995,7 +995,7 @@
   font-size: 16px;
   color: #ffffff;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .faq-item button.faq-btn:focus-visible {
@@ -1060,7 +1060,7 @@
   background: none;
   border: none;
   padding: 2px 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   font: inherit;
   color: #cbd5e1;
   cursor: pointer;

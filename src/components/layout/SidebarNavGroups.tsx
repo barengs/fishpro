@@ -73,7 +73,7 @@ export function SidebarNavGroups({
                     onClick={onNavigate}
                     onMouseEnter={item.prefetch}
                     className={({ isActive }) =>
-                      `w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13.5px] transition-colors cursor-pointer no-underline ${
+                      `w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13.5px] transition-colors cursor-pointer no-underline ${
                         isActive
                           ? "bg-[#F1F5F9] dark:bg-slate-800 text-[#1E293B] dark:text-white font-semibold"
                           : "text-[#334155] dark:text-slate-300 hover:bg-[#F1F5F9]/80 dark:hover:bg-slate-800/60 font-medium"
@@ -117,7 +117,7 @@ export function SidebarNavGroups({
                         onNavigate?.();
                       }
                     }}
-                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[13.5px] transition-colors cursor-pointer border-0 text-left ${
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-[13.5px] transition-colors cursor-pointer border-0 text-left ${
                       isParentActive || isOpen
                         ? "bg-[#F1F5F9] dark:bg-slate-800 text-[#1E293B] dark:text-white font-semibold"
                         : "bg-transparent text-[#334155] dark:text-slate-300 hover:bg-[#F1F5F9]/80 dark:hover:bg-slate-800/60 font-medium"
@@ -161,7 +161,7 @@ export function SidebarNavGroups({
                             to={sub.to}
                             onClick={onNavigate}
                             onMouseEnter={item.prefetch}
-                            className={`w-full flex items-center px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors cursor-pointer no-underline ${
+                            className={`w-full flex items-center px-2.5 py-1.5 rounded-md text-[12.5px] transition-colors cursor-pointer no-underline ${
                               isSubActive
                                 ? "bg-[#F1F5F9] dark:bg-slate-800/80 text-[#334155] dark:text-white font-semibold"
                                 : "text-[#64748B] dark:text-slate-400 hover:bg-[#F1F5F9]/70 hover:text-[#334155] dark:hover:bg-slate-800/50 dark:hover:text-slate-200 font-medium"

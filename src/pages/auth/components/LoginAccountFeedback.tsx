@@ -69,10 +69,10 @@ export function AccountStatusPopup({
         className="absolute inset-0 bg-[#09090B]/40 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-[440px] rounded-[20px] bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] shadow-2xl p-6 z-10">
+      <div className="relative w-full max-w-[440px] rounded-xl bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] shadow-2xl p-6 z-10">
         <div className="flex items-center gap-3.5">
           <div
-            className={`w-12 h-12 rounded-[14px] ${theme.iconBg} flex items-center justify-center shrink-0`}
+            className={`w-12 h-12 rounded-lg ${theme.iconBg} flex items-center justify-center shrink-0`}
           >
             <StatusIcon size={22} strokeWidth={2} aria-hidden="true" />
           </div>
@@ -85,7 +85,7 @@ export function AccountStatusPopup({
             </h2>
             {state.username && (
               <div
-                className={`mt-1.5 inline-flex items-center px-3 py-0.5 rounded-full text-[12.5px] font-medium font-mono ${theme.userPill}`}
+                className={`mt-1.5 inline-flex items-center px-3 py-0.5 rounded-md text-[12.5px] font-medium font-mono ${theme.userPill}`}
               >
                 @{state.username}
               </div>
@@ -101,7 +101,7 @@ export function AccountStatusPopup({
           <button
             type="button"
             onClick={onClose}
-            className="h-[40px] px-6 rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold cursor-pointer transition-colors"
+            className="h-[40px] px-6 rounded-lg border-0 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold cursor-pointer transition-colors"
           >
             Mengerti
           </button>

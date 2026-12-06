@@ -28,10 +28,10 @@ export function QuotaAuditTable({
   loading = false,
 }: QuotaAuditTableProps) {
   return (
-    <section className="rounded-2xl border border-[#E5E7EB] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] shadow-subtle overflow-hidden">
+    <section className="rounded-xl border border-[#E5E7EB] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] shadow-subtle overflow-hidden">
       <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
             <FileCheck size={15} strokeWidth={2} aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -55,9 +55,9 @@ export function QuotaAuditTable({
 
       {loading ? (
         <div className="px-5 pb-5 space-y-2.5">
-          <Skeleton className="h-10 w-full rounded-lg" />
-          <Skeleton className="h-10 w-full rounded-lg" />
-          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-md" />
+          <Skeleton className="h-10 w-full rounded-md" />
+          <Skeleton className="h-10 w-full rounded-md" />
         </div>
       ) : ships.length === 0 ? (
         <div className="px-5 py-10 text-center text-[13px] text-subtext dark:text-slate-400 border-t border-[#F1F5F9] dark:border-slate-800">
@@ -113,7 +113,7 @@ export function QuotaAuditTable({
                     <button
                       type="button"
                       onClick={() => onAdjustQuota(s)}
-                      className="px-2.5 py-1 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-xs font-semibold text-ink dark:text-white transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-xs font-semibold text-ink dark:text-white transition-colors cursor-pointer"
                     >
                       Sesuaikan
                     </button>

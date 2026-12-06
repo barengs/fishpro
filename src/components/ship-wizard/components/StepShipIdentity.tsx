@@ -146,7 +146,7 @@ export function StepShipIdentity({
           />
           {selectedCaptain && (
             <div
-              className={`flex items-start gap-1.5 px-2.5 py-2 rounded-lg text-[11.5px] leading-snug border ${
+              className={`flex items-start gap-1.5 px-2.5 py-2 rounded-md text-[11.5px] leading-snug border ${
                 captainActiveShips.length > 0
                   ? "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300"
                   : captainOtherShips.length > 0

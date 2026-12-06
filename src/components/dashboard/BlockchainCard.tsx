@@ -57,11 +57,11 @@ export function BlockchainCard({
   const isChainValid = status ? status.valid : false;
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl flex flex-col justify-between h-full shadow-subtle overflow-hidden">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl flex flex-col justify-between h-full shadow-subtle overflow-hidden">
       <div>
         <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Link2 size={15} strokeWidth={2} aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -75,7 +75,7 @@ export function BlockchainCard({
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
+            className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
               isChainValid
                 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                 : "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"

@@ -52,7 +52,7 @@ export function ScaleHeader({
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-bold shadow-2xs ${
+          className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg text-xs font-bold shadow-2xs ${
             sseConnected
               ? "bg-emerald-600 text-white"
               : "bg-amber-500 text-white"
@@ -70,7 +70,7 @@ export function ScaleHeader({
           type="button"
           onClick={onRefresh}
           title="Muat Ulang"
-          className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-gray-50 dark:bg-card-dark text-soft hover:text-strong flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0"
+          className="w-10 h-10 rounded-lg border border-line bg-white hover:bg-gray-50 dark:bg-card-dark text-soft hover:text-strong flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0"
         >
           <RefreshCw size={15} aria-hidden="true" />
         </button>

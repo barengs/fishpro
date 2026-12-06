@@ -163,7 +163,7 @@ export function RoleShellLayout({
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Tutup menu navigasi"
-                className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 cursor-pointer transition-colors"
+                className="w-7 h-7 rounded-sm border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 cursor-pointer transition-colors"
               >
                 <X size={15} aria-hidden="true" />
               </button>
@@ -197,7 +197,7 @@ export function RoleShellLayout({
               title={isOpen ? "Tutup menu" : "Buka menu"}
               aria-label={isOpen ? "Tutup menu" : "Buka menu"}
               aria-expanded={isOpen}
-              className="w-9 h-9 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800 flex items-center justify-center text-charcoal hover:text-ink dark:text-slate-300 transition-colors cursor-pointer shrink-0"
             >
               <PanelLeft size={16} aria-hidden="true" />
             </button>

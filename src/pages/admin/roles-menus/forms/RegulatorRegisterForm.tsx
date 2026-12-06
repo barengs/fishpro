@@ -15,7 +15,7 @@ export function RegulatorRegisterForm({
   return (
     <div className="flex flex-col gap-4">
       {/* Section 1: Kredensial Login */}
-      <div className="p-4 rounded-xl surface-card border dark:border-fco-border-dark flex flex-col gap-3.5">
+      <div className="p-4 rounded-lg surface-card border dark:border-fco-border-dark flex flex-col gap-3.5">
         <div className="text-xs font-bold text-soft uppercase tracking-wider border-b border-fco-border-subtle pb-2">
           1. Kredensial Akses
         </div>
@@ -43,7 +43,7 @@ export function RegulatorRegisterForm({
       </div>
 
       {/* Section 2: Data Diri & Kontak */}
-      <div className="p-4 rounded-xl surface-card border dark:border-fco-border-dark flex flex-col gap-3.5">
+      <div className="p-4 rounded-lg surface-card border dark:border-fco-border-dark flex flex-col gap-3.5">
         <div className="text-xs font-bold text-soft uppercase tracking-wider border-b border-fco-border-subtle pb-2">
           2. Data Diri & Kontak
         </div>
@@ -71,7 +71,7 @@ export function RegulatorRegisterForm({
       </div>
 
       {/* Section 3: Instansi & Posisi */}
-      <div className="p-4 rounded-xl surface-card border dark:border-fco-border-dark flex flex-col gap-3.5">
+      <div className="p-4 rounded-lg surface-card border dark:border-fco-border-dark flex flex-col gap-3.5">
         <div className="text-xs font-bold text-soft uppercase tracking-wider border-b border-fco-border-subtle pb-2">
           3. Satuan Kerja & Jabatan
         </div>

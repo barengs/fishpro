@@ -144,7 +144,7 @@ export function QuickSearchMenu({
           aria-expanded={open}
           aria-autocomplete="list"
           aria-controls="quick-search-dropdown"
-          className="w-full h-8.5 pl-9 pr-14 py-1.5 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/80 border border-[#E5E7EB] dark:border-slate-700 text-[13px] font-medium text-ink dark:text-white placeholder:text-faint focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900/40 transition-all"
+          className="w-full h-8.5 pl-9 pr-14 py-1.5 rounded-md bg-[#F9FAFB] dark:bg-slate-800/80 border border-[#E5E7EB] dark:border-slate-700 text-[13px] font-medium text-ink dark:text-white placeholder:text-faint focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900/40 transition-all"
         />
         {query ? (
           <button
@@ -170,7 +170,7 @@ export function QuickSearchMenu({
         <div
           id="quick-search-dropdown"
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-700 rounded-xl shadow-popover p-1.5 z-50 max-h-72 overflow-y-auto animate-in fade-in zoom-in-95 duration-100"
+          className="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-700 rounded-lg shadow-popover p-1.5 z-50 max-h-72 overflow-y-auto animate-in fade-in zoom-in-95 duration-100"
         >
           <div className="px-2.5 py-1 text-[10.5px] font-semibold text-faint uppercase tracking-wider flex items-center justify-between border-b border-[#E5E7EB] dark:border-slate-800 mb-1">
             <span>Menu</span>
@@ -198,7 +198,7 @@ export function QuickSearchMenu({
                     aria-selected={isSelected}
                     onMouseEnter={() => setSelectedIndex(idx)}
                     onClick={() => handleSelect(item)}
-                    className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-xs sm:text-sm transition-colors cursor-pointer select-none ${
+                    className={`flex items-center justify-between gap-3 px-3 py-2 rounded-md text-xs sm:text-sm transition-colors cursor-pointer select-none ${
                       isSelected
                         ? "bg-fco-blue text-white font-semibold"
                         : "text-strong hover:surface-page font-medium"

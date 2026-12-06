@@ -120,7 +120,7 @@ export function ResetPasswordWizard({
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="nama@contoh.com atau REG-0412"
-                className="w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-xl pl-11 pr-4 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft disabled:opacity-60"
+                className="w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-lg pl-11 pr-4 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft disabled:opacity-60"
               />
             </div>
           </div>
@@ -128,7 +128,7 @@ export function ResetPasswordWizard({
             type="submit"
             disabled={loading}
             aria-busy={loading || undefined}
-            className="h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="h-12 rounded-lg border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <LoadingButtonContent loading={loading}>
               <span>Kirim kode verifikasi</span>
@@ -153,7 +153,7 @@ export function ResetPasswordWizard({
                 onChange={(e) => handleOtpChange(i, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(i, e)}
                 aria-label={`Digit ${i + 1}`}
-                className="w-11 sm:w-12 h-13 sm:h-14 border border-fco-border rounded-xl text-center text-xl font-bold field-input focus:outline-hidden focus:border-fco-blue transition disabled:opacity-60"
+                className="w-11 sm:w-12 h-13 sm:h-14 border border-fco-border rounded-lg text-center text-xl font-bold field-input focus:outline-hidden focus:border-fco-blue transition disabled:opacity-60"
               />
             ))}
           </div>
@@ -188,7 +188,7 @@ export function ResetPasswordWizard({
             type="submit"
             disabled={loading}
             aria-busy={loading || undefined}
-            className="h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="h-12 rounded-lg border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <LoadingButtonContent loading={loading}>
               <span>Verifikasi</span>
@@ -229,7 +229,7 @@ export function ResetPasswordWizard({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Buat kata sandi baru"
-                className="w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-xl pl-11 pr-4 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft disabled:opacity-60"
+                className="w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-lg pl-11 pr-4 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft disabled:opacity-60"
               />
             </div>
 
@@ -301,7 +301,7 @@ export function ResetPasswordWizard({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Ulangi kata sandi baru"
-                className="w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-xl pl-11 pr-4 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft disabled:opacity-60"
+                className="w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-lg pl-11 pr-4 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft disabled:opacity-60"
               />
             </div>
 
@@ -323,7 +323,7 @@ export function ResetPasswordWizard({
             type="submit"
             disabled={loading}
             aria-busy={loading || undefined}
-            className="h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="h-12 rounded-lg border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <LoadingButtonContent loading={loading}>
               <span>Simpan kata sandi</span>
@@ -341,7 +341,7 @@ export function ResetPasswordWizard({
           <button
             type="button"
             onClick={goToLogin}
-            className="w-full h-12 rounded-xl border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors"
+            className="w-full h-12 rounded-lg border-none bg-fco-blue hover:bg-fco-blue-hover text-white text-sm sm:text-fco-md font-semibold cursor-pointer transition-colors"
           >
             Masuk
           </button>

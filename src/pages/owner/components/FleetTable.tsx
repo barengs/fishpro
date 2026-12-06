@@ -51,11 +51,11 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
   }, [currentOwnerKey, propsShips]);
 
   return (
-    <section className="rounded-2xl border border-[#E5E7EB] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] shadow-subtle overflow-hidden flex flex-col justify-between h-full">
+    <section className="rounded-xl border border-[#E5E7EB] dark:border-[#1f2a42] bg-white dark:bg-[#0f1729] shadow-subtle overflow-hidden flex flex-col justify-between h-full">
       <div>
         <div className="px-5 pt-5 pb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
               <ShipIcon size={15} strokeWidth={2} aria-hidden="true" />
             </span>
             <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
@@ -91,20 +91,20 @@ export function FleetTable({ ships: propsShips }: FleetTableProps) {
                 Array.from({ length: 4 }).map((_, i) => (
                   <tr key={`skel-fleet-${i}`}>
                     <td className="py-3 pr-2 hidden sm:table-cell">
-                      <Skeleton className="h-4 w-5 mx-auto rounded-md" />
+                      <Skeleton className="h-4 w-5 mx-auto rounded-sm" />
                     </td>
                     <td className="py-3 pr-3 space-y-1.5">
-                      <Skeleton className="h-4 w-28 rounded-md" />
-                      <Skeleton className="h-3 w-16 rounded-md opacity-60" />
+                      <Skeleton className="h-4 w-28 rounded-sm" />
+                      <Skeleton className="h-3 w-16 rounded-sm opacity-60" />
                     </td>
                     <td className="py-3 px-2">
-                      <Skeleton className="h-4 w-20 rounded-md" />
+                      <Skeleton className="h-4 w-20 rounded-sm" />
                     </td>
                     <td className="py-3 px-2 hidden md:table-cell">
-                      <Skeleton className="h-2.5 w-20 rounded-md" />
+                      <Skeleton className="h-2.5 w-20 rounded-sm" />
                     </td>
                     <td className="py-3 pl-2 text-right">
-                      <Skeleton className="h-6 w-20 ml-auto rounded-md" />
+                      <Skeleton className="h-6 w-20 ml-auto rounded-sm" />
                     </td>
                   </tr>
                 ))

@@ -52,7 +52,7 @@ export function CrudModal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${wide ? "max-w-220" : "max-w-135"} bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-[18px] shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]`}
+        className={`relative w-full ${wide ? "max-w-220" : "max-w-135"} bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-xl shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]`}
       >
         <div className="shrink-0 bg-white dark:bg-[#0f1729] border-b border-[#e8ebf0] dark:border-[#1f2a42] px-6 sm:px-7 pt-6 pb-4 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -70,7 +70,7 @@ export function CrudModal({
             disabled={loading}
             onClick={onClose}
             aria-label="Tutup"
-            className="w-8 h-8 rounded-[9px] border-0 bg-transparent text-[#64718a] hover:text-[#0f172a] dark:text-[#98a6c0] dark:hover:text-[#e8edf7] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] flex items-center justify-center cursor-pointer transition-colors shrink-0 disabled:opacity-50"
+            className="w-8 h-8 rounded-md border-0 bg-transparent text-[#64718a] hover:text-[#0f172a] dark:text-[#98a6c0] dark:hover:text-[#e8edf7] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] flex items-center justify-center cursor-pointer transition-colors shrink-0 disabled:opacity-50"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -93,7 +93,7 @@ export function CrudModal({
                 type="button"
                 disabled={loading}
                 onClick={onClose}
-                className="flex-1 h-[44px] rounded-[10px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors disabled:opacity-50"
+                className="flex-1 h-[44px] rounded-lg border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors disabled:opacity-50"
               >
                 Batal
               </button>
@@ -101,7 +101,7 @@ export function CrudModal({
                 type="submit"
                 disabled={loading}
                 aria-busy={loading || undefined}
-                className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors shadow-none disabled:opacity-60 inline-flex items-center justify-center"
+                className="flex-1 h-[44px] rounded-lg border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors shadow-none disabled:opacity-60 inline-flex items-center justify-center"
               >
                 <LoadingButtonContent loading={loading}>
                   {submitLabel}

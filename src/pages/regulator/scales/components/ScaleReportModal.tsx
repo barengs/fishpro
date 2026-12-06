@@ -71,7 +71,7 @@ export function ScaleReportModal({
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-4xl max-h-[92vh] bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-[18px] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-4xl max-h-[92vh] bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Action Header (Non-printable) */}
         <div className="flex items-center justify-between p-4 sm:px-6 border-b border-[#e8ebf0] dark:border-[#1f2a42] bg-[#f7f8fa]/70 dark:bg-[#0a101d]/40 print:hidden">
           <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export function ScaleReportModal({
               onClick={onDownloadCsv}
               disabled={downloadingCsv}
               aria-busy={downloadingCsv || undefined}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[9px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-xs font-semibold text-[#0f172a] dark:text-[#e8edf7] cursor-pointer transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-xs font-semibold text-[#0f172a] dark:text-[#e8edf7] cursor-pointer transition-colors disabled:opacity-50"
             >
               <LoadingButtonContent
                 loading={downloadingCsv}
@@ -100,7 +100,7 @@ export function ScaleReportModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[9px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md border-0 bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold cursor-pointer transition-colors"
             >
               <Printer size={14} />
               <span>Cetak / PDF</span>
@@ -108,7 +108,7 @@ export function ScaleReportModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-[9px] text-[#64718a] hover:text-[#0f172a] dark:text-[#98a6c0] dark:hover:text-[#e8edf7] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] cursor-pointer border-0 bg-transparent transition-colors ml-1"
+              className="w-8 h-8 flex items-center justify-center rounded-md text-[#64718a] hover:text-[#0f172a] dark:text-[#98a6c0] dark:hover:text-[#e8edf7] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] cursor-pointer border-0 bg-transparent transition-colors ml-1"
             >
               <X size={18} />
             </button>

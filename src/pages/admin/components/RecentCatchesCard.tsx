@@ -46,7 +46,7 @@ export function RecentCatchesCard({
   loading = false,
 }: RecentCatchesCardProps) {
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#e6e9ef] dark:border-[#1f2a42] rounded-2xl flex flex-col justify-between h-full shadow-subtle overflow-hidden">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#e6e9ef] dark:border-[#1f2a42] rounded-xl flex flex-col justify-between h-full shadow-subtle overflow-hidden">
       <div>
         <div className="p-5 sm:p-6 pb-2">
           <h2 className="text-[16px] font-bold text-ink dark:text-[#e8edf7] m-0 tracking-tight">
@@ -59,9 +59,9 @@ export function RecentCatchesCard({
 
         {loading ? (
           <div className="p-5 sm:px-6 space-y-3">
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-12 w-full rounded-lg" />
-            <Skeleton className="h-12 w-full rounded-lg" />
+            <Skeleton className="h-12 w-full rounded-md" />
+            <Skeleton className="h-12 w-full rounded-md" />
+            <Skeleton className="h-12 w-full rounded-md" />
           </div>
         ) : catches.length === 0 ? (
           <div className="px-5 sm:px-6 py-10 text-center text-[13px] text-[#94a0b8] border-t border-[#e6e9ef] dark:border-[#1f2a42] mt-2">
@@ -80,7 +80,7 @@ export function RecentCatchesCard({
                   className="py-3.5 flex items-center justify-between gap-3 first:border-t first:border-[#e6e9ef] dark:first:border-[#1f2a42]"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-8 h-8 rounded-lg bg-[#eaf1ff] dark:bg-[#14264d] text-[#2563eb] dark:text-[#5b94ff] grid place-items-center shrink-0">
+                    <span className="w-8 h-8 rounded-md bg-[#eaf1ff] dark:bg-[#14264d] text-[#2563eb] dark:text-[#5b94ff] grid place-items-center shrink-0">
                       <Fish size={15} strokeWidth={1.9} aria-hidden="true" />
                     </span>
                     <div className="min-w-0">

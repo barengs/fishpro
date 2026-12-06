@@ -36,7 +36,7 @@ export function StepShipReview({
       label: "Nomor Registrasi",
       icon: FileText,
       value: (
-        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 tracking-wide">
+        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 tracking-wide">
           {form.registration_number || "—"}
         </span>
       ),
@@ -46,7 +46,7 @@ export function StepShipReview({
       icon: Activity,
       value: (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${
             form.active
               ? "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50"
               : "bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50"
@@ -137,7 +137,7 @@ export function StepShipReview({
         </p>
       </div>
 
-      <div className="surface-card border border-slate-200/90 dark:border-fco-border-dark rounded-xl overflow-hidden shadow-2xs divide-y divide-slate-100 dark:divide-slate-800/80">
+      <div className="surface-card border border-slate-200/90 dark:border-fco-border-dark rounded-lg overflow-hidden shadow-2xs divide-y divide-slate-100 dark:divide-slate-800/80">
         {rows.map((row, idx) => (
           <div
             key={idx}

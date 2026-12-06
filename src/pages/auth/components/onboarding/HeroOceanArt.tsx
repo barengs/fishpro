@@ -18,6 +18,7 @@ export function HeroOceanArt() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const handleRef = useRef<IsometricDioramaHandle | null>(null);
   const isDarkRef = useRef<boolean>(isDark);
+  const stagesRef = useRef({ harbor: 0, lighthouse: 0, faq: 0 });
 
   const [webglReady, setWebglReady] = useState<boolean>(() => hasWebGLContext());
   const [stageState, setStageState] = useState<{
@@ -43,26 +44,39 @@ export function HeroOceanArt() {
     let cancelled = false;
     let instance: IsometricDioramaHandle | undefined;
 
+    const mountScene = (
+      mountFn: typeof import("./isometric/mountIsometricDiorama").mountIsometricDiorama,
+    ) => {
+      if (cancelled) return;
+      instance?.dispose();
+      instance = mountFn(canvas, () => setWebglReady(false), isDarkRef.current);
+      handleRef.current = instance;
+      instance.setScrollStage(
+        stagesRef.current.harbor,
+        stagesRef.current.lighthouse,
+        stagesRef.current.faq,
+      );
+    };
+
     import("./isometric/mountIsometricDiorama")
       .then(({ mountIsometricDiorama }) => {
-        if (cancelled) return;
-        instance = mountIsometricDiorama(
-          canvas,
-          () => setWebglReady(false),
-          isDarkRef.current,
-        );
-        handleRef.current = instance;
-        instance.setScrollStage(
-          stageState.harbor,
-          stageState.lighthouse,
-          stageState.faq,
-        );
+        mountScene(mountIsometricDiorama);
       })
       .catch(() => {
         if (!cancelled) {
           setWebglReady(false);
         }
       });
+
+    const onHmr = (ev: Event) => {
+      const mountFn = (ev as CustomEvent).detail;
+      if (!cancelled && typeof mountFn === "function") {
+        mountScene(mountFn);
+      }
+    };
+    if (import.meta.hot) {
+      window.addEventListener("fishpro:diorama-hmr", onHmr);
+    }
 
     const onResize = () => {
       instance?.resize(window.innerWidth, window.innerHeight);
@@ -72,10 +86,12 @@ export function HeroOceanArt() {
     return () => {
       cancelled = true;
       window.removeEventListener("resize", onResize);
+      if (import.meta.hot) {
+        window.removeEventListener("fishpro:diorama-hmr", onHmr);
+      }
       handleRef.current = null;
       instance?.dispose();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [webglReady]);
 
   useEffect(() => {
@@ -109,6 +125,7 @@ export function HeroOceanArt() {
         faq = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.65)));
       }
 
+      stagesRef.current = { harbor, lighthouse, faq };
       handleRef.current?.setScrollStage(harbor, lighthouse, faq);
 
       if (wrapRef.current) {

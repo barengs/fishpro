@@ -66,7 +66,7 @@ export function TemplateDropdown({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-[12px] text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
+        className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
       >
         <Download size={14} className="text-brand-600 dark:text-brand-400" aria-hidden="true" />
         <span>{label}</span>
@@ -82,7 +82,7 @@ export function TemplateDropdown({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-56 surface-card border dark:border-fco-border-dark rounded-xl shadow-xl p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 top-full mt-2 w-56 surface-card border dark:border-fco-border-dark rounded-lg shadow-xl p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="px-3 py-1.5 text-2xs font-bold text-soft uppercase tracking-wider border-b border-fco-border-subtle mb-1">
             Pilih Format Template
@@ -95,7 +95,7 @@ export function TemplateDropdown({
                 download={opt.filename}
                 onClick={(e) => handleDownload(e, opt)}
                 role="menuitem"
-                className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-strong hover:surface-page no-underline transition-colors cursor-pointer"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs sm:text-sm font-medium text-strong hover:surface-page no-underline transition-colors cursor-pointer"
               >
                 {opt.format === "csv" ? (
                   <FileText

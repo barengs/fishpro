@@ -104,7 +104,7 @@ export function MenusTab() {
       render: (r) => (
         <div className="flex items-center gap-2.5 min-w-0">
           {r.icon && iconMap[r.icon] && (
-            <span className="w-7 h-7 rounded-lg surface-inset flex items-center justify-center text-fco-blue shrink-0">
+            <span className="w-7 h-7 rounded-md surface-inset flex items-center justify-center text-fco-blue shrink-0">
               {iconMap[r.icon]}
             </span>
           )}
@@ -123,7 +123,7 @@ export function MenusTab() {
       flex: 2,
       hideOnMobile: true,
       render: (r) => (
-        <code className="text-xs bg-fco-blue-light/50 dark:bg-fco-blue/15 px-2 py-1 rounded-md text-fco-blue font-mono">
+        <code className="text-xs bg-fco-blue-light/50 dark:bg-fco-blue/15 px-2 py-1 rounded-sm text-fco-blue font-mono">
           {r.url || "—"}
         </code>
       ),

@@ -63,7 +63,7 @@ export function FormField({
 }
 
 export const inputCls =
-  "w-full h-[44px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-[10px] px-3.5 text-sm text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] focus:ring-2 focus:ring-[#2563eb]/15 transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
+  "w-full h-[44px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-lg px-3.5 text-sm text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] focus:ring-2 focus:ring-[#2563eb]/15 transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
 
 interface SegmentedControlProps<T extends string> {
   label: string;
@@ -104,7 +104,7 @@ export function SegmentedControl<T extends string>({
         )}
       </span>
       <div
-        className="grid grid-cols-2 gap-1 p-1 rounded-xl surface-inset border"
+        className="grid grid-cols-2 gap-1 p-1 rounded-lg surface-inset border"
         role="radiogroup"
         aria-label={label}
       >
@@ -117,7 +117,7 @@ export function SegmentedControl<T extends string>({
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(o.value)}
-              className={`h-11 rounded-lg text-sm font-semibold cursor-pointer border-none transition-all ${
+              className={`h-11 rounded-md text-sm font-semibold cursor-pointer border-none transition-all ${
                 selected
                   ? "bg-fco-blue text-white shadow-xs"
                   : "bg-transparent text-soft hover:text-strong"

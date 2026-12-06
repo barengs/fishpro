@@ -83,10 +83,10 @@ export function WppVerticalBarChart({
   const yTicks = [0, niceMax * 0.33, niceMax * 0.66, niceMax];
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl shadow-subtle flex flex-col justify-between h-full">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl shadow-subtle flex flex-col justify-between h-full">
       <div className="px-5 pt-5 pb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#7C5DFA] dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-md bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#7C5DFA] dark:text-indigo-400 flex items-center justify-center shrink-0">
             <Icon size={15} strokeWidth={2} aria-hidden="true" />
           </span>
           <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
@@ -108,7 +108,7 @@ export function WppVerticalBarChart({
       <div className="px-4 pb-4 pt-1 flex-1 flex items-center justify-center">
         {loading ? (
           <div className="w-full p-2">
-            <Skeleton className="h-[210px] w-full rounded-xl" />
+            <Skeleton className="h-[210px] w-full rounded-lg" />
           </div>
         ) : bars.length === 0 ? (
           <div className="py-16 text-center text-[13px] text-subtext dark:text-slate-400">
@@ -194,7 +194,7 @@ export function WppVerticalBarChart({
                 style={{
                   left: `${((hoverIdx + 0.5) / bars.length) * 82 + 12}%`,
                 }}
-                className="absolute top-2 -translate-x-1/2 pointer-events-none bg-[#0f172a] dark:bg-slate-100 text-white dark:text-slate-900 px-3 py-1.5 rounded-lg shadow-lg text-center whitespace-nowrap z-20"
+                className="absolute top-2 -translate-x-1/2 pointer-events-none bg-[#0f172a] dark:bg-slate-100 text-white dark:text-slate-900 px-3 py-1.5 rounded-md shadow-lg text-center whitespace-nowrap z-20"
               >
                 <div className="text-[11px] opacity-80 leading-tight">
                   {bars[hoverIdx].label}

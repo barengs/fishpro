@@ -57,7 +57,7 @@ function MenuFormContent({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-center gap-2 p-3 px-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20"
+          className="flex items-center gap-2 p-3 px-4 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20"
         >
           <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
@@ -122,7 +122,7 @@ function MenuFormContent({
           type="button"
           onClick={onClose}
           disabled={submitting}
-          className="flex-1 h-[44px] rounded-[10px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors"
+          className="flex-1 h-[44px] rounded-lg border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors"
         >
           Batal
         </button>
@@ -130,7 +130,7 @@ function MenuFormContent({
           type="submit"
           disabled={submitting}
           aria-busy={submitting || undefined}
-          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
+          className="flex-1 h-[44px] rounded-lg border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
         >
           <LoadingButtonContent loading={submitting}>
             {editingMenu ? "Perbarui Menu" : "Simpan Menu"}

@@ -45,7 +45,7 @@ export function IotDevicesPage() {
       flex: 3,
       render: (r) => (
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg surface-inset flex items-center justify-center text-fco-blue shrink-0">
+          <div className="w-8 h-8 rounded-md surface-inset flex items-center justify-center text-fco-blue shrink-0">
             <Cpu size={17} aria-hidden="true" />
           </div>
           <div className="min-w-0">

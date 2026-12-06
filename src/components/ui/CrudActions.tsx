@@ -20,7 +20,7 @@ export function CrudActions({
           onClick={onDetail}
           title="Lihat rincian"
           aria-label="Lihat rincian"
-          className="w-9 h-9 rounded-[9px] border-none bg-[#2563eb] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
+          className="w-9 h-9 rounded-md border-none bg-[#2563eb] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
         >
           <Eye size={16} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -31,7 +31,7 @@ export function CrudActions({
           onClick={onEdit}
           title="Ubah data"
           aria-label="Ubah data"
-          className="w-9 h-9 rounded-[9px] border-none bg-[#f59e0b] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
+          className="w-9 h-9 rounded-md border-none bg-[#f59e0b] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
         >
           <Pencil size={15} strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -42,7 +42,7 @@ export function CrudActions({
           onClick={onDelete}
           title="Hapus"
           aria-label="Hapus"
-          className="w-9 h-9 rounded-[9px] border-none bg-[#e11d48] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
+          className="w-9 h-9 rounded-md border-none bg-[#e11d48] hover:brightness-110 active:scale-95 text-white flex items-center justify-center cursor-pointer transition-all shadow-none"
         >
           <Trash2 size={15} strokeWidth={2.2} aria-hidden="true" />
         </button>

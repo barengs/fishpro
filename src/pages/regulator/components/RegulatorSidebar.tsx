@@ -162,7 +162,7 @@ export function RegulatorLayout() {
       searchPlaceholder="Cari audit / menu... (Ctrl+K)"
       renderNav={(onNavigate) => <RegulatorSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
-        <div className="flex items-center justify-between p-2 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
+        <div className="flex items-center justify-between p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
           <div className="min-w-0">
             <p className="text-[10px] font-medium text-subtext leading-none">
               Otoritas

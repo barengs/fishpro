@@ -56,7 +56,7 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
     <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-auto relative overflow-hidden flex flex-col w-84 max-w-[calc(100vw-2rem)] rounded-xl border backdrop-blur-md shadow-xl animate-[toastIn_0.22s_ease-out] ${cfg.container}`}
+      className={`pointer-events-auto relative overflow-hidden flex flex-col w-84 max-w-[calc(100vw-2rem)] rounded-lg border backdrop-blur-md shadow-xl animate-[toastIn_0.22s_ease-out] ${cfg.container}`}
       style={{ maxWidth: "calc(100vw - 2rem)" }}
     >
       <div className="flex items-start gap-3 p-3.5">
@@ -72,7 +72,7 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
           type="button"
           onClick={() => onDismiss(id)}
           aria-label="Tutup notifikasi"
-          className="p-1 -mr-1 -mt-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent"
+          className="p-1 -mr-1 -mt-1 rounded-md opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent"
         >
           <X size={15} aria-hidden="true" />
         </button>

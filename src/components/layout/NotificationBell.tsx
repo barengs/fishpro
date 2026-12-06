@@ -259,8 +259,8 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
         aria-expanded={open}
         className={`relative w-9 h-9 flex items-center justify-center text-charcoal dark:text-slate-300 transition-colors cursor-pointer shrink-0 ${
           bordered
-            ? "rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800"
-            : "rounded-xl border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800"
+            ? "rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-[#F3F4F6] dark:hover:bg-slate-800"
+            : "rounded-lg border-0 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800"
         }`}
       >
         <Bell size={16} strokeWidth={1.9} aria-hidden="true" />
@@ -277,7 +277,7 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-80 sm:w-[400px] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl shadow-popover z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 top-full mt-2 w-80 sm:w-[400px] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-xl shadow-popover z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Header */}
           <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-slate-800 flex items-center justify-between gap-2">
@@ -286,7 +286,7 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
                 Notifikasi
               </span>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-[#e11d48] dark:text-rose-300 tabular-nums">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-[#e11d48] dark:text-rose-300 tabular-nums">
                   {unreadCount} baru
                 </span>
               )}
@@ -332,7 +332,7 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari notifikasi..."
                 aria-label="Cari notifikasi"
-                className="w-full h-8 pl-8 pr-7 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900/80 text-[12px] text-ink dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#4F46E5] dark:focus:border-indigo-400"
+                className="w-full h-8 pl-8 pr-7 rounded-md border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-900/80 text-[12px] text-ink dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#4F46E5] dark:focus:border-indigo-400"
               />
               {searchQuery && (
                 <button
@@ -354,7 +354,7 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
                     key={tab.key}
                     type="button"
                     onClick={() => setFilterMode(tab.key)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11.5px] font-semibold border-0 cursor-pointer transition-colors ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11.5px] font-semibold border-0 cursor-pointer transition-colors ${
                       active
                         ? "bg-[#F1F5F9] dark:bg-slate-800 text-ink dark:text-white"
                         : "bg-transparent text-subtext dark:text-slate-400 hover:text-ink dark:hover:text-white"
@@ -425,7 +425,7 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
                     }`}
                   >
                     <span
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${iconStyle}`}
+                      className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${iconStyle}`}
                       aria-hidden="true"
                     >
                       <Icon size={15} strokeWidth={1.9} />
@@ -448,7 +448,7 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
                               onClick={(e) => handleMarkOneRead(e, item)}
                               title="Tandai sudah dibaca"
                               aria-label="Tandai sudah dibaca"
-                              className="w-6 h-6 rounded-md border-0 bg-indigo-50 dark:bg-indigo-500/20 text-[#4F46E5] dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 flex items-center justify-center cursor-pointer transition-colors"
+                              className="w-6 h-6 rounded-sm border-0 bg-indigo-50 dark:bg-indigo-500/20 text-[#4F46E5] dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 flex items-center justify-center cursor-pointer transition-colors"
                             >
                               <Check size={13} strokeWidth={2.4} aria-hidden="true" />
                             </button>
@@ -458,7 +458,7 @@ export function NotificationBell({ bordered = false }: NotificationBellProps) {
                             onClick={(e) => handleDeleteOne(e, item)}
                             title="Hapus notifikasi"
                             aria-label="Hapus notifikasi"
-                            className="w-6 h-6 rounded-md border-0 bg-transparent text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/20 dark:hover:text-rose-400 flex items-center justify-center cursor-pointer transition-colors"
+                            className="w-6 h-6 rounded-sm border-0 bg-transparent text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/20 dark:hover:text-rose-400 flex items-center justify-center cursor-pointer transition-colors"
                           >
                             <X size={13} strokeWidth={2.2} aria-hidden="true" />
                           </button>

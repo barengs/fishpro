@@ -240,7 +240,7 @@ export function ProfilePage() {
       {/* Two-Column Profile Layout matching DropX Admin */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Avatar Summary Card */}
-        <section className="lg:col-span-4 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl px-6 py-8 shadow-subtle flex flex-col items-center text-center">
+        <section className="lg:col-span-4 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl px-6 py-8 shadow-subtle flex flex-col items-center text-center">
           <div className="w-20 h-20 rounded-full bg-[#E0E7FF] dark:bg-indigo-500/20 text-[#4F46E5] dark:text-indigo-300 font-bold text-2xl flex items-center justify-center mb-4">
             {displayInfo.initials}
           </div>
@@ -259,7 +259,7 @@ export function ProfilePage() {
 
         {/* Right Form Card */}
         {activeTab === "profile" ? (
-          <section className="lg:col-span-8 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 shadow-subtle">
+          <section className="lg:col-span-8 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 shadow-subtle">
             <h3 className="m-0 text-[15px] font-bold text-ink dark:text-white mb-4">
               Data &amp; Informasi
             </h3>
@@ -397,7 +397,7 @@ export function ProfilePage() {
                   type="submit"
                   disabled={savingProfile}
                   aria-busy={savingProfile || undefined}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
                 >
                   <LoadingButtonContent loading={savingProfile} spinnerSize={15}>
                     <span>Simpan Perubahan</span>
@@ -407,7 +407,7 @@ export function ProfilePage() {
             </form>
           </section>
         ) : (
-          <section className="lg:col-span-8 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl p-5 sm:p-6 shadow-subtle">
+          <section className="lg:col-span-8 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 shadow-subtle">
             <h3 className="m-0 text-[15px] font-bold text-ink dark:text-white mb-4">
               Ganti Kata Sandi
             </h3>
@@ -452,7 +452,7 @@ export function ProfilePage() {
                   type="submit"
                   disabled={savingPwd}
                   aria-busy={savingPwd || undefined}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
                 >
                   <LoadingButtonContent loading={savingPwd} spinnerSize={15}>
                     <span>Simpan Kata Sandi</span>

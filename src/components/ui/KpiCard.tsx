@@ -140,7 +140,7 @@ export function KpiCard({
       {/* Main Value */}
       {loading ? (
         <div className="py-2 animate-pulse">
-          <div className="h-9 bg-white/20 rounded-lg w-28" />
+          <div className="h-9 bg-white/20 rounded-md w-28" />
         </div>
       ) : (
         <strong className="text-[34px] font-bold tracking-tight text-white my-2.5 leading-tight tabular-nums block">
@@ -192,7 +192,7 @@ export function KpiCard({
   };
 
   const containerClasses =
-    "relative rounded-[20px] p-[22px_24px] text-white flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 group min-h-[160px]";
+    "relative rounded-xl p-[22px_24px] text-white flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 group min-h-[160px]";
 
   if (href) {
     return (

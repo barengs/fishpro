@@ -245,11 +245,11 @@ export function PnbpChart({
   const labelStep = Math.max(1, Math.ceil((coords.length * 44) / plotWidth));
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl shadow-subtle overflow-hidden h-full flex flex-col justify-between">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl shadow-subtle overflow-hidden h-full flex flex-col justify-between">
       {/* Card Header */}
       <div className="px-5 pt-5 pb-1 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-md bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
             <TrendingUp size={15} strokeWidth={2} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex items-center gap-2 flex-wrap">
@@ -257,7 +257,7 @@ export function PnbpChart({
               {resolvedTitle}
             </h2>
             {compactHeader && (
-              <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 tabular-nums">
+              <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-md bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 tabular-nums">
                 {formatRupiah(totalAccumulated, true)}
               </span>
             )}
@@ -314,7 +314,7 @@ export function PnbpChart({
 
       {loading && displayPoints.length === 0 ? (
         <div className="p-5 sm:p-6">
-          <Skeleton className="h-[220px] w-full rounded-xl" />
+          <Skeleton className="h-[220px] w-full rounded-lg" />
         </div>
       ) : displayPoints.length === 0 ? (
         <div className="px-6 py-16 text-center text-[13px] text-[#94a0b8]">
@@ -501,7 +501,7 @@ export function PnbpChart({
                 top: `${Math.max(18, (currentHover.y / svgHeight) * 100)}%`,
                 transform: "translate(-50%, -125%)",
               }}
-              className="absolute pointer-events-none bg-[#0f172a] dark:bg-[#e8edf7] text-white dark:text-[#0f172a] px-3 py-1.5 rounded-xl text-center shadow-lg whitespace-nowrap z-20 transition-all duration-100"
+              className="absolute pointer-events-none bg-[#0f172a] dark:bg-[#e8edf7] text-white dark:text-[#0f172a] px-3 py-1.5 rounded-lg text-center shadow-lg whitespace-nowrap z-20 transition-all duration-100"
             >
               <small className="block opacity-75 text-[11px] leading-tight">
                 {currentHover.fullLabel} ·{" "}

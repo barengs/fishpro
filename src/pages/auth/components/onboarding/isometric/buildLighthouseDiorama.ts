@@ -74,10 +74,10 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   reg.lampBulbMats.push(beaconMat);
 
   // 1. Rocky Coastal Reef Island surrounded by undulating ocean
-  const reefGeo = new THREE.CylinderGeometry(5.6, 6.7, 0.85, 16);
+  const reefGeo = new THREE.CylinderGeometry(4.75, 5.5, 0.85, 20);
   const reef = new THREE.Mesh(reefGeo, rockMat);
   reef.position.set(0, 0.12, 0);
-  reef.scale.set(1.12, 1, 0.94);
+  reef.scale.set(1.05, 1, 0.92);
   reef.castShadow = true;
   reef.receiveShadow = true;
   root.add(reef);
@@ -96,13 +96,13 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   terrace.receiveShadow = true;
   root.add(terrace);
 
-  // Accent coastal boulders around the base
+  // Accent coastal boulders tucked along non-berthing shorelines
   const boulderGeo = new THREE.DodecahedronGeometry(0.95, 1);
   [
-    [-4.3, 0.35, 2.2, 1.15],
-    [-3.4, 0.28, -3.1, 0.92],
-    [4.4, 0.32, 1.4, 1.0],
-    [3.8, 0.25, -2.9, 0.8],
+    [-1.55, 0.26, 3.65, 0.86],
+    [-3.35, 0.28, -2.95, 0.88],
+    [4.15, 0.3, 1.35, 0.95],
+    [3.65, 0.25, -2.75, 0.78],
   ].forEach(([x, y, z, s]) => {
     const b = new THREE.Mesh(boulderGeo, rockMat);
     b.position.set(x, y, z);
@@ -250,24 +250,56 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   beamLeft.rotation.z = -0.18;
   beamPivot.add(beamLeft);
 
-  // 5. Small Supply Pier & Moored Keeper Patrol Boat in Wavy Sea
-  const miniPierGeo = new RoundedBoxGeometry(2.8, 0.35, 1.35, 3, 0.08);
+  // 5. Cantilevered Supply Pier & Cleanly Berthed Patrol Boat in Deep Water
+  const miniPierGeo = new RoundedBoxGeometry(2.95, 0.28, 1.4, 3, 0.07);
   const miniPier = new THREE.Mesh(miniPierGeo, timberMat);
-  miniPier.position.set(-4.3, 0.72, 1.15);
+  miniPier.position.set(-5.05, 0.82, 0.85);
   miniPier.castShadow = true;
   miniPier.receiveShadow = true;
   root.add(miniPier);
 
+  const pierPilingGeo = new THREE.CylinderGeometry(0.11, 0.12, 1.15, 10);
+  [
+    [-5.35, 0.3],
+    [-5.35, 1.4],
+    [-6.3, 0.3],
+    [-6.3, 1.4],
+  ].forEach(([px, pz]) => {
+    const piling = new THREE.Mesh(pierPilingGeo, slateMat);
+    piling.position.set(px, 0.22, pz);
+    piling.castShadow = true;
+    root.add(piling);
+  });
+
+  const pierBollardGeo = new THREE.CylinderGeometry(0.08, 0.105, 0.24, 10);
+  const bollardPosA = new THREE.Vector3(-6.28, 1.1, 0.34);
+  const bollardPosB = new THREE.Vector3(-6.28, 1.1, 1.36);
+  [bollardPosA, bollardPosB].forEach((pos) => {
+    const bollard = new THREE.Mesh(pierBollardGeo, slateMat);
+    bollard.position.set(pos.x, 1.06, pos.z);
+    bollard.castShadow = true;
+    root.add(bollard);
+  });
+
+  const pierFenderGeo = new RoundedBoxGeometry(0.16, 0.22, 0.42, 2, 0.04);
+  [0.48, 1.22].forEach((fz) => {
+    const fender = new THREE.Mesh(pierFenderGeo, slateMat);
+    fender.position.set(-6.58, 0.72, fz);
+    fender.castShadow = true;
+    root.add(fender);
+  });
+
+  const boatPos = new THREE.Vector3(-7.62, 0, 0.85);
   const keeperBoat = new THREE.Group();
-  keeperBoat.position.set(-6.1, 0, 2.35);
-  keeperBoat.rotation.y = -Math.PI * 0.18;
+  keeperBoat.position.copy(boatPos);
+  keeperBoat.rotation.y = 0;
   root.add(keeperBoat);
 
-  const boatHullGeo = new THREE.ExtrudeGeometry(createHullShape(4.4, 1.75), {
-    depth: 0.6,
+  const boatHullGeo = new THREE.ExtrudeGeometry(createHullShape(3.5, 1.48), {
+    depth: 0.52,
     bevelEnabled: true,
-    bevelThickness: 0.09,
-    bevelSize: 0.09,
+    bevelThickness: 0.07,
+    bevelSize: 0.07,
     bevelSegments: 3,
     curveSegments: 14,
   });
@@ -277,11 +309,70 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   boatHull.castShadow = true;
   keeperBoat.add(boatHull);
 
-  const boatCabGeo = new RoundedBoxGeometry(0.95, 0.68, 1.05, 3, 0.14);
+  const boatRimGeo = new THREE.ExtrudeGeometry(createHullShape(3.34, 1.34), {
+    depth: 0.13,
+    bevelEnabled: true,
+    bevelThickness: 0.035,
+    bevelSize: 0.035,
+    bevelSegments: 3,
+    curveSegments: 14,
+  });
+  boatRimGeo.rotateX(-Math.PI / 2);
+  const boatRim = new THREE.Mesh(boatRimGeo, whiteMat);
+  boatRim.position.y = 0.48;
+  boatRim.castShadow = true;
+  keeperBoat.add(boatRim);
+
+  const boatCabGeo = new RoundedBoxGeometry(0.86, 0.68, 0.94, 3, 0.12);
   const boatCab = new THREE.Mesh(boatCabGeo, whiteMat);
-  boatCab.position.set(0, 0.75, 0.3);
+  boatCab.position.set(0, 0.88, 0.28);
   boatCab.castShadow = true;
   keeperBoat.add(boatCab);
+
+  const boatWinGeo = new RoundedBoxGeometry(0.9, 0.18, 0.97, 2, 0.05);
+  const boatWin = new THREE.Mesh(boatWinGeo, windowMat);
+  boatWin.position.set(0, 0.98, 0.28);
+  keeperBoat.add(boatWin);
+
+  const boatMastGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.36, 8);
+  const boatMast = new THREE.Mesh(boatMastGeo, slateMat);
+  boatMast.position.set(0, 1.38, 0.28);
+  keeperBoat.add(boatMast);
+
+  const boatSupplyGeo = new RoundedBoxGeometry(0.46, 0.26, 0.38, 2, 0.05);
+  const boatSupply = new THREE.Mesh(boatSupplyGeo, slateMat);
+  boatSupply.position.set(0.04, 0.72, -0.62);
+  boatSupply.castShadow = true;
+  keeperBoat.add(boatSupply);
+
+  const ropeGeo = new THREE.CylinderGeometry(0.025, 0.025, 1, 6);
+  const ropeA = new THREE.Mesh(ropeGeo, slateMat);
+  const ropeB = new THREE.Mesh(ropeGeo, slateMat);
+  root.add(ropeA, ropeB);
+
+  const cleatLocalA = new THREE.Vector3(0.6, 0.64, -0.52);
+  const cleatLocalB = new THREE.Vector3(0.6, 0.64, 0.52);
+  const upAxis = new THREE.Vector3(0, 1, 0);
+  const tmpCleatWorld = new THREE.Vector3();
+  const tmpRopeDir = new THREE.Vector3();
+  const syncMooringRope = (ropeMesh: THREE.Mesh, from: THREE.Vector3, cleatLocal: THREE.Vector3) => {
+    const rz = keeperBoat.rotation.z;
+    const cosZ = Math.cos(rz);
+    const sinZ = Math.sin(rz);
+    tmpCleatWorld.set(
+      keeperBoat.position.x + cleatLocal.x * cosZ - cleatLocal.y * sinZ,
+      keeperBoat.position.y + cleatLocal.x * sinZ + cleatLocal.y * cosZ,
+      keeperBoat.position.z + cleatLocal.z,
+    );
+    tmpRopeDir.subVectors(tmpCleatWorld, from);
+    const dist = tmpRopeDir.length();
+    if (dist < 1e-4) return;
+    ropeMesh.position.addVectors(from, tmpCleatWorld).multiplyScalar(0.5);
+    ropeMesh.scale.set(1, dist, 1);
+    ropeMesh.quaternion.setFromUnitVectors(upAxis, tmpRopeDir.divideScalar(dist));
+  };
+  syncMooringRope(ropeA, bollardPosA, cleatLocalA);
+  syncMooringRope(ropeB, bollardPosB, cleatLocalB);
 
   // Lighthouse Keeper + Coastal Shrubs
   const keeper = buildCrewFigure(reg, "#1e3a8a", "#f8fafc");
@@ -333,8 +424,16 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
     rodGeo,
     beamConeGeo,
     miniPierGeo,
+    pierPilingGeo,
+    pierBollardGeo,
+    pierFenderGeo,
     boatHullGeo,
+    boatRimGeo,
     boatCabGeo,
+    boatWinGeo,
+    boatMastGeo,
+    boatSupplyGeo,
+    ropeGeo,
     shrubGeo,
     quoteGeo,
   );
@@ -362,11 +461,13 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
       beamPivot.rotation.y = elapsed * 0.52;
       keeperBoat.position.y =
         sampleOceanWaveHeight(
-          LIGHTHOUSE_HUB_ORIGIN.x - 6.1,
-          LIGHTHOUSE_HUB_ORIGIN.z + 2.35,
+          LIGHTHOUSE_HUB_ORIGIN.x + boatPos.x,
+          LIGHTHOUSE_HUB_ORIGIN.z + boatPos.z,
           elapsed,
         ) * 0.7;
       keeperBoat.rotation.z = Math.sin(elapsed * 1.1) * 0.03;
+      syncMooringRope(ropeA, bollardPosA, cleatLocalA);
+      syncMooringRope(ropeB, bollardPosB, cleatLocalB);
       quoteMesh.position.y =
         0.54 +
         sampleOceanWaveHeight(

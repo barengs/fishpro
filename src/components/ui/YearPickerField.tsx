@@ -94,7 +94,7 @@ export function YearPickerField({
               onChange(digits);
             }}
             placeholder={placeholder}
-            className="w-full h-[44px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-[10px] pl-3.5 pr-16 text-sm text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] focus:ring-2 focus:ring-[#2563eb]/15 transition-colors disabled:opacity-60 disabled:cursor-not-allowed tabular-nums"
+            className="w-full h-[44px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-lg pl-3.5 pr-16 text-sm text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] focus:ring-2 focus:ring-[#2563eb]/15 transition-colors disabled:opacity-60 disabled:cursor-not-allowed tabular-nums"
           />
 
           <div className="absolute right-2 flex items-center gap-1">
@@ -103,7 +103,7 @@ export function YearPickerField({
                 type="button"
                 aria-label="Hapus tahun"
                 onClick={() => onChange("")}
-                className="w-7 h-7 rounded-md flex items-center justify-center text-[#64718a] hover:text-[#0f172a] dark:text-slate-400 dark:hover:text-white hover:bg-[#f1f4f9] dark:hover:bg-slate-800 border-0 bg-transparent cursor-pointer transition-colors"
+                className="w-7 h-7 rounded-sm flex items-center justify-center text-[#64718a] hover:text-[#0f172a] dark:text-slate-400 dark:hover:text-white hover:bg-[#f1f4f9] dark:hover:bg-slate-800 border-0 bg-transparent cursor-pointer transition-colors"
               >
                 <X size={14} aria-hidden="true" />
               </button>
@@ -114,7 +114,7 @@ export function YearPickerField({
               aria-label="Buka kalender tahun"
               aria-expanded={open}
               onClick={togglePopover}
-              className="w-7 h-7 rounded-md flex items-center justify-center text-[#2563eb] dark:text-[#5b94ff] hover:bg-[#eff6ff] dark:hover:bg-slate-800 border-0 bg-transparent cursor-pointer transition-colors"
+              className="w-7 h-7 rounded-sm flex items-center justify-center text-[#2563eb] dark:text-[#5b94ff] hover:bg-[#eff6ff] dark:hover:bg-slate-800 border-0 bg-transparent cursor-pointer transition-colors"
             >
               <Calendar size={16} aria-hidden="true" />
             </button>
@@ -129,7 +129,7 @@ export function YearPickerField({
               role="dialog"
               aria-label={`Kalender pemilihan ${label}`}
               style={popoverStyle}
-              className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-xl shadow-popover p-3 overflow-y-auto"
+              className="bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-lg shadow-popover p-3 overflow-y-auto"
             >
               <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-[#F1F5F9] dark:border-slate-800">
                 <button
@@ -137,7 +137,7 @@ export function YearPickerField({
                   disabled={!canPrev}
                   aria-label="Rentang tahun sebelumnya"
                   onClick={() => setPageStart((s) => s - 12)}
-                  className="w-7 h-7 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] disabled:opacity-40 flex items-center justify-center text-ink dark:text-white cursor-pointer"
+                  className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] disabled:opacity-40 flex items-center justify-center text-ink dark:text-white cursor-pointer"
                 >
                   <ChevronLeft size={14} aria-hidden="true" />
                 </button>
@@ -149,7 +149,7 @@ export function YearPickerField({
                   disabled={!canNext}
                   aria-label="Rentang tahun berikutnya"
                   onClick={() => setPageStart((s) => s + 12)}
-                  className="w-7 h-7 rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] disabled:opacity-40 flex items-center justify-center text-ink dark:text-white cursor-pointer"
+                  className="w-7 h-7 rounded-md border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#F3F4F6] disabled:opacity-40 flex items-center justify-center text-ink dark:text-white cursor-pointer"
                 >
                   <ChevronRight size={14} aria-hidden="true" />
                 </button>
@@ -170,7 +170,7 @@ export function YearPickerField({
                         onChange(String(yr));
                         setOpen(false);
                       }}
-                      className={`h-9 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer border ${
+                      className={`h-9 rounded-md text-xs font-semibold tabular-nums transition-colors cursor-pointer border ${
                         isSelected
                           ? "bg-[#2563eb] text-white border-[#2563eb]"
                           : isCurrent

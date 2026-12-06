@@ -54,7 +54,7 @@ export function DetailModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-[540px] bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-[18px] shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-[540px] bg-white dark:bg-[#0f1729] border border-[#e8ebf0] dark:border-[#1f2a42] rounded-xl shadow-2xl z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]"
       >
         {/* Clean, Focused Header */}
         <div className="px-6 sm:px-7 pt-6 pb-4 border-b border-[#e8ebf0] dark:border-[#1f2a42] flex items-start justify-between gap-4 shrink-0">
@@ -76,7 +76,7 @@ export function DetailModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup detail"
-            className="w-8 h-8 rounded-[9px] border-0 bg-transparent text-[#64718a] hover:text-[#0f172a] dark:text-[#98a6c0] dark:hover:text-[#e8edf7] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-md border-0 bg-transparent text-[#64718a] hover:text-[#0f172a] dark:text-[#98a6c0] dark:hover:text-[#e8edf7] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X size={18} aria-hidden="true" />
           </button>

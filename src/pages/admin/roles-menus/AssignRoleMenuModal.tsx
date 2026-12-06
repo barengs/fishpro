@@ -84,7 +84,7 @@ export function AssignRoleMenuModal({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-center gap-2 p-3 px-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold mb-3 border border-red-200 dark:border-red-500/20"
+          className="flex items-center gap-2 p-3 px-4 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold mb-3 border border-red-200 dark:border-red-500/20"
         >
           <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
@@ -92,7 +92,7 @@ export function AssignRoleMenuModal({
       )}
 
       {menus.length === 0 && (
-        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2.5 mb-3">
+        <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-900 dark:text-amber-200 text-xs flex items-center gap-2.5 mb-3">
           <AlertTriangle
             size={16}
             className="text-amber-600 dark:text-amber-400 shrink-0"
@@ -231,7 +231,7 @@ export function AssignRoleMenuModal({
             return (
               <label
                 key={item.key}
-                className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+                className={`flex items-start gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                   checked
                     ? "border-fco-blue bg-fco-blue-light/40 dark:bg-fco-blue/10 shadow-2xs"
                     : "border-fco-border dark:border-fco-border-dark surface-card hover:surface-page"

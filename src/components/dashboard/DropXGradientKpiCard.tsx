@@ -51,7 +51,7 @@ export function DropXGradientKpiCard({
 }: DropXGradientKpiCardProps) {
   const style = TONE_STYLES[tone];
   const baseClassName =
-    "relative overflow-hidden rounded-2xl p-5 text-white no-underline flex flex-col justify-between min-h-[126px] transition-all duration-200 hover:-translate-y-0.5 group";
+    "relative overflow-hidden rounded-xl p-5 text-white no-underline flex flex-col justify-between min-h-[126px] transition-all duration-200 hover:-translate-y-0.5 group";
 
   const innerContent = (
     <>
@@ -71,7 +71,7 @@ export function DropXGradientKpiCard({
         </span>
         <span
           aria-hidden="true"
-          className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-white shrink-0 backdrop-blur-[2px]"
+          className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center text-white shrink-0 backdrop-blur-[2px]"
         >
           <Icon size={17} strokeWidth={2} />
         </span>
@@ -79,7 +79,7 @@ export function DropXGradientKpiCard({
 
       <div className="relative z-10 mt-2">
         {loading ? (
-          <div className="h-8 w-28 rounded-lg bg-white/25 animate-pulse my-1" />
+          <div className="h-8 w-28 rounded-md bg-white/25 animate-pulse my-1" />
         ) : (
           <div className="text-[26px] sm:text-[28px] font-extrabold tracking-tight leading-tight tabular-nums text-white">
             {value}

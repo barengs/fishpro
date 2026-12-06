@@ -83,7 +83,7 @@ export function MobileTopbar({
             onClick={onToggle}
             aria-label={open ? "Tutup menu" : "Buka menu"}
             aria-expanded={open}
-            className="w-10 h-10 rounded-fco border border-fco-border dark:border-fco-border-dark surface-card hover:surface-page text-soft hover:text-strong dark:text-fco-muted-dark dark:hover:text-fco-text-dark flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+            className="w-10 h-10 rounded-md border border-fco-border dark:border-fco-border-dark surface-card hover:surface-page text-soft hover:text-strong dark:text-fco-muted-dark dark:hover:text-fco-text-dark flex items-center justify-center cursor-pointer shrink-0 transition-colors"
           >
             <Menu size={20} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -97,10 +97,10 @@ export function MobileTopbar({
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
                 aria-label="Menu akun"
-                className="flex items-center gap-1.5 p-1 rounded-full border-none bg-transparent hover:surface-page cursor-pointer transition-colors"
+                className="flex items-center gap-1.5 p-1 rounded-md border-none bg-transparent hover:surface-page cursor-pointer transition-colors"
               >
                 <span
-                  className="w-9 h-9 rounded-full text-white text-fco-sm font-bold flex items-center justify-center shrink-0"
+                  className="w-9 h-9 rounded-sm text-white text-fco-sm font-bold flex items-center justify-center shrink-0"
                   style={{ backgroundColor: profile.avatarBg ?? "#1A56DB" }}
                 >
                   {profile.initials}
@@ -114,7 +114,7 @@ export function MobileTopbar({
               {accountOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full mt-2 w-56 surface-card border rounded-xl shadow-lg p-1.5 z-50"
+                  className="absolute right-0 top-full mt-2 w-56 surface-card border rounded-lg shadow-lg p-1.5 z-50"
                 >
                   <div className="px-3 py-2 border-b border-fco-border-subtle mb-1">
                     <div className="text-sm font-semibold tracking-tight text-strong truncate">
@@ -128,7 +128,7 @@ export function MobileTopbar({
                     href="#profil"
                     role="menuitem"
                     onClick={() => setAccountOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-strong hover:surface-page no-underline transition-colors"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-strong hover:surface-page no-underline transition-colors"
                   >
                     <User size={16} className="text-soft" aria-hidden="true" />
                     Profil saya
@@ -139,7 +139,7 @@ export function MobileTopbar({
                       role="menuitem"
                       disabled={isLoggingOut}
                       onClick={handleLogoutClick}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 border-none bg-transparent cursor-pointer transition-colors text-left disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 border-none bg-transparent cursor-pointer transition-colors text-left disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {isLoggingOut ? (
                         <Loader2
@@ -188,7 +188,7 @@ export function MobileTopbar({
               type="button"
               onClick={onClose}
               aria-label="Tutup menu"
-              className="ml-auto w-9 h-9 rounded-fco border border-fco-border dark:border-fco-border-dark surface-card flex items-center justify-center cursor-pointer hover:surface-page transition-colors shrink-0 text-soft hover:text-strong dark:text-fco-muted-dark dark:hover:text-fco-text-dark"
+              className="ml-auto w-9 h-9 rounded-md border border-fco-border dark:border-fco-border-dark surface-card flex items-center justify-center cursor-pointer hover:surface-page transition-colors shrink-0 text-soft hover:text-strong dark:text-fco-muted-dark dark:hover:text-fco-text-dark"
             >
               <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>

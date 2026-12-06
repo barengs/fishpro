@@ -139,7 +139,7 @@ export function AdminUserModal({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-center gap-2 p-3.5 px-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold mb-4 border border-red-200 dark:border-red-500/20"
+          className="flex items-center gap-2 p-3.5 px-4 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold mb-4 border border-red-200 dark:border-red-500/20"
         >
           <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
@@ -151,11 +151,11 @@ export function AdminUserModal({
         <label className="block text-xs font-bold text-soft uppercase tracking-wider mb-2">
           Pilih Peran Akun yang Didaftarkan
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 surface-inset border dark:border-fco-border-dark rounded-xl">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 surface-inset border dark:border-fco-border-dark rounded-lg">
           <button
             type="button"
             onClick={() => handleTypeSelect("staff")}
-            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
+            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-md text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
               userRegisterType === "staff"
                 ? "bg-fco-blue text-white shadow-xs"
                 : "bg-transparent text-soft hover:text-strong hover:surface-page"
@@ -167,7 +167,7 @@ export function AdminUserModal({
           <button
             type="button"
             onClick={() => handleTypeSelect("superadmin")}
-            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
+            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-md text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
               userRegisterType === "superadmin"
                 ? "bg-fco-blue text-white shadow-xs"
                 : "bg-transparent text-soft hover:text-strong hover:surface-page"
@@ -179,7 +179,7 @@ export function AdminUserModal({
           <button
             type="button"
             onClick={() => handleTypeSelect("regulator")}
-            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
+            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-md text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
               userRegisterType === "regulator"
                 ? "bg-fco-blue text-white shadow-xs"
                 : "bg-transparent text-soft hover:text-strong hover:surface-page"

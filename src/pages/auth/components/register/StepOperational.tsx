@@ -27,7 +27,7 @@ interface StepOperationalProps {
 }
 
 const inputCls =
-  "w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-xl pl-10 pr-3.5 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft";
+  "w-full h-11 border-2 border-fco-border dark:border-fco-border-dark rounded-lg pl-10 pr-3.5 text-sm field-input focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15 transition-all surface-card text-strong placeholder:text-soft";
 const labelCls = "block text-sm font-semibold text-strong mb-1.5";
 
 export function StepOperational({

@@ -108,9 +108,9 @@ export function RoleBadge({
     variant === "solid" ? config.solidClass : config.subtleClass;
 
   const sizeClasses: Record<"sm" | "md" | "lg", string> = {
-    sm: "min-w-[70px] h-6 px-2.5 text-[11px] font-bold rounded-md gap-1.5 justify-center text-center shadow-2xs",
-    md: "min-w-[84px] h-7 px-3.5 text-xs font-bold rounded-md gap-1.5 justify-center text-center shadow-2xs",
-    lg: "min-w-[100px] h-8 px-4 text-sm font-bold rounded-lg gap-2 justify-center text-center shadow-xs",
+    sm: "min-w-[70px] h-6 px-2.5 text-[11px] font-bold rounded-sm gap-1.5 justify-center text-center shadow-2xs",
+    md: "min-w-[84px] h-7 px-3.5 text-xs font-bold rounded-sm gap-1.5 justify-center text-center shadow-2xs",
+    lg: "min-w-[100px] h-8 px-4 text-sm font-bold rounded-md gap-2 justify-center text-center shadow-xs",
   };
 
   const iconSizes: Record<"sm" | "md" | "lg", number> = {

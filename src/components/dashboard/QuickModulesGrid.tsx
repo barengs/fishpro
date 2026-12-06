@@ -23,7 +23,7 @@ export function QuickModulesGrid({
   columnsClass = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
 }: QuickModulesGridProps) {
   const tileClass =
-    "bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-4 flex flex-col items-center text-center no-underline transition-all duration-150 hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-500/50 shadow-subtle group cursor-pointer";
+    "bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-lg p-4 flex flex-col items-center text-center no-underline transition-all duration-150 hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-500/50 shadow-subtle group cursor-pointer";
 
   return (
     <div className={`grid ${columnsClass} gap-3.5`}>
@@ -31,7 +31,7 @@ export function QuickModulesGrid({
         const body = (
           <>
             <span
-              className={`w-9 h-9 rounded-lg flex items-center justify-center mb-2.5 transition-transform duration-150 group-hover:scale-105 ${m.iconBg}`}
+              className={`w-9 h-9 rounded-md flex items-center justify-center mb-2.5 transition-transform duration-150 group-hover:scale-105 ${m.iconBg}`}
               aria-hidden="true"
             >
               <m.Icon size={17} strokeWidth={1.9} />

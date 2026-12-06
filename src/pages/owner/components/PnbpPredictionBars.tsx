@@ -79,10 +79,10 @@ export function PnbpPredictionBars() {
   const yTicks = [0, niceMax * 0.5, niceMax];
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-2xl shadow-subtle flex flex-col justify-between h-full">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl shadow-subtle flex flex-col justify-between h-full">
       <div className="px-5 pt-5 pb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#7C5DFA] dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-md bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#7C5DFA] dark:text-indigo-400 flex items-center justify-center shrink-0">
             <BarChart3 size={15} strokeWidth={2} aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -96,7 +96,7 @@ export function PnbpPredictionBars() {
         </div>
 
         {summaryTotal > 0 && (
-          <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 tabular-nums shrink-0">
+          <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-md bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 tabular-nums shrink-0">
             {formatRupiah(summaryTotal, true)}
           </span>
         )}
@@ -105,10 +105,10 @@ export function PnbpPredictionBars() {
       <div className="px-5 pb-5 pt-1 flex-1 flex flex-col justify-between gap-3">
         {loading ? (
           <div className="py-2">
-            <Skeleton className="h-[190px] w-full rounded-xl" />
+            <Skeleton className="h-[190px] w-full rounded-lg" />
           </div>
         ) : bars.length === 0 ? (
-          <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-2 border border-dashed border-[#E5E7EB] dark:border-slate-800 bg-[#F9FAFB] dark:bg-slate-800/40 rounded-xl">
+          <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-2 border border-dashed border-[#E5E7EB] dark:border-slate-800 bg-[#F9FAFB] dark:bg-slate-800/40 rounded-lg">
             <BarChart3 size={18} className="text-subtext" />
             <p className="m-0 text-xs text-subtext dark:text-slate-400 leading-relaxed max-w-xs">
               Belum ada proyeksi PNBP yang tersedia. Grafik muncul otomatis setelah riwayat penimbangan tercatat.
@@ -199,7 +199,7 @@ export function PnbpPredictionBars() {
                   style={{
                     left: `${((hoverIdx + 0.5) / bars.length) * 80 + 14}%`,
                   }}
-                  className="absolute top-2 -translate-x-1/2 pointer-events-none bg-[#0f172a] dark:bg-slate-100 text-white dark:text-slate-900 px-3 py-1.5 rounded-lg shadow-lg text-center whitespace-nowrap z-20"
+                  className="absolute top-2 -translate-x-1/2 pointer-events-none bg-[#0f172a] dark:bg-slate-100 text-white dark:text-slate-900 px-3 py-1.5 rounded-md shadow-lg text-center whitespace-nowrap z-20"
                 >
                   <div className="text-[11px] opacity-80 leading-tight">
                     {bars[hoverIdx].label} ·{" "}
