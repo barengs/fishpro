@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { AlertCircle, Ship as ShipIcon } from "lucide-react";
 import { CrudModal } from "../../../components/modals";
-import { LoadingButtonContent, SelectField, TextField, TextareaField } from "../../../components/ui";
+import {
+  LoadingButtonContent,
+  SelectField,
+  TextField,
+  TextareaField,
+  YearPickerField,
+} from "../../../components/ui";
 import { type Ship } from "../../../services/ships";
 
 interface ManualQuotaModalProps {
@@ -41,9 +47,9 @@ function ManualQuotaFormContent({
   const [year, setYear] = useState(() => {
     const q = ship?.current_year_quota;
     if (q && typeof q === "object" && q.year) {
-      return Number(q.year);
+      return String(q.year);
     }
-    return 2026;
+    return String(new Date().getFullYear());
   });
 
   const [newQuota, setNewQuota] = useState(() => {
@@ -71,7 +77,7 @@ function ManualQuotaFormContent({
     const q = target?.current_year_quota;
     if (q && typeof q === "object" && q.total_quota) {
       setNewQuota(String(q.total_quota));
-      if (q.year) setYear(Number(q.year));
+      if (q.year) setYear(String(q.year));
     } else {
       setNewQuota("");
     }
@@ -198,14 +204,15 @@ function ManualQuotaFormContent({
 
       {/* Form Inputs: Tahun & Kuota Baru */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <TextField
+        <YearPickerField
           label="Tahun Kuota"
           id="man-yr"
-          type="number"
           required
           disabled={submitting}
+          minYear={2020}
+          maxYear={new Date().getFullYear() + 5}
           value={year}
-          onChange={(e) => setYear(Number(e.target.value))}
+          onChange={setYear}
         />
 
         <TextField

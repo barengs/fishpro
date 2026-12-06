@@ -6,6 +6,7 @@ import {
   AlertBanner,
   SelectField,
   TextField,
+  YearPickerField,
 } from "../../../components/ui";
 import { PageToolbar } from "../../../components/layout";
 import { CrudModal, DetailModal } from "../../../components/modals";
@@ -243,7 +244,7 @@ export function ShipQuotaTab() {
                 closeDetail();
                 handleOpenAdjust(target);
               }}
-              className="h-9 px-3.5 rounded-xs border border-fco-border-subtle surface-inset hover:surface-page text-xs font-semibold text-fco-blue cursor-pointer transition-colors"
+              className="h-9 px-3.5 rounded-lg border border-fco-border-subtle surface-inset hover:surface-page text-xs font-semibold text-fco-blue cursor-pointer transition-colors"
             >
               Sesuaikan Kuota
             </button>
@@ -350,14 +351,15 @@ export function ShipQuotaTab() {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <TextField
+            <YearPickerField
               label="Tahun Kuota"
               id="qk-year"
-              type="number"
               required
               disabled={submitting}
+              minYear={2020}
+              maxYear={new Date().getFullYear() + 5}
               value={form.year}
-              onChange={(e) => setForm({ ...form, year: e.target.value })}
+              onChange={(nextYear) => setForm({ ...form, year: nextYear })}
             />
 
             <TextField

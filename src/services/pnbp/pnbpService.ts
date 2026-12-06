@@ -22,9 +22,10 @@ export const pnbpService = {
   /**
    * GET /api/catches/pnbp/latest-predictions/ - Dapatkan hasil prediksi PNBP terakhir
    */
-  async getLatestPredictions(): Promise<PnbpLatestPredictionsResponse> {
-    return apiClient<PnbpLatestPredictionsResponse>(
+  async getLatestPredictions(): Promise<PnbpLatestPredictionsResponse | null> {
+    return apiClient<PnbpLatestPredictionsResponse | null>(
       API_ENDPOINTS.CATCHES.PNBP_LATEST_PREDICTIONS,
+      { silentStatusCodes: [404] },
     );
   },
 
@@ -37,7 +38,8 @@ export const pnbpService = {
   ): Promise<{
     status: string;
     message: string;
-    predictions: unknown;
+    data?: unknown;
+    predictions?: unknown;
   }> {
     return apiClient(API_ENDPOINTS.CATCHES.PNBP_PREDICT, {
       method: "POST",
