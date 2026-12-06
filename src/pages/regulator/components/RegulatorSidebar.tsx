@@ -163,16 +163,13 @@ export function RegulatorLayout() {
       renderNav={(onNavigate) => <RegulatorSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
         <div className="flex items-center justify-between p-2 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <div className="min-w-0">
-              <p className="text-[10px] font-medium text-subtext leading-none">
-                Otoritas
-              </p>
-              <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
-                Pengawasan KKP
-              </p>
-            </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-medium text-subtext leading-none">
+              Otoritas
+            </p>
+            <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
+              Pengawasan KKP
+            </p>
           </div>
           <span className="text-[9.5px] font-mono text-subtext px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700">
             v1.0.0

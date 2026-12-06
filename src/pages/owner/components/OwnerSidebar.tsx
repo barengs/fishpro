@@ -113,21 +113,18 @@ export function OwnerLayout() {
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <OwnerSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
-        <div className="flex items-center justify-between p-2 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-              OWN
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-medium text-subtext leading-none">
-                Armada
-              </p>
-              <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
-                Pemilik Kapal
-              </p>
-            </div>
+        <div className="flex items-center gap-2 p-2 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
+          <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+            OWN
           </div>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="min-w-0">
+            <p className="text-[10px] font-medium text-subtext leading-none">
+              Armada
+            </p>
+            <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
+              Pemilik Kapal
+            </p>
+          </div>
         </div>
       }
       userInfo={{
