@@ -96,7 +96,6 @@ export function UserProfileBadge({
   const handleLockScreen = () => {
     setDropdownOpen(false);
     authService.lockScreen(`${location.pathname}${location.search}`);
-    navigate("/lock-screen", { replace: true });
   };
 
   useEffect(() => {

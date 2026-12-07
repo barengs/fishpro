@@ -1,5 +1,11 @@
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { Navigate, Outlet } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { authService } from "../../services/auth";
+import { isReducedMotionPreferred } from "../../utils/lenis";
+import { LockScreenOverlay } from "./LockScreenOverlay";
+
+const LockOverlayContext = createContext(false);
 
 interface ProtectedRouteProps {
   allowedRoles?: string[];
@@ -11,17 +17,22 @@ interface ProtectedRouteProps {
  * Melindungi rute privat agar hanya dapat diakses saat sesi aktif.
  * Jika sesi tidak valid, alihkan ke /login dengan replace: true.
  * Jika peran tidak sesuai, alihkan ke dashboard perannya sendiri.
+ * Jika layar sedang dikunci, dashboard tetap dirender buram dengan transisi halus
+ * di belakang overlay LockScreen.
  */
 export function ProtectedRoute({
   allowedRoles,
   children,
 }: ProtectedRouteProps) {
+  const isInsideLockOverlay = useContext(LockOverlayContext);
+  const isLocked = useSyncExternalStore(
+    authService.subscribeLockChange,
+    () => authService.isScreenLocked(),
+    () => false,
+  );
+
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;
-  }
-
-  if (authService.isScreenLocked()) {
-    return <Navigate to="/lock-screen" replace />;
   }
 
   const userRole = authService.getUserRole();
@@ -31,5 +42,36 @@ export function ProtectedRoute({
     }
   }
 
-  return children ? <>{children}</> : <Outlet />;
+  const content = children ? <>{children}</> : <Outlet />;
+
+  if (isInsideLockOverlay) {
+    return content;
+  }
+
+  const transitionDuration = isReducedMotionPreferred() ? 0.01 : 0.34;
+
+  return (
+    <LockOverlayContext.Provider value={isLocked}>
+      <motion.div
+        animate={{
+          filter: isLocked ? "blur(3px)" : "blur(0px)",
+          transitionEnd: {
+            filter: isLocked ? "blur(3px)" : "none",
+          },
+        }}
+        transition={{ duration: transitionDuration, ease: [0.22, 1, 0.36, 1] }}
+        className={`min-h-screen ${
+          isLocked ? "pointer-events-none select-none" : ""
+        }`}
+        aria-hidden={isLocked || undefined}
+        inert={isLocked || undefined}
+      >
+        {content}
+      </motion.div>
+
+      <AnimatePresence>
+        {isLocked && <LockScreenOverlay key="fishpro-lock-overlay" />}
+      </AnimatePresence>
+    </LockOverlayContext.Provider>
+  );
 }

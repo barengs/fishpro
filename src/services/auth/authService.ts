@@ -24,7 +24,9 @@ export const authService = {
 
     if (data.token) {
       localStorage.removeItem("session_locked");
+      localStorage.removeItem("session_locked_at");
       localStorage.removeItem("locked_return_to");
+      window.dispatchEvent(new Event("fishpro:lock-changed"));
       const rawUserAs = (data.user_as || "").toLowerCase();
       const rolesList = (data.roles || []).map((r) => r.toLowerCase());
 
@@ -184,7 +186,9 @@ export const authService = {
       localStorage.removeItem("user_as");
       localStorage.removeItem("user");
       localStorage.removeItem("session_locked");
+      localStorage.removeItem("session_locked_at");
       localStorage.removeItem("locked_return_to");
+      window.dispatchEvent(new Event("fishpro:lock-changed"));
     }
   },
 
@@ -232,14 +236,52 @@ export const authService = {
   },
 
   lockScreen(returnTo?: string): void {
+    const wasLocked = localStorage.getItem("session_locked") === "true";
     localStorage.setItem("session_locked", "true");
+    if (!wasLocked || !localStorage.getItem("session_locked_at")) {
+      localStorage.setItem("session_locked_at", new Date().toISOString());
+    }
     if (returnTo) {
       localStorage.setItem("locked_return_to", returnTo);
     }
+    window.dispatchEvent(new Event("fishpro:lock-changed"));
   },
 
   isScreenLocked(): boolean {
     return localStorage.getItem("session_locked") === "true";
+  },
+
+  subscribeLockChange(listener: () => void): () => void {
+    const onStorage = (e: StorageEvent) => {
+      if (
+        e.key === null ||
+        e.key === "session_locked" ||
+        e.key === "session_locked_at"
+      ) {
+        listener();
+      }
+    };
+    window.addEventListener("fishpro:lock-changed", listener);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("fishpro:lock-changed", listener);
+      window.removeEventListener("storage", onStorage);
+    };
+  },
+
+  getLockedAt(): string | null {
+    return localStorage.getItem("session_locked_at");
+  },
+
+  ensureLockedAt(): string {
+    const existing = localStorage.getItem("session_locked_at");
+    if (existing) {
+      const parsed = new Date(existing);
+      if (!Number.isNaN(parsed.getTime())) return existing;
+    }
+    const nowIso = new Date().toISOString();
+    localStorage.setItem("session_locked_at", nowIso);
+    return nowIso;
   },
 
   getLockedReturnTo(): string | null {
@@ -248,7 +290,9 @@ export const authService = {
 
   clearScreenLock(): void {
     localStorage.removeItem("session_locked");
+    localStorage.removeItem("session_locked_at");
     localStorage.removeItem("locked_return_to");
+    window.dispatchEvent(new Event("fishpro:lock-changed"));
   },
 
   getToken(): string | null {
