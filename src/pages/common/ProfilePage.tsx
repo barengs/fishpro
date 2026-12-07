@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Clock } from "lucide-react";
 import { PageBreadcrumb } from "../../components/layout";
 import { useToast } from "../../components/toast";
 import {
@@ -16,6 +17,20 @@ import {
 } from "../../services/auth";
 
 type ProfileTab = "profile" | "settings";
+
+const AUTO_LOCK_PRESETS = ["0", "1", "5", "10", "15", "30", "60"] as const;
+
+function resolvePresetFromMinutes(minutes: number): {
+  preset: string;
+  customValue: string;
+} {
+  const safe = Number.isFinite(minutes) ? Math.max(0, Math.trunc(minutes)) : 0;
+  const asStr = String(safe);
+  if ((AUTO_LOCK_PRESETS as readonly string[]).includes(asStr)) {
+    return { preset: asStr, customValue: safe > 0 ? asStr : "10" };
+  }
+  return { preset: "custom", customValue: String(safe) };
+}
 
 function getOwnerTypeLabel(ownerType?: string): string {
   if (ownerType === "company") return "Perusahaan";
@@ -94,6 +109,19 @@ export function ProfilePage() {
   const [savingPwd, setSavingPwd] = useState(false);
   const [pwdError, setPwdError] = useState<string | null>(null);
 
+  // Auto-lock preference state (persisted in backend CustomUser)
+  const [initialLock] = useState(() =>
+    resolvePresetFromMinutes(authService.getAutoLockMinutes()),
+  );
+  const [autoLockPreset, setAutoLockPreset] = useState<string>(
+    initialLock.preset,
+  );
+  const [autoLockCustomMinutes, setAutoLockCustomMinutes] = useState<string>(
+    initialLock.customValue,
+  );
+  const [savingAutoLock, setSavingAutoLock] = useState(false);
+  const [autoLockError, setAutoLockError] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
     async function loadProfile() {
@@ -113,6 +141,11 @@ export function ProfilePage() {
         setAddress(p?.address || "");
         setContactInfo(p?.contact_info || "");
         setExperienceYears(String(p?.years_of_experience ?? 0));
+        const serverAutoLock =
+          p?.auto_lock_minutes ?? res.auto_lock_minutes ?? 0;
+        const resolvedLock = resolvePresetFromMinutes(serverAutoLock);
+        setAutoLockPreset(resolvedLock.preset);
+        setAutoLockCustomMinutes(resolvedLock.customValue);
       } catch {
         // Keep cached localStorage profile gracefully
       }
@@ -221,6 +254,52 @@ export function ProfilePage() {
     }
   };
 
+  const parsedCustomLockMinutes = parseInt(autoLockCustomMinutes || "0", 10);
+  const effectiveAutoLockMinutes =
+    autoLockPreset === "custom"
+      ? Number.isFinite(parsedCustomLockMinutes)
+        ? parsedCustomLockMinutes
+        : 0
+      : parseInt(autoLockPreset, 10) || 0;
+
+  const handleAutoLockSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setAutoLockError(null);
+
+    if (
+      autoLockPreset === "custom" &&
+      (!Number.isFinite(parsedCustomLockMinutes) ||
+        parsedCustomLockMinutes < 1 ||
+        parsedCustomLockMinutes > 1440)
+    ) {
+      setAutoLockError(
+        "Masukkan durasi kustom antara 1 hingga 1.440 menit (24 jam).",
+      );
+      return;
+    }
+
+    const minutesToSave =
+      autoLockPreset === "custom"
+        ? parsedCustomLockMinutes
+        : Math.max(0, parseInt(autoLockPreset, 10) || 0);
+
+    setSavingAutoLock(true);
+    try {
+      await authService.updateProfile({ auto_lock_minutes: minutesToSave });
+      toast.success(
+        minutesToSave > 0
+          ? `Kunci layar otomatis diatur ke ${minutesToSave} menit.`
+          : "Kunci layar otomatis dinonaktifkan.",
+      );
+    } catch (err) {
+      setAutoLockError(
+        extractApiError(err, "Gagal menyimpan pengaturan kunci layar otomatis."),
+      );
+    } finally {
+      setSavingAutoLock(false);
+    }
+  };
+
 
   return (
     <div className="flex flex-col gap-5">
@@ -232,7 +311,7 @@ export function ProfilePage() {
         </h1>
         <p className="m-0 text-[13px] text-subtext dark:text-[#98a6c0] mt-1">
           {activeTab === "settings"
-            ? "Perbarui kata sandi untuk menjaga keamanan akun Anda."
+            ? "Kelola kata sandi dan keamanan kunci layar otomatis akun Anda."
             : "Kelola informasi profil dan data akun Anda."}
         </p>
       </div>
@@ -407,60 +486,163 @@ export function ProfilePage() {
             </form>
           </section>
         ) : (
-          <section className="lg:col-span-8 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 shadow-subtle">
-            <h3 className="m-0 text-[15px] font-bold text-ink dark:text-white mb-4">
-              Ganti Kata Sandi
-            </h3>
-
-            <form onSubmit={handlePasswordSubmit} className="space-y-4">
-              <AlertBanner
-                variant="error"
-                message={pwdError || ""}
-                onDismiss={() => setPwdError(null)}
-              />
-
-              <TextField
-                id="page-settings-current-password"
-                type="password"
-                label="Kata Sandi Saat Ini"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Masukkan kata sandi lama"
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <TextField
-                  id="page-settings-new-password"
-                  type="password"
-                  label="Kata Sandi Baru"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimal 8 karakter"
-                />
-                <TextField
-                  id="page-settings-confirm-password"
-                  type="password"
-                  label="Konfirmasi Kata Sandi"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Ulangi kata sandi baru"
-                />
+          <div className="lg:col-span-8 flex flex-col gap-5">
+            <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 shadow-subtle">
+              <div className="mb-4">
+                <h3 className="m-0 text-[15px] font-bold text-ink dark:text-white">
+                  Kunci Layar Otomatis
+                </h3>
+                <p className="m-0 mt-1 text-[12.5px] text-subtext dark:text-slate-400">
+                  Kunci sesi layar secara otomatis setelah tidak ada aktivitas selama durasi yang dipilih (tersimpan di server untuk semua perangkat Anda).
+                </p>
               </div>
 
-              <div className="flex justify-start pt-1">
-                <button
-                  type="submit"
-                  disabled={savingPwd}
-                  aria-busy={savingPwd || undefined}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
-                >
-                  <LoadingButtonContent loading={savingPwd} spinnerSize={15}>
-                    <span>Simpan Kata Sandi</span>
-                  </LoadingButtonContent>
-                </button>
-              </div>
-            </form>
-          </section>
+              <form onSubmit={handleAutoLockSubmit} className="space-y-4">
+                <AlertBanner
+                  variant="error"
+                  message={autoLockError || ""}
+                  onDismiss={() => setAutoLockError(null)}
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                  <SelectField
+                    id="page-settings-autolock-preset"
+                    label="Batas Waktu Menganggur"
+                    value={autoLockPreset}
+                    disabled={savingAutoLock}
+                    onChange={(e) => {
+                      setAutoLockError(null);
+                      setAutoLockPreset(e.target.value);
+                    }}
+                    options={[
+                      { value: "0", label: "Nonaktif (hanya kunci manual)" },
+                      { value: "1", label: "1 menit" },
+                      { value: "5", label: "5 menit" },
+                      { value: "10", label: "10 menit" },
+                      { value: "15", label: "15 menit" },
+                      { value: "30", label: "30 menit" },
+                      { value: "60", label: "60 menit (1 jam)" },
+                      { value: "custom", label: "Atur menit kustom..." },
+                    ]}
+                  />
+
+                  {autoLockPreset === "custom" && (
+                    <TextField
+                      id="page-settings-autolock-custom"
+                      type="number"
+                      formatThousand={false}
+                      min={1}
+                      max={1440}
+                      label="Durasi Kustom (Menit)"
+                      disabled={savingAutoLock}
+                      value={autoLockCustomMinutes}
+                      onChange={(e) => {
+                        setAutoLockError(null);
+                        setAutoLockCustomMinutes(e.target.value);
+                      }}
+                      placeholder="Contoh: 12"
+                      hint="Rentang 1 hingga 1.440 menit (24 jam)."
+                    />
+                  )}
+                </div>
+
+                <div className="p-3 rounded-lg surface-inset border border-fco-border-subtle dark:border-fco-border-dark flex items-center gap-2.5 text-xs text-soft">
+                  <Clock
+                    size={15}
+                    className="text-[#4F46E5] dark:text-indigo-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {effectiveAutoLockMinutes > 0 ? (
+                      <>
+                        Layar akan terkunci otomatis setelah{" "}
+                        <strong className="text-strong tabular-nums">
+                          {effectiveAutoLockMinutes} menit
+                        </strong>{" "}
+                        tanpa aktivitas.
+                      </>
+                    ) : (
+                      "Kunci layar otomatis sedang nonaktif. Anda masih bisa mengunci secara manual dari menu profil."
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex justify-start pt-1">
+                  <button
+                    type="submit"
+                    disabled={savingAutoLock}
+                    aria-busy={savingAutoLock || undefined}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
+                  >
+                    <LoadingButtonContent
+                      loading={savingAutoLock}
+                      spinnerSize={15}
+                    >
+                      <span>Simpan Pengaturan</span>
+                    </LoadingButtonContent>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 shadow-subtle">
+              <h3 className="m-0 text-[15px] font-bold text-ink dark:text-white mb-4">
+                Ganti Kata Sandi
+              </h3>
+
+              <form onSubmit={handlePasswordSubmit} className="space-y-4">
+                <AlertBanner
+                  variant="error"
+                  message={pwdError || ""}
+                  onDismiss={() => setPwdError(null)}
+                />
+
+                <TextField
+                  id="page-settings-current-password"
+                  type="password"
+                  label="Kata Sandi Saat Ini"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi lama"
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <TextField
+                    id="page-settings-new-password"
+                    type="password"
+                    label="Kata Sandi Baru"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Minimal 8 karakter"
+                  />
+                  <TextField
+                    id="page-settings-confirm-password"
+                    type="password"
+                    label="Konfirmasi Kata Sandi"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Ulangi kata sandi baru"
+                  />
+                </div>
+
+                <div className="flex justify-start pt-1">
+                  <button
+                    type="submit"
+                    disabled={savingPwd}
+                    aria-busy={savingPwd || undefined}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border-0 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-[13px] font-semibold text-white cursor-pointer transition-colors shadow-subtle"
+                  >
+                    <LoadingButtonContent
+                      loading={savingPwd}
+                      spinnerSize={15}
+                    >
+                      <span>Simpan Kata Sandi</span>
+                    </LoadingButtonContent>
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
         )}
       </div>
     </div>

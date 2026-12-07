@@ -1,9 +1,10 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { authService } from "../../services/auth";
 import { isReducedMotionPreferred } from "../../utils/lenis";
 import { LockScreenOverlay } from "./LockScreenOverlay";
+import { useAutoLockWatcher } from "./useAutoLockWatcher";
 
 const LockOverlayContext = createContext(false);
 
@@ -25,13 +26,21 @@ export function ProtectedRoute({
   children,
 }: ProtectedRouteProps) {
   const isInsideLockOverlay = useContext(LockOverlayContext);
+  const location = useLocation();
+  const isAuthenticated = authService.isAuthenticated();
   const isLocked = useSyncExternalStore(
     authService.subscribeLockChange,
     () => authService.isScreenLocked(),
     () => false,
   );
 
-  if (!authService.isAuthenticated()) {
+  useAutoLockWatcher({
+    enabled: !isInsideLockOverlay && isAuthenticated,
+    isLocked,
+    currentPath: `${location.pathname}${location.search}`,
+  });
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 

@@ -19,6 +19,7 @@ export interface UserProfile {
   contact_info?: string;
   license_number?: string;
   years_of_experience?: number;
+  auto_lock_minutes?: number;
 }
 
 export interface UserPermittedMenu {
@@ -38,6 +39,7 @@ export interface LoginResponse {
   username: string;
   user_as: "superadmin" | "admin" | "owner" | "captain" | "regulator" | "user";
   roles: string[];
+  auto_lock_minutes?: number;
   profile?: UserProfile;
   menus?: UserPermittedMenu[];
 }
@@ -131,6 +133,7 @@ export interface UpdateProfilePayload {
   address?: string;
   contact_info?: string;
   years_of_experience?: number;
+  auto_lock_minutes?: number;
 }
 
 export interface ProfileResponse {
@@ -140,6 +143,7 @@ export interface ProfileResponse {
   username: string;
   email: string;
   role: string;
+  auto_lock_minutes?: number;
   profile: UserProfile;
 }
 
