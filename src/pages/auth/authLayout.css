@@ -12,7 +12,7 @@
   --danger: #c62828;
   --danger-bg: #fdeceb;
   --panel: #1e3a8a;
-  --radius: 10px;
+  --radius: 8px;
   --dur: 0.8s;
   --ease: cubic-bezier(0.65, 0, 0.25, 1);
 
@@ -460,7 +460,7 @@
   height: 36px;
   border: 0;
   background: transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   display: grid;
   place-items: center;
   color: var(--faint);
@@ -636,17 +636,22 @@
 }
 
 .auth-layout .spinner {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.4);
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
   border-top-color: #fff;
   animation: spin 0.7s linear infinite;
   display: none;
 }
 
+.auth-layout .btn-primary.busy .spinner,
 .auth-layout .loading .spinner {
   display: block;
+}
+
+.auth-layout .btn-primary.busy .label {
+  display: none;
 }
 
 @keyframes spin {
@@ -869,7 +874,7 @@
 .auth-layout .role-card .role-icon {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--primary) 11%, transparent);
   color: var(--primary);
   display: grid;
@@ -935,7 +940,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--track, #f1f4f9);
   border: 1px solid var(--line, #dbe1ea);
   box-sizing: border-box;
@@ -950,7 +955,7 @@
 .auth-layout .seg button {
   height: 40px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   font: 600 14px "Inter", system-ui, sans-serif;
   color: var(--muted, #475569);
@@ -1229,7 +1234,7 @@
   }
 }
 
-/* ===== Lightweight 2D Panoramic Ocean Scene inside .panel ===== */
+/* ===== Diorama 3D Isometrik di dalam .panel ===== */
 .auth-layout .auth-ocean-2d {
   position: absolute;
   inset: 0;
@@ -1244,211 +1249,15 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(7, 24, 54, 0.34) 0%,
-    rgba(7, 24, 54, 0.14) 36%,
-    rgba(7, 24, 54, 0) 62%
+    rgba(6, 22, 50, 0.5) 0%,
+    rgba(6, 22, 50, 0.22) 34%,
+    rgba(6, 22, 50, 0) 60%
   );
   pointer-events: none;
 }
 
-.auth-layout .auth-ocean-2d-svg {
+.auth-layout .auth-isometric-canvas {
   display: block;
-  width: 300%;
+  width: 100%;
   height: 100%;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.auth-layout .auth-ocean-2d[data-scene-view="lupa"] .auth-ocean-2d-svg {
-  transform: translate3d(0%, 0, 0);
-}
-
-.auth-layout .auth-ocean-2d[data-scene-view="daftar"] .auth-ocean-2d-svg {
-  transform: translate3d(-33.333%, 0, 0);
-}
-
-.auth-layout .auth-ocean-2d[data-scene-view="masuk"] .auth-ocean-2d-svg {
-  transform: translate3d(-66.666%, 0, 0);
-}
-
-.auth-layout .auth-sky-night,
-.auth-layout .auth-water-night,
-.auth-layout .auth-stars,
-.auth-layout .auth-clouds {
-  transition: opacity 0.9s ease;
-}
-
-.auth-layout .auth-ocean-2d.is-day .auth-sky-night,
-.auth-layout .auth-ocean-2d.is-day .auth-water-night,
-.auth-layout .auth-ocean-2d.is-day .auth-stars {
-  opacity: 0;
-}
-
-.auth-layout .auth-ocean-2d.is-night .auth-sky-night,
-.auth-layout .auth-ocean-2d.is-night .auth-water-night,
-.auth-layout .auth-ocean-2d.is-night .auth-stars {
-  opacity: 1;
-}
-
-.auth-layout .auth-ocean-2d.is-day .auth-clouds {
-  opacity: 0.34;
-}
-
-.auth-layout .auth-ocean-2d.is-night .auth-clouds {
-  opacity: 0;
-}
-
-.auth-layout .auth-ship-bob {
-  transform-origin: 1935px 525px;
-  animation: authShipBob 5.5s ease-in-out infinite;
-}
-
-.auth-layout .auth-wave-back {
-  animation: authWaveDrift 18s linear infinite;
-}
-
-.auth-layout .auth-wave-mid {
-  animation: authWaveDrift 13s linear infinite reverse;
-}
-
-.auth-layout .auth-wave-front {
-  animation: authWaveDrift 10s linear infinite;
-}
-
-.auth-layout .auth-lighthouse-beam {
-  animation: authBeamSweep 5s ease-in-out infinite alternate;
-}
-
-.auth-layout .auth-person-bob {
-  animation: authPersonBob 3.4s ease-in-out infinite;
-}
-
-.auth-layout .auth-person-bob-delayed {
-  animation: authPersonBob 3.4s ease-in-out 1.4s infinite;
-}
-
-.auth-layout .auth-register-beacon {
-  animation: authBeaconBlink 2s ease-in-out infinite;
-}
-
-.auth-layout .auth-register-screen {
-  animation: authScreenPulse 2.8s ease-in-out infinite;
-}
-
-.auth-layout .auth-officer-nod {
-  transform-origin: 85px 102px;
-  animation: authOfficerNod 4.2s ease-in-out infinite;
-}
-
-.auth-layout .auth-register-boat {
-  transform-origin: 1532px 542px;
-  animation: authBoatDockBob 4.8s ease-in-out infinite;
-}
-
-.auth-layout .auth-seagulls {
-  animation: authSeagullGlide 14s ease-in-out infinite alternate;
-}
-
-@keyframes authShipBob {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-1deg);
-  }
-  50% {
-    transform: translate3d(0, -8px, 0) rotate(1.2deg);
-  }
-}
-
-@keyframes authWaveDrift {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-240px, 0, 0);
-  }
-}
-
-@keyframes authBeamSweep {
-  0% {
-    transform: translate(140px, 82px) rotate(-14deg);
-  }
-  100% {
-    transform: translate(140px, 82px) rotate(14deg);
-  }
-}
-
-@keyframes authPersonBob {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -3px, 0);
-  }
-}
-
-@keyframes authBeaconBlink {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.28;
-  }
-}
-
-@keyframes authScreenPulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
-
-@keyframes authOfficerNod {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  45%, 60% {
-    transform: rotate(3.2deg);
-  }
-}
-
-@keyframes authBoatDockBob {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-0.9deg);
-  }
-  50% {
-    transform: translate3d(0, -5px, 0) rotate(1deg);
-  }
-}
-
-@keyframes authSeagullGlide {
-  0% {
-    transform: translate3d(-18px, 4px, 0);
-  }
-  50% {
-    transform: translate3d(10px, -7px, 0);
-  }
-  100% {
-    transform: translate3d(32px, 2px, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-layout .auth-ocean-2d-svg {
-    transition: none;
-  }
-  .auth-layout .auth-ship-bob,
-  .auth-layout .auth-wave-back,
-  .auth-layout .auth-wave-mid,
-  .auth-layout .auth-wave-front,
-  .auth-layout .auth-lighthouse-beam,
-  .auth-layout .auth-person-bob,
-  .auth-layout .auth-person-bob-delayed,
-  .auth-layout .auth-register-beacon,
-  .auth-layout .auth-register-screen,
-  .auth-layout .auth-officer-nod,
-  .auth-layout .auth-register-boat,
-  .auth-layout .auth-seagulls {
-    animation: none;
-  }
 }

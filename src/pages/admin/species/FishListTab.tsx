@@ -1,10 +1,12 @@
 import { Download, FileUp } from "lucide-react";
-import { DataTable, type Column } from "../../../components/DataTable";
-import { CrudActions } from "../../../components/FormField";
-import { ConfirmDeleteModal } from "../../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../../components/DetailModal";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { AlertBanner } from "../../../components/ui";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  AlertBanner,
+} from "../../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { PageToolbar } from "../../../components/layout";
 import { CsvImportModal } from "./CsvImportModal";
 import { FishModal } from "./FishModal";
 import { fishSpeciesService, type Fish } from "../../../services/fish";
@@ -35,6 +37,7 @@ export function FishListTab() {
     closeDetail,
     deleteTarget,
     isDeleteOpen,
+    deleting,
     cancelDelete,
     requestDelete,
     handleConfirmDelete,
@@ -129,7 +132,7 @@ export function FishListTab() {
             <a
               href={fishSpeciesService.getFishTemplateUrl()}
               download
-              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-[12px] text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors no-underline whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors no-underline whitespace-nowrap"
             >
               <Download
                 size={16}
@@ -141,7 +144,7 @@ export function FishListTab() {
             <button
               type="button"
               onClick={openImportModal}
-              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-[12px] text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
             >
               <FileUp
                 size={16}
@@ -232,6 +235,7 @@ export function FishListTab() {
         title="Hapus Data Sampel Ikan"
         itemName={deleteTarget?.name}
         message="Apakah Anda yakin ingin menghapus data sampel ikan ini?"
+        loading={deleting}
         onClose={cancelDelete}
         onConfirm={handleConfirmDelete}
       />

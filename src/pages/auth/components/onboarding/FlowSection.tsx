@@ -25,12 +25,20 @@ export function FlowSection() {
   }, []);
 
   return (
-    <section className="onboarding-section" id="alur" aria-labelledby="alur-title">
-      <div className="onboarding-wrap">
-        <div className="section-intro-clean">
+    <section
+      className="onboarding-section flow-section-showcase"
+      id="alur"
+      aria-labelledby="alur-title"
+    >
+      <div className="onboarding-wrap flow-showcase-wrap">
+        <div className="section-intro-clean flow-showcase-intro">
           <h2 id="alur-title">
             Dari timbangan sampai laporan resmi
           </h2>
+          <p className="lead flow-showcase-lead">
+            Aktivitas bongkar muat di dermaga terhubung langsung ke timbangan digital IoT, kuota
+            kapal, dan verifikasi data pelabuhan.
+          </p>
         </div>
 
         <div className="steps" id="steps" ref={stepsRef}>

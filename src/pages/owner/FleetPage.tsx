@@ -1,13 +1,14 @@
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { StatusChip } from "../../components/StatusChip";
-import { ProgressBar } from "../../components/ProgressBar";
-import { CrudModal } from "../../components/CrudModal";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { ShipFormWizard } from "../../components/ShipFormWizard";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  StatusChip,
+  ProgressBar,
+  AlertBanner,
+} from "../../components/ui";
+import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../components/modals";
+import { ShipFormWizard } from "../../components/ship-wizard";
 import type { Ship } from "../../services/ships";
 import { useFleetManager } from "./hooks/useFleetManager";
 
@@ -49,15 +50,8 @@ export function FleetPage() {
             <span className="text-sm font-semibold">{r.name}</span>
             <span className="sm:hidden">
               <StatusChip
-                label={
-                  !r.active
-                    ? "Nonaktif"
-                    : !r.captain
-                      ? "Belum ada nahkoda"
-                      : "Aktif"
-                }
-                bg={!r.active || !r.captain ? "#FFF1E0" : undefined}
-                color={!r.active || !r.captain ? "#B54708" : undefined}
+                size="sm"
+                label={r.active ? "Aktif" : "Nonaktif"}
               />
             </span>
           </div>
@@ -102,15 +96,14 @@ export function FleetPage() {
       key: "st",
       header: "Status",
       flex: 1,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: (r) =>
-        !r.active ? (
-          <StatusChip label="Nonaktif" fixedWidth="w-[152px]" />
-        ) : !r.captain ? (
-          <StatusChip label="Belum ada nahkoda" fixedWidth="w-[152px]" />
+        r.active ? (
+          <StatusChip label="Aktif" fixedWidth />
         ) : (
-          <StatusChip label="Aktif" fixedWidth="w-[152px]" />
+          <StatusChip label="Nonaktif" fixedWidth />
         ),
     },
     {

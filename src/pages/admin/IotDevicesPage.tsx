@@ -1,11 +1,13 @@
 import { Cpu, Key, MapPin, Wifi, WifiOff } from "lucide-react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { StatusChip } from "../../components/StatusChip";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  StatusChip,
+  AlertBanner,
+} from "../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
 import { IotDeviceModal } from "./components/IotDeviceModal";
 import type { SmartScale } from "../../services/iot";
 import { useIotDevices } from "./hooks/useIotDevices";
@@ -30,6 +32,7 @@ export function IotDevicesPage() {
     closeDetail,
     deleteTarget,
     isDeleteOpen,
+    deleting,
     cancelDelete,
     requestDelete,
     handleConfirmDelete,
@@ -42,7 +45,7 @@ export function IotDevicesPage() {
       flex: 3,
       render: (r) => (
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg surface-inset flex items-center justify-center text-fco-blue shrink-0">
+          <div className="w-8 h-8 rounded-md surface-inset flex items-center justify-center text-fco-blue shrink-0">
             <Cpu size={17} aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -109,6 +112,7 @@ export function IotDevicesPage() {
       key: "status",
       header: "Status",
       flex: 1,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: (r) =>
@@ -238,6 +242,7 @@ export function IotDevicesPage() {
         title="Hapus Perangkat Timbangan IoT"
         itemName={deleteTarget?.name}
         message="Apakah Anda yakin ingin menghapus perangkat timbangan ini? Sensor hardware tidak akan dapat mengirim data lagi sebelum didaftarkan kembali."
+        loading={deleting}
         onClose={cancelDelete}
         onConfirm={handleConfirmDelete}
       />

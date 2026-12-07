@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { PageHeader } from "../../components/PageHeader";
+import { PageHeader } from "../../components/layout";
 import { PredictQuotaTab } from "./components/PredictQuotaTab";
 
 export function PredictQuotaPage() {

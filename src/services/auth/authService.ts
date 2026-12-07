@@ -10,6 +10,9 @@ import type {
   PasswordResetVerifyResponse,
   PasswordResetConfirmPayload,
   PasswordResetConfirmResponse,
+  UpdateProfilePayload,
+  ProfileResponse,
+  ChangePasswordPayload,
 } from "./types";
 
 export const authService = {
@@ -20,6 +23,11 @@ export const authService = {
     });
 
     if (data.token) {
+      localStorage.removeItem("session_locked");
+      localStorage.removeItem("session_locked_at");
+      localStorage.removeItem("locked_return_to");
+      localStorage.removeItem("session_last_activity");
+      window.dispatchEvent(new Event("fishpro:lock-changed"));
       const rawUserAs = (data.user_as || "").toLowerCase();
       const rolesList = (data.roles || []).map((r) => r.toLowerCase());
 
@@ -56,6 +64,12 @@ export const authService = {
         localStorage.setItem("refresh_token", data.refresh_token);
       }
       localStorage.setItem("user_as", detectedRole);
+      localStorage.setItem("session_last_activity", String(Date.now()));
+      const syncedProfile = {
+        ...(data.profile || {}),
+        auto_lock_minutes:
+          data.profile?.auto_lock_minutes ?? data.auto_lock_minutes ?? 0,
+      };
       localStorage.setItem(
         "user",
         JSON.stringify({
@@ -63,10 +77,11 @@ export const authService = {
           username: data.username,
           role: detectedRole,
           roles: data.roles || [detectedRole],
-          profile: data.profile,
+          profile: syncedProfile,
           menus: data.menus || [],
         }),
       );
+      window.dispatchEvent(new Event("fishpro:user-updated"));
     }
 
     return data;
@@ -178,7 +193,183 @@ export const authService = {
       localStorage.removeItem("refresh_token");
       localStorage.removeItem("user_as");
       localStorage.removeItem("user");
+      localStorage.removeItem("session_locked");
+      localStorage.removeItem("session_locked_at");
+      localStorage.removeItem("locked_return_to");
+      localStorage.removeItem("session_last_activity");
+      window.dispatchEvent(new Event("fishpro:lock-changed"));
     }
+  },
+
+  async getProfile(): Promise<ProfileResponse> {
+    const res = await apiClient<ProfileResponse>(API_ENDPOINTS.AUTH.PROFILE, {
+      bypassCache: true,
+    });
+    const stored = this.getStoredUser();
+    if (stored && res.profile) {
+      const prevMinutes = Number(stored.profile?.auto_lock_minutes ?? 0);
+      const nextMinutes = Number(
+        res.profile.auto_lock_minutes ?? res.auto_lock_minutes ?? 0,
+      );
+      if (!Number.isFinite(nextMinutes) || nextMinutes <= 0) {
+        localStorage.removeItem("session_last_activity");
+      } else if (prevMinutes <= 0 && nextMinutes > 0) {
+        localStorage.setItem("session_last_activity", String(Date.now()));
+      }
+      const normalizedProfile = {
+        ...res.profile,
+        auto_lock_minutes: Number.isFinite(nextMinutes)
+          ? Math.max(0, Math.min(1440, Math.trunc(nextMinutes)))
+          : 0,
+      };
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ ...stored, profile: normalizedProfile }),
+      );
+      window.dispatchEvent(new Event("fishpro:user-updated"));
+    }
+    return res;
+  },
+
+  async updateProfile(payload: UpdateProfilePayload): Promise<ProfileResponse> {
+    const res = await apiClient<ProfileResponse>(API_ENDPOINTS.AUTH.PROFILE, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+    const stored = this.getStoredUser();
+    if (stored && res.profile) {
+      if (payload.auto_lock_minutes !== undefined) {
+        if (payload.auto_lock_minutes <= 0) {
+          localStorage.removeItem("session_last_activity");
+        } else {
+          localStorage.setItem("session_last_activity", String(Date.now()));
+        }
+      }
+      const resolvedMinutes = Number(
+        res.profile.auto_lock_minutes ??
+          res.auto_lock_minutes ??
+          payload.auto_lock_minutes ??
+          stored.profile?.auto_lock_minutes ??
+          0,
+      );
+      const normalizedProfile = {
+        ...res.profile,
+        auto_lock_minutes: Number.isFinite(resolvedMinutes)
+          ? Math.max(0, Math.min(1440, Math.trunc(resolvedMinutes)))
+          : 0,
+      };
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ ...stored, profile: normalizedProfile }),
+      );
+      window.dispatchEvent(new Event("fishpro:user-updated"));
+    }
+    return res;
+  },
+
+  async changePassword(
+    payload: ChangePasswordPayload,
+  ): Promise<{ status: string; message: string }> {
+    return apiClient<{ status: string; message: string }>(
+      API_ENDPOINTS.AUTH.CHANGE_PASSWORD,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+
+  lockScreen(returnTo?: string): void {
+    const wasLocked = localStorage.getItem("session_locked") === "true";
+    localStorage.setItem("session_locked", "true");
+    if (!wasLocked || !localStorage.getItem("session_locked_at")) {
+      localStorage.setItem("session_locked_at", new Date().toISOString());
+    }
+    if (returnTo) {
+      localStorage.setItem("locked_return_to", returnTo);
+    }
+    window.dispatchEvent(new Event("fishpro:lock-changed"));
+  },
+
+  isScreenLocked(): boolean {
+    return localStorage.getItem("session_locked") === "true";
+  },
+
+  subscribeLockChange(listener: () => void): () => void {
+    const onStorage = (e: StorageEvent) => {
+      if (
+        e.key === null ||
+        e.key === "session_locked" ||
+        e.key === "session_locked_at"
+      ) {
+        listener();
+      }
+    };
+    window.addEventListener("fishpro:lock-changed", listener);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("fishpro:lock-changed", listener);
+      window.removeEventListener("storage", onStorage);
+    };
+  },
+
+  getLockedAt(): string | null {
+    return localStorage.getItem("session_locked_at");
+  },
+
+  ensureLockedAt(): string {
+    const existing = localStorage.getItem("session_locked_at");
+    if (existing) {
+      const parsed = new Date(existing);
+      if (!Number.isNaN(parsed.getTime())) return existing;
+    }
+    const nowIso = new Date().toISOString();
+    localStorage.setItem("session_locked_at", nowIso);
+    return nowIso;
+  },
+
+  getLockedReturnTo(): string | null {
+    return localStorage.getItem("locked_return_to");
+  },
+
+  clearScreenLock(): void {
+    localStorage.removeItem("session_locked");
+    localStorage.removeItem("session_locked_at");
+    localStorage.removeItem("locked_return_to");
+    localStorage.setItem("session_last_activity", String(Date.now()));
+    window.dispatchEvent(new Event("fishpro:lock-changed"));
+  },
+
+  getAutoLockMinutes(): number {
+    const raw = this.getStoredUser()?.profile?.auto_lock_minutes;
+    const num = typeof raw === "number" ? raw : Number(raw ?? 0);
+    if (!Number.isFinite(num) || num <= 0) return 0;
+    return Math.min(1440, Math.trunc(num));
+  },
+
+  subscribeAutoLockMinutes(listener: () => void): () => void {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === "user") {
+        listener();
+      }
+    };
+    window.addEventListener("fishpro:user-updated", listener);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("fishpro:user-updated", listener);
+      window.removeEventListener("storage", onStorage);
+    };
+  },
+
+  touchLastActivity(nowMs = Date.now()): void {
+    localStorage.setItem("session_last_activity", String(nowMs));
+  },
+
+  getLastActivityAt(): number | null {
+    const raw = localStorage.getItem("session_last_activity");
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   },
 
   getToken(): string | null {

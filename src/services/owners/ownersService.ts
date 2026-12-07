@@ -1,14 +1,29 @@
 import { apiClient, API_ENDPOINTS } from "../api";
 import type { PaginatedResponse } from "../types";
-import type { CreateOwnerPayload, Owner } from "./types";
+import type {
+  CreateOwnerPayload,
+  Owner,
+  SetAccountStatusResponse,
+} from "./types";
 
 export const ownersService = {
   /**
    * GET /api/owners/owners/ - Mengambil daftar semua pemilik kapal
    */
-  async getAll(search?: string): Promise<Owner[]> {
-    const url = search
-      ? `${API_ENDPOINTS.OWNERS.LIST}?search=${encodeURIComponent(search)}`
+  async getAll(
+    search?: string,
+    accountStatus?: string,
+    all?: boolean,
+  ): Promise<Owner[]> {
+    const params = new URLSearchParams();
+    if (search) params.append("search", search);
+    if (accountStatus && accountStatus !== "all") {
+      params.append("account_status", accountStatus);
+    }
+    if (all) params.append("all", "true");
+    const qs = params.toString();
+    const url = qs
+      ? `${API_ENDPOINTS.OWNERS.LIST}?${qs}`
       : API_ENDPOINTS.OWNERS.LIST;
 
     const data = await apiClient<PaginatedResponse<Owner> | Owner[]>(url);
@@ -62,5 +77,22 @@ export const ownersService = {
     await apiClient(`${API_ENDPOINTS.OWNERS.LIST}${id}/`, {
       method: "DELETE",
     });
+  },
+
+  /**
+   * POST /api/owners/owners/{id}/account-status/ - Aktifkan/nonaktifkan akun pemilik kapal (SuperAdmin)
+   */
+  async setAccountStatus(
+    id: number,
+    isActive: boolean,
+    reason?: string,
+  ): Promise<SetAccountStatusResponse> {
+    return apiClient<SetAccountStatusResponse>(
+      `${API_ENDPOINTS.OWNERS.LIST}${id}/account-status/`,
+      {
+        method: "POST",
+        body: JSON.stringify({ is_active: isActive, reason }),
+      },
+    );
   },
 };

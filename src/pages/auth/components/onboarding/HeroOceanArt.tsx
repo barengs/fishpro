@@ -1,136 +1,158 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../../../components/theme/useTheme";
+import { IsometricFallbackSvg } from "./isometric/IsometricFallbackSvg";
+import { hasWebGLContext } from "./isometric/isometricHelpers";
+import type { IsometricDioramaHandle } from "./isometric/mountIsometricDiorama";
 
 /**
- * Ilustrasi 2D SVG ringan untuk halaman onboarding.
- * Mendukung transisi naik-turun matahari/bulan saat berganti tema siang/malam,
- * serta efek menyelam ke bawah laut saat pengguna menggulir ke bawah.
+ * Ilustrasi diorama isometrik 3/4 dari atas untuk halaman onboarding:
+ * - Section 1 (Hero): Kapal nelayan FishPro di laut bergrid arsitektural
+ * - Section 2 (#alur): Pelabuhan TPI & timbangan IoT dari atas
+ * - Section 3-4 (#peran, #tanya): Transisi halus ke laut dalam agar teks tetap kontras
  */
 export function HeroOceanArt() {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false,
-  );
+
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const sunRef = useRef<SVGGElement | null>(null);
-  const moonRef = useRef<SVGGElement | null>(null);
-  const nightProgressRef = useRef<number>(isDark ? 1 : 0);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const handleRef = useRef<IsometricDioramaHandle | null>(null);
+  const isDarkRef = useRef<boolean>(isDark);
+  const stagesRef = useRef({ harbor: 0, lighthouse: 0, faq: 0 });
+
+  const [webglReady, setWebglReady] = useState<boolean>(() => hasWebGLContext());
+  const [stageState, setStageState] = useState<{
+    harbor: number;
+    lighthouse: number;
+    faq: number;
+  }>({
+    harbor: 0,
+    lighthouse: 0,
+    faq: 0,
+  });
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(max-width: 768px)");
-    const onChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    const sunEl = sunRef.current;
-    const moonEl = moonRef.current;
-    if (!sunEl || !moonEl || typeof window === "undefined") return;
-
-    const target = isDark ? 1 : 0;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const applyCelestial = (t: number) => {
-      // Kurva halus untuk naik-turun melewati cakrawala (0 = siang, 1 = malam)
-      const sunY = t * 340;
-      const moonY = (1 - t) * 340;
-      const sunOpacity = Math.max(0, 1 - t * 1.35);
-      const moonOpacity = Math.max(0, 1 - (1 - t) * 1.35);
-
-      sunEl.setAttribute("transform", `translate(0 ${sunY.toFixed(1)})`);
-      sunEl.setAttribute("opacity", sunOpacity.toFixed(3));
-      moonEl.setAttribute("transform", `translate(0 ${moonY.toFixed(1)})`);
-      moonEl.setAttribute("opacity", moonOpacity.toFixed(3));
-    };
-
-    if (reduced) {
-      nightProgressRef.current = target;
-      applyCelestial(target);
-      return;
-    }
-
-    let rafId = 0;
-    const animateCelestial = () => {
-      const current = nightProgressRef.current;
-      const next = current + (target - current) * 0.065;
-      nightProgressRef.current = next;
-      applyCelestial(next);
-
-      if (Math.abs(target - next) > 0.002) {
-        rafId = window.requestAnimationFrame(animateCelestial);
-      } else {
-        nightProgressRef.current = target;
-        applyCelestial(target);
-      }
-    };
-
-    applyCelestial(nightProgressRef.current);
-    rafId = window.requestAnimationFrame(animateCelestial);
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
+    isDarkRef.current = isDark;
+    handleRef.current?.setThemeMode(isDark);
   }, [isDark]);
 
   useEffect(() => {
-    const el = wrapRef.current;
-    if (!el || typeof window === "undefined") return;
+    if (!webglReady) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      el.style.setProperty("--scroll-dive", "0");
-      return;
+    let cancelled = false;
+    let instance: IsometricDioramaHandle | undefined;
+
+    const mountScene = (
+      mountFn: typeof import("./isometric/mountIsometricDiorama").mountIsometricDiorama,
+    ) => {
+      if (cancelled) return;
+      instance?.dispose();
+      instance = mountFn(canvas, () => setWebglReady(false), isDarkRef.current);
+      handleRef.current = instance;
+      instance.setScrollStage(
+        stagesRef.current.harbor,
+        stagesRef.current.lighthouse,
+        stagesRef.current.faq,
+      );
+    };
+
+    import("./isometric/mountIsometricDiorama")
+      .then(({ mountIsometricDiorama }) => {
+        mountScene(mountIsometricDiorama);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setWebglReady(false);
+        }
+      });
+
+    const onHmr = (ev: Event) => {
+      const mountFn = (ev as CustomEvent).detail;
+      if (!cancelled && typeof mountFn === "function") {
+        mountScene(mountFn);
+      }
+    };
+    if (import.meta.hot) {
+      window.addEventListener("fishpro:diorama-hmr", onHmr);
     }
 
-    let target = 0;
-    let current = 0;
-    let rafId = 0;
-
-    const readScroll = () => {
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
-      target = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const onResize = () => {
+      instance?.resize(window.innerWidth, window.innerHeight);
     };
-
-    const tick = () => {
-      current += (target - current) * 0.08;
-      el.style.setProperty("--scroll-dive", current.toFixed(4));
-      if (Math.abs(target - current) > 0.0005) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        current = target;
-        el.style.setProperty("--scroll-dive", current.toFixed(4));
-        rafId = 0;
-      }
-    };
-
-    const onScroll = () => {
-      readScroll();
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    readScroll();
-    current = target;
-    el.style.setProperty("--scroll-dive", current.toFixed(4));
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      cancelled = true;
+      window.removeEventListener("resize", onResize);
+      if (import.meta.hot) {
+        window.removeEventListener("fishpro:diorama-hmr", onHmr);
+      }
+      handleRef.current = null;
+      instance?.dispose();
     };
-  }, []);
+  }, [webglReady]);
 
-  const svgViewBox = isMobile ? "670 0 380 820" : "0 0 1440 820";
+  useEffect(() => {
+    const computeStages = () => {
+      const vh = Math.max(1, window.innerHeight);
+      const alurEl = document.getElementById("alur");
+      const peranEl = document.getElementById("peran");
+      const tanyaEl = document.getElementById("tanya");
+
+      let harbor = 0;
+      let lighthouse = 0;
+      let faq = 0;
+
+      if (alurEl) {
+        const rect = alurEl.getBoundingClientRect();
+        // Transisi 0 -> 1 saat section kedua masuk ke layar dari bawah hingga sejajar atas
+        harbor = Math.min(1, Math.max(0, (vh * 0.9 - rect.top) / (vh * 0.72)));
+      } else {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        harbor = Math.min(1, p * 3.2);
+      }
+
+      if (peranEl) {
+        const rect = peranEl.getBoundingClientRect();
+        lighthouse = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.65)));
+      }
+
+      if (tanyaEl) {
+        const rect = tanyaEl.getBoundingClientRect();
+        faq = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.65)));
+      }
+
+      stagesRef.current = { harbor, lighthouse, faq };
+      handleRef.current?.setScrollStage(harbor, lighthouse, faq);
+
+      if (wrapRef.current) {
+        wrapRef.current.style.setProperty("--harbor-stage", harbor.toFixed(3));
+        wrapRef.current.style.setProperty("--deep-stage", lighthouse.toFixed(3));
+      }
+
+      if (!webglReady) {
+        setStageState((prev) =>
+          Math.abs(prev.harbor - harbor) > 0.05 ||
+          Math.abs(prev.lighthouse - lighthouse) > 0.05 ||
+          Math.abs(prev.faq - faq) > 0.05
+            ? { harbor, lighthouse, faq }
+            : prev,
+        );
+      }
+    };
+
+    computeStages();
+    window.addEventListener("scroll", computeStages, { passive: true });
+    window.addEventListener("resize", computeStages, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", computeStages);
+      window.removeEventListener("resize", computeStages);
+    };
+  }, [webglReady]);
 
   return (
     <div
@@ -138,352 +160,19 @@ export function HeroOceanArt() {
       className={`hero-art-backdrop is-fixed ${isDark ? "is-night" : "is-day"}`}
       aria-hidden="true"
     >
-      {/* Lapisan Bawah Laut (muncul perlahan saat scroll ke bawah) */}
-      <div className="hero-underwater-layer">
-        <svg
-          className="hero-art-svg"
-          viewBox={svgViewBox}
-          preserveAspectRatio="xMidYMid slice"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient id="underwaterDepthGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={isDark ? "#081c3a" : "#0b4f82"} />
-              <stop offset="55%" stopColor={isDark ? "#051229" : "#073056"} />
-              <stop offset="100%" stopColor="#030a17" />
-            </linearGradient>
-            <linearGradient id="sunRayGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={isDark ? "#93c5fd" : "#bae6fd"} stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#051229" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="underwaterPilingGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0f172a" stopOpacity="0.55" />
-              <stop offset="65%" stopColor="#081326" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#020712" stopOpacity="0.82" />
-            </linearGradient>
-          </defs>
+      {webglReady ? (
+        <canvas ref={canvasRef} className="hero-isometric-canvas" />
+      ) : (
+        <IsometricFallbackSvg
+          isDark={isDark}
+          harborWeight={stageState.harbor}
+          lighthouseWeight={stageState.lighthouse}
+          faqWeight={stageState.faq}
+        />
+      )}
 
-          <rect width="1440" height="820" fill="url(#underwaterDepthGrad)" />
-
-          {/* Sinar cahaya menembus permukaan air */}
-          <g className="hero-underwater-rays">
-            <polygon points="220,0 380,0 520,820 140,820" fill="url(#sunRayGrad)" opacity="0.55" />
-            <polygon points="640,0 820,0 980,820 560,820" fill="url(#sunRayGrad)" opacity="0.45" />
-            <polygon points="1040,0 1180,0 1320,820 960,820" fill="url(#sunRayGrad)" opacity="0.4" />
-          </g>
-
-          {/* Siluet kawanan ikan 2D berenang pelan */}
-          <g className="hero-fish-school" fill={isDark ? "#38bdf8" : "#7dd3fc"} opacity="0.26">
-            <g transform="translate(960, 250)">
-              <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
-            </g>
-            <g transform="translate(1030, 286) scale(0.8)">
-              <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
-            </g>
-            <g transform="translate(915, 310) scale(0.7)">
-              <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
-            </g>
-            <g transform="translate(260, 440) scale(-0.9, 0.9)">
-              <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
-            </g>
-            <g transform="translate(330, 475) scale(-0.65, 0.65)">
-              <path d="M0 10 Q18 0 36 10 Q18 20 0 10 M34 10 L44 3 L44 17 Z" />
-            </g>
-          </g>
-
-          {/* Gelembung air */}
-          <g className="hero-bubbles" fill="none" stroke="#bae6fd" strokeWidth="1.2" opacity="0.34">
-            <circle cx="880" cy="520" r="4" />
-            <circle cx="892" cy="480" r="2.5" />
-            <circle cx="1140" cy="430" r="5" />
-            <circle cx="1156" cy="390" r="3" />
-            <circle cx="320" cy="580" r="4" />
-            <circle cx="334" cy="540" r="2.2" />
-          </g>
-
-          {/* Lanjutan tiang pancang dermaga hingga dasar laut */}
-          <g fill="url(#underwaterPilingGrad)">
-            <rect x="1089" y="0" width="14" height="770" />
-            <rect x="1203" y="0" width="14" height="770" />
-            <rect x="1319" y="0" width="14" height="770" />
-          </g>
-
-          {/* Siluet dasar laut */}
-          <path
-            className="hero-seabed-shape"
-            d="M0 745 Q240 710 490 742 T980 732 T1440 748 L1440 820 L0 820 Z"
-            fill="#020712"
-            opacity="0.72"
-          />
-        </svg>
-      </div>
-
-      {/* Lapisan Permukaan Laut (naik perlahan ke atas saat di-scroll) */}
-      <div className="hero-surface-layer">
-        <svg
-          className="hero-art-svg"
-          viewBox={svgViewBox}
-          preserveAspectRatio="xMidYMid slice"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient id="heroSkyDayGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1e64c8" />
-              <stop offset="48%" stopColor="#4da3ec" />
-              <stop offset="100%" stopColor="#b8e2fc" />
-            </linearGradient>
-
-            <linearGradient id="heroSkyNightGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#040b18" />
-              <stop offset="52%" stopColor="#0b1d3d" />
-              <stop offset="100%" stopColor="#153263" />
-            </linearGradient>
-
-            <radialGradient id="heroSunGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#fef08a" stopOpacity="0.88" />
-              <stop offset="42%" stopColor="#fde047" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#fef9c3" stopOpacity="0" />
-            </radialGradient>
-
-            <radialGradient id="heroMoonGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0.52" />
-              <stop offset="48%" stopColor="#93c5fd" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#93c5fd" stopOpacity="0" />
-            </radialGradient>
-
-            <linearGradient id="heroWaterDay" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0ea5e9" />
-              <stop offset="45%" stopColor="#0284c7" />
-              <stop offset="100%" stopColor="#075985" />
-            </linearGradient>
-
-            <linearGradient id="heroWaterNight" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0b2447" />
-              <stop offset="100%" stopColor="#061630" />
-            </linearGradient>
-
-            <radialGradient id="dockLampHalo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#fde68a" stopOpacity={isDark ? "0.6" : "0.18"} />
-              <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
-            </radialGradient>
-
-            <clipPath id="heroSkyClip">
-              <rect x="0" y="0" width="1440" height="515" />
-            </clipPath>
-          </defs>
-
-          {/* Langit Siang (cerah) + Langit Malam (transisi halus) */}
-          <rect width="1440" height="530" fill="url(#heroSkyDayGrad)" />
-          <rect
-            className="hero-sky-night-overlay"
-            width="1440"
-            height="530"
-            fill="url(#heroSkyNightGrad)"
-          />
-
-          {/* Bintang malam & Awan siang */}
-          <g className="hero-stars-layer" fill="#e2e8f0">
-            <circle cx="840" cy="110" r="1.4" opacity="0.75" />
-            <circle cx="960" cy="76" r="1.8" opacity="0.88" />
-            <circle cx="1095" cy="142" r="1.2" opacity="0.65" />
-            <circle cx="1210" cy="88" r="1.6" opacity="0.8" />
-            <circle cx="1310" cy="168" r="1.3" opacity="0.7" />
-            <circle cx="720" cy="155" r="1.1" opacity="0.55" />
-            <circle cx="1150" cy="215" r="1.2" opacity="0.6" />
-          </g>
-
-          <g className="hero-clouds-layer">
-            <g className="hero-art-clouds" fill="#ffffff" opacity="0.45">
-              <ellipse cx="885" cy="148" rx="115" ry="22" />
-              <ellipse cx="935" cy="138" rx="70" ry="18" />
-              <ellipse cx="1215" cy="195" rx="95" ry="18" />
-              <ellipse cx="1255" cy="186" rx="58" ry="15" />
-            </g>
-          </g>
-
-          {/* Matahari & Bulan dengan animasi naik/turun terpotong di cakrawala */}
-          <g clipPath="url(#heroSkyClip)">
-            <g ref={sunRef} className="hero-celestial-sun">
-              <circle cx="1140" cy="185" r="155" fill="url(#heroSunGlow)" />
-              <circle cx="1140" cy="185" r="36" fill="#fef08a" />
-              <circle cx="1140" cy="185" r="28" fill="#fef9c3" />
-            </g>
-
-            <g ref={moonRef} className="hero-celestial-moon">
-              <circle cx="1140" cy="185" r="140" fill="url(#heroMoonGlow)" />
-              <circle cx="1140" cy="185" r="27" fill="#f1f5f9" />
-              <circle cx="1132" cy="179" r="4" fill="#cbd5e1" opacity="0.45" />
-              <circle cx="1149" cy="192" r="5.5" fill="#cbd5e1" opacity="0.35" />
-            </g>
-          </g>
-
-          {/* Burung camar pelabuhan melintas pelan */}
-          <g className="hero-seagulls" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.65">
-            <path d="M910 250 Q918 242 925 250 Q932 242 940 250" />
-            <path d="M955 270 Q961 264 966 270 Q971 264 977 270" />
-          </g>
-
-          {/* Siluet pulau / pesisir jauh */}
-          <path
-            d="M0 505 Q190 470 390 496 T820 486 T1210 494 L1440 480 L1440 530 L0 530 Z"
-            fill={isDark ? "#0b1d3a" : "#2e73ba"}
-            opacity="0.72"
-          />
-
-          {/* Permukaan laut atas (siang cerah & malam dalam) */}
-          <rect x="0" y="510" width="1440" height="310" fill="url(#heroWaterDay)" />
-          <rect
-            className="hero-water-night-overlay"
-            x="0"
-            y="510"
-            width="1440"
-            height="310"
-            fill="url(#heroWaterNight)"
-          />
-
-          <ellipse
-            cx="1140"
-            cy="548"
-            rx="125"
-            ry="13"
-            fill={isDark ? "#e2e8f0" : "#fef08a"}
-            opacity={isDark ? "0.14" : "0.32"}
-          />
-
-          {/* Ombak lapisan belakang */}
-          <g className="hero-wave hero-wave-back" opacity="0.48">
-            <path
-              d="M0 524 Q90 510 180 524 T360 524 T540 524 T720 524 T900 524 T1080 524 T1260 524 T1440 524 T1620 524 T1800 524 L1800 820 L0 820 Z"
-              fill={isDark ? "#102a52" : "#38bdf8"}
-            />
-          </g>
-
-          {/* Kapal Nelayan Stylized */}
-          <g className="hero-ship-bob">
-            <g transform="translate(830, 430)">
-              <ellipse cx="95" cy="112" rx="92" ry="9" fill="#040b17" opacity="0.28" />
-              <line x1="88" y1="6" x2="88" y2="52" stroke="#e2e8f0" strokeWidth="3.5" strokeLinecap="round" />
-              <line x1="72" y1="22" x2="104" y2="22" stroke="#e2e8f0" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="88" cy="5" r="3.5" fill={isDark ? "#fde047" : "#f59e0b"} />
-              <rect x="64" y="42" width="58" height="32" rx="4" fill="#ffffff" />
-              <rect x="62" y="38" width="62" height="7" rx="3" fill="#1e3a8a" />
-              <rect x="72" y="49" width="18" height="11" rx="2" fill={isDark ? "#fde68a" : "#1e293b"} opacity="0.9" />
-              <rect x="95" y="49" width="18" height="11" rx="2" fill={isDark ? "#fde68a" : "#1e293b"} opacity="0.9" />
-              <path d="M14 74 L176 74 L158 106 L30 106 Z" fill="#c8372d" />
-              <path d="M14 74 L176 74 L171 84 L19 84 Z" fill="#f8fafc" />
-              <path d="M24 106 L162 106" stroke="#bae6fd" strokeWidth="2" opacity="0.65" />
-            </g>
-          </g>
-
-          {/* Dermaga & Aktivitas Penimbangan IoT */}
-          <g transform="translate(1045, 442)">
-            {/* Tiang pancang dermaga (menembus hingga dasar laut) */}
-            <rect x="44" y="96" width="14" height="320" fill="#1e293b" />
-            <rect x="158" y="96" width="14" height="320" fill="#1e293b" />
-            <rect x="274" y="96" width="14" height="320" fill="#1e293b" />
-            {/* Lantai dermaga */}
-            <rect x="10" y="84" width="395" height="18" rx="3" fill="#475569" />
-            <rect x="10" y="84" width="395" height="5" rx="2" fill="#94a3b8" />
-
-            {/* Lampu dermaga */}
-            <circle cx="72" cy="22" r="56" fill="url(#dockLampHalo)" />
-            <path d="M72 84 L72 22 L92 22" stroke="#cbd5e1" strokeWidth="4" fill="none" strokeLinecap="round" />
-            <circle cx="92" cy="24" r="5" fill="#fef08a" />
-
-            {/* Meja & Platform Timbangan Digital IoT */}
-            <rect x="150" y="76" width="54" height="8" rx="2" fill="#1e293b" />
-            <rect x="156" y="72" width="42" height="4" rx="1" fill="#cbd5e1" />
-            {/* Tiang & Layar Digital IoT */}
-            <rect x="206" y="34" width="5" height="50" rx="2" fill="#94a3b8" />
-            <rect x="188" y="14" width="42" height="22" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
-            <text
-              x="209"
-              y="28"
-              textAnchor="middle"
-              fill="#38bdf8"
-              fontSize="8.5"
-              fontWeight="700"
-              fontFamily="monospace"
-            >
-              38.2kg
-            </text>
-            {/* LED Status IoT */}
-            <circle className="hero-iot-led" cx="224" cy="19" r="2.2" fill="#22c55e" />
-
-            {/* Gelombang Sinyal Telemetry IoT */}
-            <g fill="none" stroke="#38bdf8" strokeWidth="1.8" strokeLinecap="round">
-              <path className="hero-iot-signal hero-iot-signal-1" d="M201 8 Q209 2 217 8" />
-              <path className="hero-iot-signal hero-iot-signal-2" d="M196 3 Q209 -6 222 3" />
-              <path className="hero-iot-signal hero-iot-signal-3" d="M191 -2 Q209 -14 227 -2" />
-            </g>
-
-            {/* Ikan tangkapan ditimbang di atas platform IoT */}
-            <g className="hero-crate-weigh">
-              {/* Ekor ikan */}
-              <path d="M161 64 L152 57 L155 64 L152 71 Z" fill="#0369a1" />
-              {/* Sirip atas & bawah */}
-              <path d="M172 56 L177 51 L181 56 Z" fill="#0284c7" />
-              <path d="M171 69 L175 73 L178 69 Z" fill="#0369a1" />
-              {/* Badan ikan */}
-              <path
-                d="M160 64 Q175 53 194 64 Q175 74 160 64 Z"
-                fill="#0ea5e9"
-                stroke="#bae6fd"
-                strokeWidth="1"
-              />
-              {/* Perut ikan lebih terang */}
-              <path d="M163 65 Q176 72 192 65 Q176 68 163 65 Z" fill="#e0f2fe" opacity="0.85" />
-              {/* Insang & sirip samping */}
-              <path d="M182 59 Q180 64 182 68" stroke="#0369a1" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-              <path d="M175 65 L170 68 L176 67 Z" fill="#7dd3fc" />
-              {/* Mata ikan */}
-              <circle cx="187" cy="62" r="1.5" fill="#0f172a" />
-              <circle cx="187.5" cy="61.5" r="0.5" fill="#ffffff" />
-            </g>
-
-            {/* Tumpukan peti ikan hasil timbang */}
-            <rect x="242" y="68" width="26" height="16" rx="2" fill="#0284c7" />
-            <rect x="272" y="68" width="26" height="16" rx="2" fill="#ea580c" />
-            <rect x="256" y="53" width="24" height="15" rx="2" fill="#0369a1" />
-
-            {/* Petugas 1: Operator Timbangan IoT */}
-            <g className="hero-officer-check">
-              {/* Helm & kepala */}
-              <circle cx="126" cy="48" r="7.5" fill="#f5d0a9" />
-              <path d="M118 46 Q126 37 134 46 Z" fill="#facc15" />
-              {/* Badan + rompi oranye */}
-              <rect x="118" y="57" width="16" height="27" rx="5" fill="#0f172a" />
-              <rect x="119" y="59" width="14" height="13" rx="2" fill="#f97316" />
-              {/* Tablet monitoring di tangan */}
-              <rect x="134" y="62" width="10" height="7" rx="1.5" fill="#38bdf8" />
-            </g>
-
-            {/* Petugas 2: Awak penata peti */}
-            <g className="hero-worker-move">
-              <circle cx="318" cy="50" r="7" fill="#e2b48a" />
-              <path d="M311 48 Q318 40 325 48 Z" fill="#ffffff" />
-              <rect x="311" y="58" width="14" height="26" rx="4" fill="#1e3a8a" />
-            </g>
-          </g>
-
-          {/* Ombak lapisan tengah & depan */}
-          <g className="hero-wave hero-wave-mid" opacity="0.65">
-            <path
-              d="M0 558 Q110 542 220 558 T440 558 T660 558 T880 558 T1100 558 T1320 558 T1540 558 T1760 558 L1760 820 L0 820 Z"
-              fill={isDark ? "#0d254a" : "#0284c7"}
-            />
-          </g>
-          <g className="hero-wave hero-wave-front" opacity="0.88">
-            <path
-              d="M0 598 Q130 584 260 598 T520 598 T780 598 T1040 598 T1300 598 T1560 598 T1820 598 L1820 820 L0 820 Z"
-              fill={isDark ? "#081c3a" : "#075985"}
-            />
-          </g>
-        </svg>
-      </div>
-
-      {/* Scrim kontras kiri */}
-      <div className="hero-art-scrim" />
+      {/* Scrim lembut di kiri & bawah untuk menjaga keterbacaan teks */}
+      <div className="hero-art-scrim hero-isometric-scrim" />
     </div>
   );
 }

@@ -20,6 +20,8 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD_VERIFY: `${API_BASE_URL}/api/auth/reset-password/verify/`,
     RESET_PASSWORD_CONFIRM: `${API_BASE_URL}/api/auth/reset-password/confirm/`,
     RESET_PASSWORD_DIRECT: `${API_BASE_URL}/api/auth/reset-password/`,
+    PROFILE: `${API_BASE_URL}/api/auth/profile/`,
+    CHANGE_PASSWORD: `${API_BASE_URL}/api/auth/change-password/`,
   },
 
   // Role-Based Dashboards
@@ -98,6 +100,15 @@ export const API_ENDPOINTS = {
     READINGS: `${API_BASE_URL}/api/iot/readings/`,
     EXPORT_CSV: `${API_BASE_URL}/api/iot/readings/export-csv/`,
     SAVE_CATCH: `${API_BASE_URL}/api/iot/save-catch/`,
+  },
+
+  // 10. Notifications
+  NOTIFICATIONS: {
+    LIST: `${API_BASE_URL}/api/notifications/`,
+    MARK_READ: (id: number) => `${API_BASE_URL}/api/notifications/${id}/read/`,
+    READ_ALL: `${API_BASE_URL}/api/notifications/read-all/`,
+    DELETE: (id: number) => `${API_BASE_URL}/api/notifications/${id}/`,
+    CLEAR: `${API_BASE_URL}/api/notifications/clear/`,
   },
 
   // Documentation & Schema

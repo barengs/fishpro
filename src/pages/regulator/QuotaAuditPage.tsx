@@ -1,10 +1,13 @@
 import { Brain } from "lucide-react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { DetailModal } from "../../components/DetailModal";
-import { StatusChip } from "../../components/StatusChip";
-import { ProgressBar } from "../../components/ProgressBar";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  StatusChip,
+  ProgressBar,
+  AlertBanner,
+} from "../../components/ui";
+import { DetailModal } from "../../components/modals";
 import { ManualQuotaModal } from "./components/ManualQuotaModal";
 import { AiQuotaModal } from "./components/AiQuotaModal";
 import type { Ship } from "../../services/ships";
@@ -171,7 +174,7 @@ export function QuotaAuditPage() {
           <button
             type="button"
             onClick={() => handleOpenAiPrediction(r)}
-            className="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-lg border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1.5 shrink-0"
+            className="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-md border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-950/20 text-purple-600 dark:text-purple-400 text-xs font-semibold cursor-pointer transition-colors flex items-center justify-center gap-1.5 shrink-0"
             title="Rekomendasi kuota AI"
           >
             <Brain size={15} aria-hidden="true" />
@@ -180,7 +183,7 @@ export function QuotaAuditPage() {
           <button
             type="button"
             onClick={() => handleOpenOverride(r)}
-            className="h-8 sm:h-auto px-2.5 py-1 sm:py-1.5 rounded-lg border border-fco-border bg-white dark:bg-slate-800 hover:surface-page text-fco-blue text-xs font-semibold cursor-pointer transition-colors shrink-0"
+            className="h-8 sm:h-auto px-2.5 py-1 sm:py-1.5 rounded-md border border-fco-border bg-white dark:bg-slate-800 hover:surface-page text-fco-blue text-xs font-semibold cursor-pointer transition-colors shrink-0"
           >
             Sesuaikan
           </button>

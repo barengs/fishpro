@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
-import { useDetailModal } from "../../../components/useDetailModal";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../hooks";
+import {
+  filterRowsByAccountStatus,
+  getAccountStatusDisplay,
+  type AccountFilterValue,
+} from "../../../components/account";
 import {
   captainsService,
   type Captain,
@@ -14,6 +17,8 @@ export function useCaptainsManager() {
   const [ownersList, setOwnersList] = useState<Owner[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<AccountFilterValue>("all");
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [editingCaptain, setEditingCaptain] = useState<Captain | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -91,6 +96,48 @@ export function useCaptainsManager() {
     }
   };
 
+  const filteredRows = useMemo(
+    () => filterRowsByAccountStatus(rows, statusFilter),
+    [rows, statusFilter],
+  );
+
+  const handleToggleAccountStatus = async (captain: Captain) => {
+    if (!captain.has_account) return;
+    const nextActive = getAccountStatusDisplay(captain).status !== "active";
+    setTogglingId(captain.id);
+    setErrorMsg(null);
+    try {
+      const res = await captainsService.setAccountStatus(captain.id, nextActive);
+      setRows((prev) =>
+        prev.map((item) =>
+          item.id === captain.id
+            ? {
+                ...item,
+                is_active: res.is_active,
+                is_pending_verification: false,
+                account_status: res.account_status,
+                account_status_label: res.account_status_label,
+              }
+            : item,
+        ),
+      );
+      setToastMsg(
+        res.email_sent && captain.email
+          ? `${res.message} Notifikasi email dikirim ke ${captain.email}.`
+          : res.message,
+      );
+      setTimeout(() => setToastMsg(null), 4000);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Gagal memperbarui status akun nahkoda.",
+      );
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   const handleModalSubmit = async (payload: CreateCaptainPayload) => {
     try {
       if (editingCaptain) {
@@ -109,11 +156,17 @@ export function useCaptainsManager() {
       const msg =
         err instanceof Error ? err.message : "Gagal menyimpan data nahkoda";
       setErrorMsg(msg);
+      throw err;
     }
   };
 
   return {
     rows,
+    filteredRows,
+    statusFilter,
+    setStatusFilter,
+    togglingId,
+    handleToggleAccountStatus,
     ownersList,
     loading,
     search,

@@ -1,4 +1,4 @@
-import { type CatchReportFormData } from "../../catchReportTypes";
+import { type CatchReportFormData } from "../catchReportTypes";
 
 const typeLabel: Record<string, string> = {
   pelagic: "Pelagis",
@@ -19,7 +19,7 @@ export function StepCatchSummary({ form }: StepCatchSummaryProps) {
       <p className="m-0 mb-4 text-sm text-soft">
         Pastikan seluruh data sudah sesuai sebelum disimpan ke sistem.
       </p>
-      <dl className="m-0 p-4 rounded-xl surface-inset border text-sm flex flex-col gap-2.5">
+      <dl className="m-0 p-4 rounded-lg surface-inset border text-sm flex flex-col gap-2.5">
         <div className="flex justify-between gap-3 py-1 border-b border-fco-border">
           <dt className="text-soft">Metode Pengukuran</dt>
           <dd className="m-0 font-semibold text-strong text-right">

@@ -39,7 +39,7 @@ export function StepReview({
       </div>
 
       {/* Clean Definition List (matching DetailModal style) */}
-      <dl className="m-0 divide-y divide-fco-border-subtle surface-inset border dark:border-fco-border-dark rounded-xl px-3.5 sm:px-4 py-1 text-xs sm:text-sm">
+      <dl className="m-0 divide-y divide-fco-border-subtle surface-inset border dark:border-fco-border-dark rounded-lg px-3.5 sm:px-4 py-1 text-xs sm:text-sm">
         <div className="grid grid-cols-1 sm:grid-cols-[140px_minmax(0,1fr)] gap-0.5 sm:gap-3 items-baseline py-2.5 sm:py-3">
           <dt className="text-soft font-medium text-2xs sm:text-xs">
             Peran
@@ -90,7 +90,7 @@ export function StepReview({
       </dl>
 
       {/* Syarat & Ketentuan Checkbox */}
-      <label className="flex items-start gap-2.5 p-3 sm:p-3.5 rounded-xl surface-inset border dark:border-fco-border-dark text-xs sm:text-sm text-soft cursor-pointer transition-colors hover:surface-card">
+      <label className="flex items-start gap-2.5 p-3 sm:p-3.5 rounded-lg surface-inset border dark:border-fco-border-dark text-xs sm:text-sm text-soft cursor-pointer transition-colors hover:surface-card">
         <input
           type="checkbox"
           checked={agreeTerms}

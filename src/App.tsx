@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { ThemeProvider } from "./components/ThemeContext";
+import { ThemeProvider } from "./components/theme";
 import { ToastProvider } from "./components/toast";
-import { PageTransitionProvider } from "./components/PageTransitionContext";
+import { PageTransitionProvider } from "./components/layout";
 import {
   PublicRoute,
   ProtectedRoute,
@@ -17,6 +17,11 @@ const OnboardingPage = lazy(() =>
 );
 const AuthPage = lazy(() =>
   import("./pages/auth/AuthPage").then((m) => ({ default: m.AuthPage })),
+);
+const LockScreenPage = lazy(() =>
+  import("./pages/auth/LockScreenPage").then((m) => ({
+    default: m.LockScreenPage,
+  })),
 );
 
 // Lazy-loaded Staff pages
@@ -141,6 +146,11 @@ const CaptainsPage = lazy(() =>
     default: m.CaptainsPage,
   })),
 );
+const OwnerCatchesPage = lazy(() =>
+  import("./pages/owner/OwnerCatchesPage").then((m) => ({
+    default: m.OwnerCatchesPage,
+  })),
+);
 
 // Lazy-loaded Captain pages
 const CaptainLayout = lazy(() =>
@@ -161,6 +171,11 @@ const MyCatchesPage = lazy(() =>
 const MyShipPage = lazy(() =>
   import("./pages/captain/MyShipPage").then((m) => ({
     default: m.MyShipPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("./pages/common/ProfilePage").then((m) => ({
+    default: m.ProfilePage,
   })),
 );
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
@@ -234,6 +249,7 @@ export default function App() {
 
               {/* Standalone auth & public landing pages */}
               <Route path="/onboard" element={<OnboardingPage />} />
+              <Route path="/lock-screen" element={<LockScreenPage />} />
               <Route
                 element={
                   <PublicRoute>
@@ -263,6 +279,7 @@ export default function App() {
                 <Route path="captains" element={<CaptainsTab />} />
                 <Route path="species" element={<SpeciesPage />} />
                 <Route path="areas" element={<AreasPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Super Admin (Tata Kelola Sistem) */}
@@ -322,6 +339,7 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Regulator */}
@@ -342,6 +360,7 @@ export default function App() {
                   element={<Navigate to="/regulator/audit" replace />}
                 />
                 <Route path="verify" element={<VerifyBlockchainPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Owner */}
@@ -356,6 +375,8 @@ export default function App() {
                 <Route index element={<OwnerDashboard />} />
                 <Route path="fleet" element={<FleetPage />} />
                 <Route path="captains" element={<CaptainsPage />} />
+                <Route path="catches" element={<OwnerCatchesPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Protected: Captain */}
@@ -370,6 +391,7 @@ export default function App() {
                 <Route index element={<CaptainDashboard />} />
                 <Route path="catches" element={<MyCatchesPage />} />
                 <Route path="ship" element={<MyShipPage />} />
+                <Route path="profile" element={<ProfilePage />} />
               </Route>
 
               {/* Catch-all 404 */}

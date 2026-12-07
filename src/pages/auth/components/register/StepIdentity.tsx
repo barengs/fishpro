@@ -44,7 +44,7 @@ export function StepIdentity({
 }: StepIdentityProps) {
   const getFieldCls = (fieldName: string) => {
     const hasError = Boolean(errors[fieldName]);
-    return `w-full h-11 border-2 rounded-xl pl-10 pr-3.5 text-sm field-input transition-all surface-card text-strong placeholder:text-soft ${
+    return `w-full h-11 border-2 rounded-lg pl-10 pr-3.5 text-sm field-input transition-all surface-card text-strong placeholder:text-soft ${
       hasError
         ? "has-error border-red-500 dark:border-red-500 bg-red-50/40 dark:bg-red-950/20 text-red-950 dark:text-red-100"
         : "border-fco-border dark:border-fco-border-dark focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15"
@@ -70,7 +70,7 @@ export function StepIdentity({
             whileHover={roleCardHoverVariants}
             whileTap={buttonTapVariants}
             onClick={() => setRole("owner")}
-            className={`flex items-center justify-between h-12 px-3.5 rounded-xl border-2 cursor-pointer transition-all text-left ${
+            className={`flex items-center justify-between h-12 px-3.5 rounded-lg border-2 cursor-pointer transition-all text-left ${
               role === "owner"
                 ? "border-fco-blue bg-fco-blue-light/50 dark:bg-fco-blue/15 text-fco-blue font-bold shadow-xs"
                 : "border-fco-border dark:border-fco-border-dark surface-card text-strong hover:surface-page font-semibold"
@@ -78,7 +78,7 @@ export function StepIdentity({
           >
             <div className="flex items-center gap-3 min-w-0">
               <span
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                   role === "owner"
                     ? "bg-fco-blue text-white shadow-2xs"
                     : "surface-inset border border-fco-border-subtle text-soft"
@@ -106,7 +106,7 @@ export function StepIdentity({
             whileHover={roleCardHoverVariants}
             whileTap={buttonTapVariants}
             onClick={() => setRole("captain")}
-            className={`flex items-center justify-between h-12 px-3.5 rounded-xl border-2 cursor-pointer transition-all text-left ${
+            className={`flex items-center justify-between h-12 px-3.5 rounded-lg border-2 cursor-pointer transition-all text-left ${
               role === "captain"
                 ? "border-fco-blue bg-fco-blue-light/50 dark:bg-fco-blue/15 text-fco-blue font-bold shadow-xs"
                 : "border-fco-border dark:border-fco-border-dark surface-card text-strong hover:surface-page font-semibold"
@@ -114,7 +114,7 @@ export function StepIdentity({
           >
             <div className="flex items-center gap-3 min-w-0">
               <span
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                   role === "captain"
                     ? "bg-fco-blue text-white shadow-2xs"
                     : "surface-inset border border-fco-border-subtle text-soft"
@@ -173,7 +173,7 @@ export function StepIdentity({
                     onClick={() =>
                       setOwnerType(t.key as "individual" | "company")
                     }
-                    className={`flex items-center justify-between h-12 px-3.5 rounded-xl border-2 cursor-pointer transition-all text-left ${
+                    className={`flex items-center justify-between h-12 px-3.5 rounded-lg border-2 cursor-pointer transition-all text-left ${
                       isSelected
                         ? "border-fco-blue bg-fco-blue-light/50 dark:bg-fco-blue/15 text-fco-blue font-bold shadow-xs"
                         : "border-fco-border dark:border-fco-border-dark surface-card text-strong hover:surface-page font-semibold"
@@ -181,7 +181,7 @@ export function StepIdentity({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                           isSelected
                             ? "bg-fco-blue text-white shadow-2xs"
                             : "surface-inset border border-fco-border-subtle text-soft"

@@ -1,12 +1,13 @@
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { StatusChip } from "../../components/StatusChip";
-import { CrudModal } from "../../components/CrudModal";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { ShipFormWizard } from "../../components/ShipFormWizard";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  StatusChip,
+  AlertBanner,
+} from "../../components/ui";
+import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../components/modals";
+import { ShipFormWizard } from "../../components/ship-wizard";
 import type { Ship } from "../../services/ships";
 import { useAdminShips } from "./hooks/useAdminShips";
 
@@ -98,6 +99,7 @@ export function ShipsPage() {
       key: "status",
       header: "Status",
       flex: 1,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: (r) =>

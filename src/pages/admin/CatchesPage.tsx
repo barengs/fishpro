@@ -1,13 +1,15 @@
 import { AlertCircle, Download, FileUp } from "lucide-react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { CrudActions } from "../../components/FormField";
-import { AlertBanner, SelectField } from "../../components/ui";
-import { StatusChip } from "../../components/StatusChip";
-import { CrudModal } from "../../components/CrudModal";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { DetailModal } from "../../components/DetailModal";
-import { CatchReportWizard } from "../../components/CatchReportWizard";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  AlertBanner,
+  SelectField,
+  StatusChip,
+} from "../../components/ui";
+import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../components/modals";
+import { CatchReportWizard } from "../../components/catch-wizard";
 import { CsvImportModal } from "./species/CsvImportModal";
 import { catchesService, type FishCatch } from "../../services/catches";
 import { useCatchesManager } from "./hooks/useCatchesManager";
@@ -147,7 +149,7 @@ export function CatchesPage() {
                       <a
                           href={catchesService.getTemplateUrl()}
                           download
-                          className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-[12px] text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors no-underline whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors no-underline whitespace-nowrap"
                       >
                           <Download size={16} className="text-[#2563eb] dark:text-[#5b94ff]" aria-hidden="true" />
                           <span>Unduh Template CSV</span>
@@ -155,7 +157,7 @@ export function CatchesPage() {
                       <button
                           type="button"
                           onClick={openImportModal}
-                          className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-[12px] text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
                       >
                           <FileUp size={16} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                           <span>Impor File CSV</span>
@@ -220,7 +222,7 @@ export function CatchesPage() {
                           const totalQty = details.reduce((acc, cur) => acc + (Number(cur.quantity) || 0), 0);
 
                           return (
-                              <div className="rounded-2xl border border-gray-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden mt-1.5">
+                              <div className="rounded-xl border border-gray-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden mt-1.5">
                                   <div className="max-h-60 overflow-y-auto">
                                       <table className="w-full text-left text-xs border-collapse">
                                           <thead className="bg-[#F8F9FA] dark:bg-slate-800/60 sticky top-0 z-1 border-b border-gray-200/70 dark:border-slate-800 text-[11px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider">

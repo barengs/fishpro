@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   emptyCatchForm,
   type CatchReportFormData,
-} from "../../catchReportTypes";
+} from "../catchReportTypes";
 import { catchStep1Schema, catchStep2Schema } from "../../../utils/schemas";
 import { resolveDeviceLocation } from "../../../utils";
 import { fishSpeciesService, type FishSpecies } from "../../../services/fish";
@@ -12,11 +12,12 @@ import { iotService, type ScaleReading } from "../../../services/iot";
 export function useCatchWizard({
   onSubmit,
 }: {
-  onSubmit: (data: CatchReportFormData) => void;
+  onSubmit: (data: CatchReportFormData) => Promise<void> | void;
 }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [form, setForm] = useState<CatchReportFormData>(emptyCatchForm);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [speciesList, setSpeciesList] = useState<FishSpecies[]>([]);
   const [loadingSpecies, setLoadingSpecies] = useState(false);
@@ -106,11 +107,22 @@ export function useCatchWizard({
     setCurrentStep((p) => Math.max(1, p - 1));
   };
 
-  const handleSubmit = () => {
-    onSubmit({ ...form });
-    setForm(emptyCatchForm);
-    setCurrentStep(1);
+  const handleSubmit = async () => {
     setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      await onSubmit({ ...form });
+      setForm(emptyCatchForm);
+      setCurrentStep(1);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Gagal mengirim laporan tangkapan.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return {
@@ -120,6 +132,7 @@ export function useCatchWizard({
     setForm,
     errorMsg,
     setErrorMsg,
+    submitting,
     isLocating,
     handleGetLocation,
     handleNext,

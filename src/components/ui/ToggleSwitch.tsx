@@ -21,7 +21,7 @@ export function ToggleSwitch({
 }: ToggleSwitchProps) {
   return (
     <div
-      className={`flex items-center justify-between p-3.5 rounded-[12px] border transition-colors ${
+      className={`flex items-center justify-between p-3.5 rounded-lg border transition-colors ${
         checked
           ? "border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20"
           : "border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729]"

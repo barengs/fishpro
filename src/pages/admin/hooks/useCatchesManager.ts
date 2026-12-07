@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
-import { useDetailModal } from "../../../components/useDetailModal";
-import type { CatchReportFormData } from "../../../components/catchReportTypes";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../hooks";
+import type { CatchReportFormData } from "../../../components/catch-wizard";
 import { catchesService, type FishCatch } from "../../../services/catches";
 import { shipsService, type Ship } from "../../../services/ships";
 import { fishSpeciesService, type FishSpecies } from "../../../services/fish";

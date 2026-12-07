@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { usePageTransition } from "../../../../components/PageTransitionContext";
+import { usePageTransition } from "../../../../components/layout";
 import { useTheme } from "../../../../components/theme/useTheme";
 
 export function OnboardingHeader() {

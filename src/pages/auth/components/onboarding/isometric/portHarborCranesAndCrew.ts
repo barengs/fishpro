@@ -1,0 +1,284 @@
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import {
+  animateCrewStride,
+  buildCrewFigure,
+  sampleOceanWaveHeight,
+  type ThemeReactiveMaterials,
+} from "./isometricHelpers";
+import {
+  buildFishCrate,
+  HARBOR_HUB_ORIGIN,
+  QUAY_TOP_Y,
+  type PortHarborMaterials,
+  type PortHarborStructuresResult,
+} from "./portHarborStructures";
+
+export interface PortHarborCranesAndCrewRefs {
+  crane1Swing: THREE.Group;
+  crane1Cable: THREE.Mesh;
+  crane1Basket: THREE.Group;
+  crane2Swing: THREE.Group;
+  crane2Cable: THREE.Mesh;
+  crane2Basket: THREE.Group;
+  officer: THREE.Group;
+  carrierWorker: THREE.Group;
+  carriedCrate: THREE.Group;
+  southCarrier: THREE.Group;
+  southCarriedCrate: THREE.Group;
+}
+
+export function buildPortHarborCranesAndCrew(
+  reg: ThemeReactiveMaterials,
+  root: THREE.Group,
+  materials: PortHarborMaterials,
+): PortHarborCranesAndCrewRefs {
+  const { pylonMat, slateMat, fishBodyMat, fishFinMat } = materials;
+  const cableMat = new THREE.MeshStandardMaterial({ color: "#0f172a", roughness: 0.7 });
+
+  // 5. Two Unloading Cranes with Suspended Hoist Cables + Fish Crates Lifted from Boats!
+  const craneColGeo = new THREE.CylinderGeometry(0.22, 0.3, 2.1, 12);
+  const jibGeo = new RoundedBoxGeometry(2.85, 0.22, 0.26, 2, 0.06);
+  const cableGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.0, 6);
+
+  // Crane 1 (Jetty Head): swings fish basket out of crimson vessel1 onto outerPier landing spot
+  const crane1Root = new THREE.Group();
+  crane1Root.position.set(-8.3, QUAY_TOP_Y, -1.9);
+  root.add(crane1Root);
+  const crane1Col = new THREE.Mesh(craneColGeo, pylonMat);
+  crane1Col.position.y = 1.05;
+  crane1Col.castShadow = true;
+  crane1Root.add(crane1Col);
+
+  const crane1Swing = new THREE.Group();
+  crane1Swing.position.y = 2.05;
+  crane1Root.add(crane1Swing);
+  const crane1Jib = new THREE.Mesh(jibGeo, pylonMat);
+  crane1Jib.position.set(-0.85, 0.38, 0);
+  crane1Jib.rotation.z = -0.26;
+  crane1Jib.castShadow = true;
+  crane1Swing.add(crane1Jib);
+
+  const crane1HoistAnchor = new THREE.Group();
+  crane1HoistAnchor.position.set(-2.1, 0.65, 0);
+  crane1Swing.add(crane1HoistAnchor);
+
+  const crane1Cable = new THREE.Mesh(cableGeo, cableMat);
+  crane1Cable.position.y = -0.5;
+  crane1HoistAnchor.add(crane1Cable);
+
+  const crane1Basket = buildFishCrate(reg, pylonMat, fishBodyMat, fishFinMat);
+  crane1Basket.position.set(0, -1.18, 0);
+  crane1HoistAnchor.add(crane1Basket);
+
+  // Crane 2 (South Quay): swings fish basket out of blue vessel2 toward dock unloading area
+  const crane2Root = new THREE.Group();
+  crane2Root.position.set(0.85, QUAY_TOP_Y, 2.05);
+  root.add(crane2Root);
+  const crane2Col = new THREE.Mesh(craneColGeo, pylonMat);
+  crane2Col.position.y = 0.95;
+  crane2Col.scale.setScalar(0.88);
+  crane2Col.castShadow = true;
+  crane2Root.add(crane2Col);
+
+  const crane2Swing = new THREE.Group();
+  crane2Swing.position.y = 1.85;
+  crane2Swing.rotation.y = Math.PI / 2;
+  crane2Root.add(crane2Swing);
+  const crane2Jib = new THREE.Mesh(jibGeo, pylonMat);
+  crane2Jib.position.set(-0.8, 0.34, 0);
+  crane2Jib.rotation.z = -0.26;
+  crane2Jib.scale.setScalar(0.88);
+  crane2Jib.castShadow = true;
+  crane2Swing.add(crane2Jib);
+
+  const crane2HoistAnchor = new THREE.Group();
+  crane2HoistAnchor.position.set(-1.95, 0.56, 0);
+  crane2Swing.add(crane2HoistAnchor);
+
+  const crane2Cable = new THREE.Mesh(cableGeo, cableMat);
+  crane2Cable.position.y = -0.45;
+  crane2HoistAnchor.add(crane2Cable);
+
+  const crane2Basket = buildFishCrate(reg, pylonMat, fishBodyMat, fishFinMat, 1.15);
+  crane2Basket.position.set(0, -1.08, 0);
+  crane2HoistAnchor.add(crane2Basket);
+
+  // 6. Animated Port Workflow Crew:
+  //    a) Syahbandar Officer stationed by the IoT scale checking readings on tablet
+  const officer = buildCrewFigure(reg, "#1e3a8a", "#f8fafc", "#0f172a", "inspect");
+  officer.position.set(-3.25, QUAY_TOP_Y, -0.35);
+  officer.rotation.y = -Math.PI * 0.48;
+  root.add(officer);
+
+  //    b) Boat deck worker on outer pier prepping next catch beside Crane 1
+  const deckWorker = buildCrewFigure(reg, "#0284c7", "#facc15", "#1e293b", "idle");
+  deckWorker.position.set(-7.65, QUAY_TOP_Y, -2.5);
+  root.add(deckWorker);
+
+  //    c) Animated Carrier Worker: picks up fish crate unloaded from boat -> walks to IoT scale -> weighs!
+  const carrierWorker = buildCrewFigure(reg, "#f97316", "#facc15", "#1e293b", "carry");
+  carrierWorker.position.set(-7.2, QUAY_TOP_Y, -0.3);
+  root.add(carrierWorker);
+
+  const carriedCrate = buildFishCrate(reg, pylonMat, fishBodyMat, fishFinMat, 1.05);
+  carriedCrate.scale.setScalar(0.86);
+  carriedCrate.position.set(0, 0.46, 0.44);
+  carrierWorker.add(carriedCrate);
+
+  //    d) Helper worker beside Crane 2 & Boat 2 unloading fresh fish crates onto south quay -> walking left toward scale
+  const southCarrier = buildCrewFigure(reg, "#f97316", "#f8fafc", "#1e293b", "carry");
+  southCarrier.position.set(-0.2, QUAY_TOP_Y, 1.35);
+  root.add(southCarrier);
+
+  const southCarriedCrate = buildFishCrate(reg, slateMat, fishBodyMat, fishFinMat, 1.05);
+  southCarriedCrate.scale.setScalar(0.86);
+  southCarriedCrate.position.set(0, 0.46, 0.44);
+  southCarrier.add(southCarriedCrate);
+
+  reg.disposables.geometries.push(craneColGeo, jibGeo, cableGeo);
+  reg.disposables.materials.push(cableMat);
+
+  return {
+    crane1Swing,
+    crane1Cable,
+    crane1Basket,
+    crane2Swing,
+    crane2Cable,
+    crane2Basket,
+    officer,
+    carrierWorker,
+    carriedCrate,
+    southCarrier,
+    southCarriedCrate,
+  };
+}
+
+export function animatePortHarborDiorama(
+  elapsed: number,
+  structures: PortHarborStructuresResult,
+  crew: PortHarborCranesAndCrewRefs,
+) {
+  const { vessel1, vessel2, radarPivot, weighedFishCrate, materials } = structures;
+  const { iotScreenMat } = materials;
+  const {
+    crane1Swing,
+    crane1Cable,
+    crane1Basket,
+    crane2Swing,
+    crane2Cable,
+    crane2Basket,
+    officer,
+    carrierWorker,
+    carriedCrate,
+    southCarrier,
+    southCarriedCrate,
+  } = crew;
+
+  // Ships riding waves
+  vessel1.position.y =
+    sampleOceanWaveHeight(HARBOR_HUB_ORIGIN.x - 11.8, HARBOR_HUB_ORIGIN.z - 0.9, elapsed) * 0.6;
+  vessel1.rotation.z = Math.sin(elapsed * 0.9) * 0.018;
+
+  vessel2.position.y =
+    sampleOceanWaveHeight(HARBOR_HUB_ORIGIN.x + 1.2, HARBOR_HUB_ORIGIN.z + 4.65, elapsed) * 0.6;
+  vessel2.rotation.x = Math.sin(elapsed * 1.05 + 0.7) * 0.018;
+
+  radarPivot.rotation.y = elapsed * 0.95;
+
+  // Cycle: 0..0.22 crane drops catch on jetty -> 0.22..0.56 walk to IoT scale -> 0.56..0.86 weigh on scale -> return
+  const cycle = (elapsed * 0.125) % 1;
+
+  // 1) Crane 1 swings smoothly between crimson vessel1 (0.0 rad) and jetty landing spot (2.35 rad)
+  const crane1Arc = 1.15 - Math.cos(cycle * Math.PI * 2) * 1.15;
+  crane1Swing.rotation.y = crane1Arc;
+  const hoistLift = 0.82 + Math.sin(cycle * Math.PI * 4) * 0.28;
+  crane1Cable.scale.y = hoistLift;
+  crane1Cable.position.y = -0.5 * hoistLift;
+  crane1Basket.position.y = -hoistLift - 0.18;
+
+  // Crane 2 swings smoothly between blue vessel2 (1.57 rad) and south quay apron (-0.12 rad)
+  crane2Swing.rotation.y = 0.72 + Math.sin(elapsed * 0.55) * 0.84;
+  const hoist2 = 0.78 + Math.cos(elapsed * 1.1) * 0.24;
+  crane2Cable.scale.y = hoist2;
+  crane2Cable.position.y = -0.45 * hoist2;
+  crane2Basket.position.y = -hoist2 - 0.16;
+
+  // 2) Main Carrier Worker: picks fish crate from jetty (-7.25) -> walks to IoT Scale (-5.25) -> weighs!
+  if (cycle < 0.22) {
+    const bend = Math.sin((cycle / 0.22) * Math.PI);
+    carrierWorker.position.set(-7.25, QUAY_TOP_Y, -0.35);
+    carrierWorker.rotation.y = -Math.PI * 0.5;
+    carrierWorker.rotation.x = bend * 0.18;
+    animateCrewStride(carrierWorker, 0);
+    carriedCrate.visible = cycle > 0.12;
+    weighedFishCrate.visible = false;
+    iotScreenMat.emissiveIntensity = 0.42;
+    officer.rotation.z = 0;
+  } else if (cycle < 0.56) {
+    const walkT = (cycle - 0.22) / 0.34;
+    const xPos = THREE.MathUtils.lerp(-7.25, -5.25, walkT);
+    const zPos = THREE.MathUtils.lerp(-0.35, -0.46, walkT);
+    const stepBounce = Math.abs(Math.sin(walkT * Math.PI * 5)) * 0.05;
+    carrierWorker.position.set(xPos, QUAY_TOP_Y + stepBounce, zPos);
+    carrierWorker.rotation.y = Math.PI * 0.5;
+    carrierWorker.rotation.x = 0.06;
+    animateCrewStride(carrierWorker, Math.sin(walkT * Math.PI * 5) * 0.45);
+    carriedCrate.visible = true;
+    weighedFishCrate.visible = false;
+    iotScreenMat.emissiveIntensity = 0.44;
+    officer.rotation.z = 0;
+  } else if (cycle < 0.86) {
+    const weighT = (cycle - 0.56) / 0.3;
+    const settle = Math.sin(weighT * Math.PI) * 0.04;
+    carrierWorker.position.set(-5.25, QUAY_TOP_Y, -0.46);
+    carrierWorker.rotation.y = Math.PI * 0.5;
+    carrierWorker.rotation.x = 0;
+    animateCrewStride(carrierWorker, 0);
+    carriedCrate.visible = false;
+    weighedFishCrate.visible = true;
+    weighedFishCrate.position.y = 0.27 - settle;
+    iotScreenMat.emissiveIntensity = 0.52 + Math.sin(weighT * Math.PI * 3) * 0.35;
+    officer.rotation.z = Math.sin(weighT * Math.PI * 2) * 0.07;
+  } else {
+    const backT = (cycle - 0.86) / 0.14;
+    const xPos = THREE.MathUtils.lerp(-5.25, -7.25, backT);
+    const zPos = THREE.MathUtils.lerp(-0.46, -0.35, backT);
+    const stepBounce = Math.abs(Math.sin(backT * Math.PI * 3)) * 0.04;
+    carrierWorker.position.set(xPos, QUAY_TOP_Y + stepBounce, zPos);
+    carrierWorker.rotation.y = -Math.PI * 0.5;
+    carrierWorker.rotation.x = 0;
+    animateCrewStride(carrierWorker, Math.sin(backT * Math.PI * 3) * 0.4);
+    carriedCrate.visible = false;
+    weighedFishCrate.visible = false;
+    iotScreenMat.emissiveIntensity = 0.45;
+    officer.rotation.z = 0;
+  }
+
+  // 3) South Quay Carrier Worker: brings crates from blue vessel2 apron toward scale weighing queue
+  const southCycle = (elapsed * 0.11 + 0.35) % 1;
+  if (southCycle < 0.45) {
+    const t = southCycle / 0.45;
+    const xPos = THREE.MathUtils.lerp(0.15, -3.15, t);
+    const zPos = THREE.MathUtils.lerp(1.55, 0.45, t);
+    const bounce = Math.abs(Math.sin(t * Math.PI * 5)) * 0.045;
+    southCarrier.position.set(xPos, QUAY_TOP_Y + bounce, zPos);
+    southCarrier.rotation.y = Math.atan2(-3.3, -1.1);
+    animateCrewStride(southCarrier, Math.sin(t * Math.PI * 5) * 0.42);
+    southCarriedCrate.visible = true;
+  } else if (southCycle < 0.65) {
+    southCarrier.position.set(-3.15, QUAY_TOP_Y, 0.45);
+    southCarrier.rotation.y = -Math.PI * 0.65;
+    animateCrewStride(southCarrier, 0);
+    southCarriedCrate.visible = true;
+  } else {
+    const t = (southCycle - 0.65) / 0.35;
+    const xPos = THREE.MathUtils.lerp(-3.15, 0.15, t);
+    const zPos = THREE.MathUtils.lerp(0.45, 1.55, t);
+    const bounce = Math.abs(Math.sin(t * Math.PI * 4)) * 0.045;
+    southCarrier.position.set(xPos, QUAY_TOP_Y + bounce, zPos);
+    southCarrier.rotation.y = Math.atan2(3.3, 1.1);
+    animateCrewStride(southCarrier, Math.sin(t * Math.PI * 4) * 0.42);
+    southCarriedCrate.visible = false;
+  }
+}

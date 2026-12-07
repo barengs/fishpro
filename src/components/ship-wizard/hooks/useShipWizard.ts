@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { emptyShipForm, type ShipFormData } from "../../shipFormTypes";
+import { emptyShipForm, type ShipFormData } from "../shipFormTypes";
 import { ownersService, type Owner } from "../../../services/owners";
 import { captainsService, type Captain } from "../../../services/captains";
 import { shipFormSchema } from "../../../utils/schemas";
@@ -10,7 +10,7 @@ export function useShipWizard({
   fixedOwnerId,
   initialData,
 }: {
-  onSubmit: (data: ShipFormData) => void;
+  onSubmit: (data: ShipFormData) => Promise<void> | void;
   fixedOwnerId?: number;
   initialData?: Ship | null;
 }) {
@@ -60,16 +60,33 @@ export function useShipWizard({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [owners, setOwners] = useState<Owner[]>([]);
   const [captains, setCaptains] = useState<Captain[]>([]);
+  const [loadingOptions, setLoadingOptions] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    let active = true;
     Promise.all([
-      ownersService.getAll().catch(() => []),
-      captainsService.getAll().catch(() => []),
+      ownersService.getAll(undefined, undefined, true).catch(() => []),
+      captainsService
+        .getAll(undefined, undefined, undefined, true)
+        .catch(() => []),
     ]).then(([ownersData, captainsData]) => {
+      if (!active) return;
       setOwners(ownersData);
       setCaptains(captainsData);
+      setLoadingOptions(false);
     });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const selectedCaptain = captains.find(
+    (c) => String(c.id) === String(form.captain),
+  );
+  const captainActiveConflicts = (selectedCaptain?.ships || []).filter(
+    (s) => s.id !== initialData?.id && s.active,
+  );
 
   const handleNext = () => {
     setErrorMsg(null);
@@ -85,6 +102,16 @@ export function useShipWizard({
         );
         return;
       }
+
+      if (selectedCaptain && captainActiveConflicts.length > 0) {
+        const shipList = captainActiveConflicts
+          .map((s) => `${s.name} (${s.registration_number})`)
+          .join(", ");
+        setErrorMsg(
+          `Nahkoda "${selectedCaptain.full_name}" sudah bertugas di kapal aktif ${shipList}. Pilih nahkoda yang belum bertugas di kapal lain.`,
+        );
+        return;
+      }
     } else if (currentStep === 2) {
       const step2Schema = shipFormSchema.pick({
         gross_tonnage: true,
@@ -96,6 +123,17 @@ export function useShipWizard({
         );
         return;
       }
+
+      if (form.year_built.trim()) {
+        const yearNum = Number(form.year_built.trim());
+        const maxYear = new Date().getFullYear() + 1;
+        if (!Number.isInteger(yearNum) || yearNum < 1900 || yearNum > maxYear) {
+          setErrorMsg(
+            `Tahun pembuatan kapal harus di antara 1900 dan ${maxYear}.`,
+          );
+          return;
+        }
+      }
     }
     setCurrentStep((p) => Math.min(3, p + 1));
   };
@@ -105,22 +143,29 @@ export function useShipWizard({
     setCurrentStep((p) => Math.max(1, p - 1));
   };
 
-  const handleSubmit = () => {
-    onSubmit({ ...form });
-    setForm(emptyShipForm);
-    setCurrentStep(1);
+  const handleSubmit = async () => {
     setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      await onSubmit({ ...form });
+      setForm(emptyShipForm);
+      setCurrentStep(1);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Gagal menyimpan data kapal.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const selectedOwnerName =
     owners.find((o) => String(o.id) === String(form.owner))?.full_name ||
-    form.owner ||
-    "—";
+    (form.owner ? `Pemilik #${form.owner}` : "—");
 
   const selectedCaptainName =
-    captains.find((c) => String(c.id) === String(form.captain))?.full_name ||
-    form.captain ||
-    "—";
+    selectedCaptain?.full_name ||
+    (form.captain ? `Nahkoda #${form.captain}` : "—");
 
   return {
     currentStep,
@@ -131,6 +176,9 @@ export function useShipWizard({
     setErrorMsg,
     owners,
     captains,
+    loadingOptions,
+    submitting,
+    editingShipId: initialData?.id,
     handleNext,
     handlePrev,
     handleSubmit,

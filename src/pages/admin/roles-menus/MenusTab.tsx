@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { DataTable, type Column } from "../../../components/DataTable";
-import { CrudActions } from "../../../components/FormField";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { ConfirmDeleteModal } from "../../../components/ConfirmDeleteModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { StatusChip } from "../../../components/StatusChip";
-import { AlertBanner } from "../../../components/ui";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  StatusChip,
+  AlertBanner,
+} from "../../../components/ui";
+import { useCrudModal, useConfirmDelete } from "../../../hooks";
+import { ConfirmDeleteModal } from "../../../components/modals";
+import { PageToolbar } from "../../../components/layout";
 import { MenuModal } from "./MenuModal";
 import { iconMap } from "./menuIcons";
 import {
@@ -18,6 +20,7 @@ import {
 export function MenusTab() {
   const [menus, setMenus] = useState<Menu[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [editingMenu, setEditingMenu] = useState<Menu | null>(null);
@@ -77,6 +80,7 @@ export function MenusTab() {
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    setDeleting(true);
     const targetId = deleteTarget.id;
     try {
       await menusService.delete(targetId);
@@ -87,6 +91,8 @@ export function MenusTab() {
       fetchMenus();
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Gagal menghapus menu");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -98,7 +104,7 @@ export function MenusTab() {
       render: (r) => (
         <div className="flex items-center gap-2.5 min-w-0">
           {r.icon && iconMap[r.icon] && (
-            <span className="w-7 h-7 rounded-lg surface-inset flex items-center justify-center text-fco-blue shrink-0">
+            <span className="w-7 h-7 rounded-md surface-inset flex items-center justify-center text-fco-blue shrink-0">
               {iconMap[r.icon]}
             </span>
           )}
@@ -117,7 +123,7 @@ export function MenusTab() {
       flex: 2,
       hideOnMobile: true,
       render: (r) => (
-        <code className="text-xs bg-fco-blue-light/50 dark:bg-fco-blue/15 px-2 py-1 rounded-md text-fco-blue font-mono">
+        <code className="text-xs bg-fco-blue-light/50 dark:bg-fco-blue/15 px-2 py-1 rounded-sm text-fco-blue font-mono">
           {r.url || "—"}
         </code>
       ),
@@ -136,6 +142,7 @@ export function MenusTab() {
       key: "status",
       header: "Status",
       flex: 1,
+      minWidth: 136,
       align: "center",
       hideOnMobile: true,
       render: (r) =>
@@ -203,6 +210,7 @@ export function MenusTab() {
         title="Hapus Menu Navigasi"
         itemName={deleteTarget?.name}
         message="Apakah Anda yakin ingin menghapus menu navigasi ini? Seluruh konfigurasi hak akses menu pada setiap peran akan dihapus."
+        loading={deleting}
         onClose={cancelDelete}
         onConfirm={handleConfirmDelete}
       />

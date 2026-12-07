@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { DataTable, type Column } from "../../../components/DataTable";
-import { CrudActions } from "../../../components/FormField";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { ConfirmDeleteModal } from "../../../components/ConfirmDeleteModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { AlertBanner } from "../../../components/ui";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  AlertBanner,
+} from "../../../components/ui";
+import { useCrudModal, useConfirmDelete } from "../../../hooks";
+import { ConfirmDeleteModal } from "../../../components/modals";
+import { PageToolbar } from "../../../components/layout";
 import { AssignRoleMenuModal } from "./AssignRoleMenuModal";
 import {
   menusService,
@@ -143,22 +145,22 @@ export function RoleMenusTab() {
       render: (r) => (
         <div className="flex gap-1.5 flex-wrap">
           {r.can_view && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
               Lihat
             </span>
           )}
           {r.can_create && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               Buat
             </span>
           )}
           {r.can_edit && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               Ubah
             </span>
           )}
           {r.can_delete && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-md bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
               Hapus
             </span>
           )}

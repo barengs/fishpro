@@ -1,4 +1,4 @@
-import { CrudModal } from "../../../components/CrudModal";
+import { CrudModal } from "../../../components/modals";
 import type { PredictShipQuotaResponse, Ship } from "../../../services/ships";
 import { AlertCircle, Loader2, Sparkles } from "lucide-react";
 
@@ -65,7 +65,7 @@ export function AiQuotaModal({
       hideFooter
     >
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 text-xs leading-relaxed">
+        <div className="flex items-center gap-2 p-3.5 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 text-xs leading-relaxed">
           <Sparkles size={18} className="shrink-0 text-purple-600" />
           <span>
             Algoritma mengeksekusi deep learning LSTM untuk membaca tren
@@ -84,14 +84,14 @@ export function AiQuotaModal({
             <span>Mengeksekusi model LSTM & NSGA-III di backend...</span>
           </div>
         ) : error ? (
-          <div className="flex items-center gap-2 p-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20">
+          <div className="flex items-center gap-2 p-4 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20">
             <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
         ) : result ? (
           <div className="flex flex-col gap-3.5">
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-4 rounded-xl surface-inset border">
+              <div className="p-4 rounded-lg surface-inset border">
                 <div className="text-xs text-soft mb-1">
                   Hasil Prediksi LSTM
                 </div>
@@ -101,7 +101,7 @@ export function AiQuotaModal({
                     : "—"}
                 </div>
               </div>
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+              <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
                 <div className="text-xs text-emerald-700 dark:text-emerald-400 mb-1 font-semibold">
                   Rekomendasi Optimal NSGA-III
                 </div>
@@ -115,7 +115,7 @@ export function AiQuotaModal({
 
             {/* Breakdown List */}
             {result.lstm_predictions && result.lstm_predictions.length > 0 && (
-              <div className="surface-inset border rounded-xl p-3.5">
+              <div className="surface-inset border rounded-lg p-3.5">
                 <div className="flex items-center justify-between text-xs font-semibold text-strong mb-2.5 px-0.5">
                   <span>Proyeksi Tren ({result.lstm_predictions.length} Periode)</span>
                   {confidencePct !== null && (
@@ -130,7 +130,7 @@ export function AiQuotaModal({
                     return (
                       <div
                         key={p.date || idx}
-                        className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-white/70 dark:bg-slate-800/70 text-xs"
+                        className="flex items-center justify-between py-1.5 px-2.5 rounded-md bg-white/70 dark:bg-slate-800/70 text-xs"
                       >
                         <span className="font-mono text-soft text-2xs sm:text-xs">{p.date}</span>
                         <div className="flex items-center gap-2.5">
@@ -155,7 +155,7 @@ export function AiQuotaModal({
               <summary className="hover:text-strong transition-colors py-1">
                 Data Lengkap Payload JSON
               </summary>
-              <div className="mt-2 p-3 rounded-xl surface-inset border font-mono max-h-36 overflow-y-auto">
+              <div className="mt-2 p-3 rounded-lg surface-inset border font-mono max-h-36 overflow-y-auto">
                 <pre>{JSON.stringify(result, null, 2)}</pre>
               </div>
             </details>
@@ -164,7 +164,7 @@ export function AiQuotaModal({
               <button
                 type="button"
                 onClick={() => onApplyRecommendation(Number(quotaVal))}
-                className="w-full h-11 rounded-xl border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs"
+                className="w-full h-11 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs"
               >
                 Terapkan Rekomendasi AI ({Number(quotaVal).toLocaleString("id-ID")} kg) ke Kuota Resmi
               </button>

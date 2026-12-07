@@ -1,3 +1,5 @@
+import { Target } from "lucide-react";
+
 interface QuotaHeroCardProps {
   remainingKg: string;
   totalKg: string;
@@ -13,40 +15,43 @@ export function QuotaHeroCard({
   percentage = 0,
   validUntil = "—",
 }: Partial<QuotaHeroCardProps>) {
-  // Quota bar color logic per fishpro-style (≥70% warn, ≥90% err)
-  // Note: percentage here represents remaining quota
   const usedPercentage = 100 - percentage;
-  const barColor =
+  const barGradient =
     usedPercentage >= 90
-      ? "var(--err, #b91c1c)"
+      ? "linear-gradient(90deg, #F43F5E 0%, #EF4444 100%)"
       : usedPercentage >= 70
-        ? "var(--warn, #b45309)"
-        : "var(--ac, #2563eb)";
+        ? "linear-gradient(90deg, #F59E0B 0%, #F97316 100%)"
+        : "linear-gradient(90deg, #3B82F6 0%, #6366F1 100%)";
 
   const tagColor =
     percentage <= 15
-      ? "text-red-700 dark:text-red-400 border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40"
+      ? "text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15"
       : percentage <= 30
-        ? "text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40"
-        : "text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40";
+        ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15"
+        : "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15";
 
   return (
-    <section className="bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl p-5 sm:p-6 h-full flex flex-col justify-between shadow-subtle">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 h-full flex flex-col justify-between shadow-subtle">
       <div>
-        <div className="flex items-center justify-between">
-          <span className="text-xs sm:text-sm font-medium text-subtext dark:text-slate-400 tracking-tight">
-            Sisa kuota tahun ini
-          </span>
-          <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${tagColor}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-7 h-7 rounded-md bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <Target size={15} strokeWidth={2} aria-hidden="true" />
+            </span>
+            <span className="text-[15px] font-bold text-ink dark:text-[#e8edf7] tracking-tight truncate">
+              Sisa Kuota Tahun Ini
+            </span>
+          </div>
+          <span className={`text-[11.5px] font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${tagColor}`}>
             Sisa {percentage}%
           </span>
         </div>
 
-        <div className="flex items-baseline gap-2.5 my-3 mb-4">
-          <span className="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-ink dark:text-white">
+        <div className="flex items-baseline gap-2.5 my-4">
+          <span className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-ink dark:text-white">
             {remainingKg}
           </span>
-          <span className="text-sm text-subtext dark:text-slate-400 font-normal">
+          <span className="text-[13px] text-subtext dark:text-[#98a6c0] font-normal">
             {totalKg !== "0 kg"
               ? `dari kuota ${totalKg}`
               : "kuota belum diatur"}
@@ -54,24 +59,24 @@ export function QuotaHeroCard({
         </div>
 
         {/* Bilah kuota */}
-        <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-2">
+        <div className="h-2 rounded-full bg-[#F1F5F9] dark:bg-slate-800 overflow-hidden mb-2">
           <div
-            className="h-full rounded-full transition-all duration-300"
+            className="h-full rounded-full transition-all duration-500 ease-out"
             style={{
               width: `${Math.min(100, Math.max(0, percentage))}%`,
-              backgroundColor: barColor,
+              background: barGradient,
             }}
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#E5E7EB] dark:border-slate-800 text-xs text-subtext dark:text-slate-400">
+      <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-[#F1F5F9] dark:border-slate-800 text-[12px] text-subtext dark:text-[#98a6c0]">
         <span>
           {usedKg
             ? `Sudah dipakai: ${usedKg}`
             : `Sisa kuota: ${percentage}%`}
         </span>
-        <span className="font-medium text-ink dark:text-white">
+        <span className="font-semibold text-ink dark:text-white">
           {validUntil !== "—"
             ? `Berlaku s.d. ${validUntil}`
             : "Belum diatur"}

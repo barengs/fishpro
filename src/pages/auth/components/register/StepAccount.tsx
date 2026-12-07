@@ -45,7 +45,7 @@ export function StepAccount({
 
   const getFieldCls = (fieldName: string) => {
     const hasError = Boolean(errors[fieldName]);
-    return `w-full h-11 border-2 rounded-xl pl-10 pr-3.5 text-sm field-input transition-all surface-card text-strong placeholder:text-soft ${
+    return `w-full h-11 border-2 rounded-lg pl-10 pr-3.5 text-sm field-input transition-all surface-card text-strong placeholder:text-soft ${
       hasError
         ? "has-error border-red-500 dark:border-red-500 bg-red-50/40 dark:bg-red-950/20 text-red-950 dark:text-red-100"
         : "border-fco-border dark:border-fco-border-dark focus:outline-hidden focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15"

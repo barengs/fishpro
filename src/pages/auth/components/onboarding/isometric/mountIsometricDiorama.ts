@@ -1,0 +1,463 @@
+import * as THREE from "three";
+import { buildHeroShipDiorama } from "./buildHeroShipDiorama";
+import {
+  buildLighthouseDiorama,
+  LIGHTHOUSE_HUB_ORIGIN,
+} from "./buildLighthouseDiorama";
+import { buildPortHarborDiorama, HARBOR_HUB_ORIGIN } from "./buildPortHarborDiorama";
+import {
+  buildRegistrationDeskDiorama,
+  REGISTER_HUB_ORIGIN,
+} from "./buildRegistrationDeskDiorama";
+import {
+  applyDioramaTheme,
+  createMaterialRegistry,
+  disposeGroupResources,
+  sampleOceanWaveHeight,
+} from "./isometricHelpers";
+
+export type AuthDioramaView = "masuk" | "daftar" | "lupa";
+
+export interface MountDioramaOptions {
+  initialDark?: boolean;
+  cameraMode?: "onboarding" | "authPanel";
+  initialAuthView?: AuthDioramaView;
+  initialWidth?: number;
+  initialHeight?: number;
+}
+
+export interface IsometricDioramaHandle {
+  setThemeMode: (isDark: boolean) => void;
+  setScrollStage: (
+    harborWeight: number,
+    lighthouseWeight: number,
+    faqWeight: number,
+  ) => void;
+  setAuthView: (view: AuthDioramaView) => void;
+  resize: (width: number, height: number) => void;
+  dispose: () => void;
+}
+
+const DAY_FOG = new THREE.Color("#0b67a3");
+const NIGHT_FOG = new THREE.Color("#040d1d");
+const DAY_SUN_COL = new THREE.Color("#fff9eb");
+const NIGHT_SUN_COL = new THREE.Color("#93c5fd");
+const DAY_HEMI_SKY = new THREE.Color("#e0f2fe");
+const NIGHT_HEMI_SKY = new THREE.Color("#1d3b72");
+const DAY_HEMI_GROUND = new THREE.Color("#0e5482");
+const NIGHT_HEMI_GROUND = new THREE.Color("#040c1c");
+
+export function mountIsometricDiorama(
+  canvas: HTMLCanvasElement,
+  onContextLost: () => void,
+  initialDarkOrOptions: boolean | MountDioramaOptions = false,
+): IsometricDioramaHandle {
+  const opts: MountDioramaOptions =
+    typeof initialDarkOrOptions === "boolean"
+      ? { initialDark: initialDarkOrOptions }
+      : initialDarkOrOptions;
+  const initialDark = opts.initialDark ?? false;
+  const cameraMode = opts.cameraMode ?? "onboarding";
+  const initialAuthView = opts.initialAuthView ?? "masuk";
+
+  const initW = Math.max(1, opts.initialWidth || window.innerWidth);
+  const initH = Math.max(1, opts.initialHeight || window.innerHeight);
+  const isMobile = typeof window !== "undefined" && window.innerWidth <= 920;
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: "high-performance",
+    alpha: false,
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setSize(initW, initH, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const handleContextLost = (ev: Event) => {
+    ev.preventDefault();
+    onContextLost();
+  };
+  canvas.addEventListener("webglcontextlost", handleContextLost);
+
+  const scene = new THREE.Scene();
+  const fog = new THREE.FogExp2(initialDark ? NIGHT_FOG.getHex() : DAY_FOG.getHex(), 0.011);
+  scene.fog = fog;
+  scene.background = fog.color.clone();
+
+  const initAspect = initW / initH;
+  const resolveFov = (aspect: number) => {
+    if (cameraMode !== "authPanel") return 26;
+    const baseHalfTan = Math.tan(THREE.MathUtils.degToRad(14));
+    const adjustedHalfTan = baseHalfTan / Math.max(0.68, Math.min(1, aspect * 0.96));
+    return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan(adjustedHalfTan) * 2), 28, 39);
+  };
+
+  const camera = new THREE.PerspectiveCamera(resolveFov(initAspect), initAspect, 0.5, 180);
+
+  // Materials + Undulating 3D Ocean Surface Mesh
+  const reg = createMaterialRegistry();
+
+  const oceanSize = 180;
+  const oceanSegs = isMobile ? 54 : 72;
+  const oceanTileStep = oceanSize / oceanSegs;
+  const oceanGeo = new THREE.PlaneGeometry(oceanSize, oceanSize, oceanSegs, oceanSegs);
+  oceanGeo.rotateX(-Math.PI / 2);
+  const oceanMesh = new THREE.Mesh(oceanGeo, reg.oceanMat);
+  oceanMesh.receiveShadow = true;
+  scene.add(oceanMesh);
+  reg.disposables.geometries.push(oceanGeo);
+
+  // Subtle ambient buoy beacon point lights for night harbor glow
+  const shipNightGlow = new THREE.PointLight("#fde68a", initialDark ? 3.5 : 0, 14, 1.5);
+  shipNightGlow.position.set(0.4, 4.2, 0.8);
+  scene.add(shipNightGlow);
+
+  const harborNightGlow = new THREE.PointLight("#fbbf24", initialDark ? 5.2 : 0, 20, 1.4);
+  harborNightGlow.position.set(HARBOR_HUB_ORIGIN.x - 1, 5.2, HARBOR_HUB_ORIGIN.z + 2.5);
+  scene.add(harborNightGlow);
+
+  const scaleNightGlow = new THREE.PointLight("#38bdf8", initialDark ? 3.0 : 0, 10, 1.6);
+  scaleNightGlow.position.set(HARBOR_HUB_ORIGIN.x - 5.2, 2.8, HARBOR_HUB_ORIGIN.z + 0.5);
+  scene.add(scaleNightGlow);
+
+  const lighthouseNightGlow = new THREE.PointLight("#fde047", initialDark ? 6.5 : 0, 22, 1.4);
+  lighthouseNightGlow.position.set(
+    LIGHTHOUSE_HUB_ORIGIN.x - 0.9,
+    7.6,
+    LIGHTHOUSE_HUB_ORIGIN.z - 0.55,
+  );
+  scene.add(lighthouseNightGlow);
+
+  const registerNightGlow = new THREE.PointLight("#fbbf24", initialDark ? 5.0 : 0, 18, 1.4);
+  registerNightGlow.position.set(
+    REGISTER_HUB_ORIGIN.x + 1.2,
+    4.2,
+    REGISTER_HUB_ORIGIN.z - 0.8,
+  );
+  scene.add(registerNightGlow);
+
+  // Lights aligned with reference diorama diagonal shadow angle (upper-left -> lower-right)
+  const hemiLight = new THREE.HemisphereLight(DAY_HEMI_SKY, DAY_HEMI_GROUND, 1.2);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(DAY_SUN_COL, 2.3);
+  sunLight.castShadow = true;
+  const shadowSize = isMobile ? 1024 : 2048;
+  sunLight.shadow.mapSize.set(shadowSize, shadowSize);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 70;
+  sunLight.shadow.camera.left = -20;
+  sunLight.shadow.camera.right = 20;
+  sunLight.shadow.camera.top = 20;
+  sunLight.shadow.camera.bottom = -20;
+  sunLight.shadow.bias = -0.0005;
+  sunLight.shadow.normalBias = 0.03;
+  scene.add(sunLight);
+  scene.add(sunLight.target);
+
+  const fillLight = new THREE.DirectionalLight("#bae6fd", 0.38);
+  fillLight.position.set(16, 12, 18);
+  scene.add(fillLight);
+
+  // Build isometric diorama hubs: Hero ship, Onboarding TPI harbor, Registration Loket, Lighthouse
+  const heroShip = buildHeroShipDiorama(reg);
+  const portHarbor = buildPortHarborDiorama(reg);
+  const registrationDesk =
+    cameraMode === "authPanel" ? buildRegistrationDeskDiorama(reg) : null;
+  const lighthouse = buildLighthouseDiorama(reg);
+  scene.add(heroShip.group);
+  scene.add(portHarbor.group);
+  if (registrationDesk) scene.add(registrationDesk.group);
+  scene.add(lighthouse.group);
+
+  let targetNight = initialDark ? 1 : 0;
+  let currentNight = targetNight;
+  let lastAppliedDark = initialDark;
+  applyDioramaTheme(reg, initialDark);
+
+  let targetHarborWeight = 0;
+  let targetRegisterWeight =
+    cameraMode === "authPanel" && initialAuthView === "daftar" ? 1 : 0;
+  let targetLighthouseWeight =
+    cameraMode === "authPanel" && initialAuthView === "lupa" ? 1 : 0;
+  let targetFaqWeight = 0;
+  let currentHarborWeight = targetHarborWeight;
+  let currentRegisterWeight = targetRegisterWeight;
+  let currentLighthouseWeight = targetLighthouseWeight;
+  let currentFaqWeight = 0;
+
+  const currentPos = new THREE.Vector3();
+  const currentLook = new THREE.Vector3();
+  const desiredPos = new THREE.Vector3();
+  const desiredLook = new THREE.Vector3();
+
+  const computeCameraTargets = (
+    harborW: number,
+    registerW: number,
+    lighthouseW: number,
+    faqW: number,
+  ) => {
+    if (cameraMode === "authPanel") {
+      // Split panel: copy text occupies top ~32%, diorama framed cleanly below center
+      const authMasukPos = new THREE.Vector3(-14.5, 22.8, 20.8);
+      const authMasukLook = new THREE.Vector3(0.4, 0.4, -2.1);
+
+      const authDaftarPos = new THREE.Vector3(
+        REGISTER_HUB_ORIGIN.x - 16.5,
+        26.2,
+        REGISTER_HUB_ORIGIN.z + 22.8,
+      );
+      const authDaftarLook = new THREE.Vector3(
+        REGISTER_HUB_ORIGIN.x - 0.5,
+        0.9,
+        REGISTER_HUB_ORIGIN.z - 2.0,
+      );
+
+      const authLupaPos = new THREE.Vector3(
+        LIGHTHOUSE_HUB_ORIGIN.x - 14.5,
+        23.5,
+        LIGHTHOUSE_HUB_ORIGIN.z + 20.5,
+      );
+      const authLupaLook = new THREE.Vector3(
+        LIGHTHOUSE_HUB_ORIGIN.x + 0.4,
+        1.2,
+        LIGHTHOUSE_HUB_ORIGIN.z - 2.2,
+      );
+
+      // Clean direct blend among Masuk (Ship), Daftar (Loket Pendaftaran), and Lupa (Mercusuar)
+      const masukW = Math.max(0, 1 - registerW - lighthouseW);
+      desiredPos
+        .set(0, 0, 0)
+        .addScaledVector(authMasukPos, masukW)
+        .addScaledVector(authDaftarPos, registerW)
+        .addScaledVector(authLupaPos, lighthouseW);
+      desiredLook
+        .set(0, 0, 0)
+        .addScaledVector(authMasukLook, masukW)
+        .addScaledVector(authDaftarLook, registerW)
+        .addScaledVector(authLupaLook, lighthouseW);
+      return;
+    }
+
+    const mobile = window.innerWidth <= 920;
+
+    // 1. Hero ship top-down 3/4 view
+    const heroPos = mobile
+      ? new THREE.Vector3(-12.5, 22.0, 21.0)
+      : new THREE.Vector3(-13.8, 19.2, 18.2);
+    const heroLook = mobile
+      ? new THREE.Vector3(0.2, 0.2, -1.6)
+      : new THREE.Vector3(-3.6, 0.4, 0.2);
+
+    // 2. Section 2 Harbor quay & T-pier fishing port from above (shifted cleanly right-upper)
+    const harborPos = mobile
+      ? new THREE.Vector3(HARBOR_HUB_ORIGIN.x - 16.5, 29.0, HARBOR_HUB_ORIGIN.z + 25.0)
+      : new THREE.Vector3(HARBOR_HUB_ORIGIN.x - 16.2, 23.5, HARBOR_HUB_ORIGIN.z + 21.8);
+    const harborLook = mobile
+      ? new THREE.Vector3(HARBOR_HUB_ORIGIN.x - 2.6, 0.6, HARBOR_HUB_ORIGIN.z + 1.2)
+      : new THREE.Vector3(HARBOR_HUB_ORIGIN.x - 4.8, 0.6, HARBOR_HUB_ORIGIN.z + 1.4);
+
+    // 3. Section 3 Lighthouse island framed on upper-right above Roles panel
+    const lighthousePos = mobile
+      ? new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 14.5, 25.0, LIGHTHOUSE_HUB_ORIGIN.z + 22.0)
+      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 14.5, 22.0, LIGHTHOUSE_HUB_ORIGIN.z + 19.8);
+    const lighthouseLook = mobile
+      ? new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 0.5, 1.4, LIGHTHOUSE_HUB_ORIGIN.z + 1.4)
+      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 4.2, 1.2, LIGHTHOUSE_HUB_ORIGIN.z + 1.8);
+
+    // 4. Section 4 FAQ Lighthouse gently panned to lower-left under "Pertanyaan umum", clear of right FAQ card
+    const faqPos = mobile
+      ? new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 12.0, 26.5, LIGHTHOUSE_HUB_ORIGIN.z + 22.5)
+      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x - 10.2, 23.8, LIGHTHOUSE_HUB_ORIGIN.z + 21.6);
+    const faqLook = mobile
+      ? new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x, 1.0, LIGHTHOUSE_HUB_ORIGIN.z - 0.8)
+      : new THREE.Vector3(LIGHTHOUSE_HUB_ORIGIN.x + 2.4, 1.1, LIGHTHOUSE_HUB_ORIGIN.z + 0.3);
+
+    desiredPos
+      .copy(heroPos)
+      .lerp(harborPos, harborW)
+      .lerp(lighthousePos, lighthouseW)
+      .lerp(faqPos, faqW);
+    desiredLook
+      .copy(heroLook)
+      .lerp(harborLook, harborW)
+      .lerp(lighthouseLook, lighthouseW)
+      .lerp(faqLook, faqW);
+  };
+
+  const syncLightsAndTheme = (nightAmt: number) => {
+    const isDarkNow = nightAmt >= 0.5;
+    if (isDarkNow !== lastAppliedDark) {
+      lastAppliedDark = isDarkNow;
+      applyDioramaTheme(reg, isDarkNow);
+    }
+
+    const skyCol = DAY_FOG.clone().lerp(NIGHT_FOG, nightAmt);
+    fog.color.copy(skyCol);
+    (scene.background as THREE.Color).copy(skyCol);
+
+    sunLight.color.copy(DAY_SUN_COL).lerp(NIGHT_SUN_COL, nightAmt);
+    sunLight.intensity = THREE.MathUtils.lerp(2.3, 1.15, nightAmt);
+
+    hemiLight.color.copy(DAY_HEMI_SKY).lerp(NIGHT_HEMI_SKY, nightAmt);
+    hemiLight.groundColor.copy(DAY_HEMI_GROUND).lerp(NIGHT_HEMI_GROUND, nightAmt);
+    hemiLight.intensity = THREE.MathUtils.lerp(1.22, 0.7, nightAmt);
+
+    fillLight.intensity = THREE.MathUtils.lerp(0.38, 0.22, nightAmt);
+
+    shipNightGlow.intensity = nightAmt * 3.8;
+    harborNightGlow.intensity = nightAmt * 5.6;
+    scaleNightGlow.intensity = nightAmt * 3.2;
+    lighthouseNightGlow.intensity = nightAmt * 6.8;
+    registerNightGlow.intensity = nightAmt * 5.2;
+    lighthouse.setNightAmount(nightAmt);
+
+    // Subtle twilight toning for Sections 3 & 4 without hiding the lighthouse
+    const depthDim = 1 - currentLighthouseWeight * 0.14;
+    sunLight.intensity *= depthDim;
+    hemiLight.intensity *= depthDim;
+  };
+
+  computeCameraTargets(
+    currentHarborWeight,
+    currentRegisterWeight,
+    currentLighthouseWeight,
+    currentFaqWeight,
+  );
+  currentPos.copy(desiredPos);
+  currentLook.copy(desiredLook);
+  camera.position.copy(currentPos);
+  camera.lookAt(currentLook);
+  syncLightsAndTheme(currentNight);
+
+  const snapLightAndOcean = (elapsed: number) => {
+    sunLight.target.position.copy(currentLook);
+    sunLight.target.updateMatrixWorld();
+    sunLight.position.set(currentLook.x - 19, 23, currentLook.z - 5);
+
+    oceanMesh.position.set(
+      Math.round(currentLook.x / oceanTileStep) * oceanTileStep,
+      0,
+      Math.round(currentLook.z / oceanTileStep) * oceanTileStep,
+    );
+
+    const pos = oceanGeo.attributes.position as THREE.BufferAttribute;
+    const ox = oceanMesh.position.x;
+    const oz = oceanMesh.position.z;
+    for (let i = 0; i < pos.count; i++) {
+      const wx = ox + pos.getX(i);
+      const wz = oz + pos.getZ(i);
+      pos.setY(i, sampleOceanWaveHeight(wx, wz, elapsed));
+    }
+    pos.needsUpdate = true;
+    oceanGeo.computeVertexNormals();
+
+    if (reg.oceanMat.map) {
+      reg.oceanMat.map.offset.set(elapsed * 0.008, elapsed * 0.005);
+    }
+  };
+  snapLightAndOcean(0);
+
+  let rafId = 0;
+  let disposed = false;
+  const startTime = performance.now();
+
+  const renderFrame = (now: number) => {
+    if (disposed) return;
+    const elapsed = reducedMotion ? 0 : (now - startTime) * 0.001;
+
+    currentHarborWeight = THREE.MathUtils.lerp(currentHarborWeight, targetHarborWeight, 0.09);
+    currentRegisterWeight = THREE.MathUtils.lerp(
+      currentRegisterWeight,
+      targetRegisterWeight,
+      0.09,
+    );
+    currentLighthouseWeight = THREE.MathUtils.lerp(
+      currentLighthouseWeight,
+      targetLighthouseWeight,
+      0.09,
+    );
+    currentFaqWeight = THREE.MathUtils.lerp(currentFaqWeight, targetFaqWeight, 0.09);
+    currentNight = THREE.MathUtils.lerp(currentNight, targetNight, 0.08);
+
+    computeCameraTargets(
+      currentHarborWeight,
+      currentRegisterWeight,
+      currentLighthouseWeight,
+      currentFaqWeight,
+    );
+    currentPos.lerp(desiredPos, 0.11);
+    currentLook.lerp(desiredLook, 0.11);
+    camera.position.copy(currentPos);
+    camera.lookAt(currentLook);
+
+    snapLightAndOcean(elapsed);
+    syncLightsAndTheme(currentNight);
+
+    if (!reducedMotion) {
+      heroShip.update(elapsed);
+      portHarbor.update(elapsed);
+      registrationDesk?.update(elapsed);
+      lighthouse.update(elapsed);
+    }
+
+    renderer.render(scene, camera);
+    rafId = window.requestAnimationFrame(renderFrame);
+  };
+
+  rafId = window.requestAnimationFrame(renderFrame);
+
+  return {
+    setThemeMode(isDark: boolean) {
+      targetNight = isDark ? 1 : 0;
+    },
+    setScrollStage(harborWeight: number, lighthouseWeight: number, faqWeight: number) {
+      targetHarborWeight = THREE.MathUtils.clamp(harborWeight, 0, 1);
+      targetLighthouseWeight = THREE.MathUtils.clamp(lighthouseWeight, 0, 1);
+      targetFaqWeight = THREE.MathUtils.clamp(faqWeight, 0, 1);
+    },
+    setAuthView(view: AuthDioramaView) {
+      targetHarborWeight = 0;
+      targetRegisterWeight = view === "daftar" ? 1 : 0;
+      targetLighthouseWeight = view === "lupa" ? 1 : 0;
+      targetFaqWeight = 0;
+    },
+    resize(width: number, height: number) {
+      if (disposed || width <= 0 || height <= 0) return;
+      const mobile = window.innerWidth <= 920;
+      const aspect = width / height;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+      renderer.setSize(width, height, false);
+      camera.fov = resolveFov(aspect);
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    },
+    dispose() {
+      disposed = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      disposeGroupResources(reg);
+      renderer.dispose();
+    },
+  };
+}
+
+if (import.meta.hot) {
+  import.meta.hot.accept((newMod) => {
+    if (newMod?.mountIsometricDiorama) {
+      window.dispatchEvent(
+        new CustomEvent("fishpro:diorama-hmr", {
+          detail: newMod.mountIsometricDiorama,
+        }),
+      );
+    }
+  });
+}

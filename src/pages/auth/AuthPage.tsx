@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { usePageTransition } from "../../components/PageTransitionContext";
+import { usePageTransition } from "../../components/layout";
 import { AuthHeader } from "./components/sections/AuthHeader";
 import { AuthLoginSection } from "./components/sections/AuthLoginSection";
 import { AuthRegisterWizardSection } from "./components/sections/AuthRegisterWizardSection";
@@ -28,6 +28,10 @@ export function AuthPage() {
   });
 
   const [registeredUser, setRegisteredUser] = useState<string>("");
+  const [pendingNotice, setPendingNotice] = useState<{
+    username: string;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     if (currentView === "daftar" || currentView === "lupa") {
@@ -67,12 +71,26 @@ export function AuthPage() {
       <AuthLoginSection
         onNavigateTo={navigateToView}
         externalLoginUser={registeredUser}
+        pendingRegistration={pendingNotice}
+        onDismissPendingRegistration={() => setPendingNotice(null)}
       />
 
       {/* KANAN: Form Daftar (Wizard 4 Langkah) */}
       <AuthRegisterWizardSection
         onNavigateTo={navigateToView}
-        onRegisterSuccess={(username) => setRegisteredUser(username)}
+        onRegisterSuccess={(username, options) => {
+          setRegisteredUser(username);
+          if (options?.pendingVerification) {
+            setPendingNotice({
+              username,
+              message:
+                options.message ||
+                "Admin atau staf pelabuhan sedang memeriksa akun Anda. Anda bisa masuk ke sistem setelah verifikasi disetujui.",
+            });
+          } else {
+            setPendingNotice(null);
+          }
+        }}
       />
 
       {/* KANAN: Form Lupa Kata Sandi */}

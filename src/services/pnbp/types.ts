@@ -12,9 +12,11 @@ export interface PnbpHistoryRecord {
 
 export interface PnbpHistoryResponse {
   status: string;
-  source: string;
-  data_count: number;
-  historical_data: PnbpHistoryRecord[];
+  source?: string;
+  count?: number;
+  data_count?: number;
+  data?: PnbpHistoryRecord[];
+  historical_data?: PnbpHistoryRecord[];
 }
 
 export interface MonthlyForecast {
@@ -33,9 +35,21 @@ export interface ModelPredictionDetail {
   monthly_predictions?: Record<string, number>;
 }
 
+export interface PnbpIndividualPredictions {
+  regression?: number;
+  neural_network?: number;
+  nsga3_optimization?: number;
+  time_series?: number;
+}
+
 export interface PnbpPredictionsData {
   timestamp?: string;
   prediction_period?: string;
+  individual_predictions?: PnbpIndividualPredictions;
+  normalized_predictions?: Record<string, number>;
+  final_prediction?: number;
+  methods_used?: string[];
+  predictions?: PnbpPredictionsData;
   models?: {
     linear_regression?: ModelPredictionDetail;
     neural_network?: ModelPredictionDetail;
@@ -58,7 +72,8 @@ export interface PnbpPredictionsData {
 export interface PnbpLatestPredictionsResponse {
   status: string;
   message?: string;
-  predictions: PnbpPredictionsData;
+  data?: PnbpPredictionsData;
+  predictions?: PnbpPredictionsData;
 }
 
 export interface PredictPnbpPayload {

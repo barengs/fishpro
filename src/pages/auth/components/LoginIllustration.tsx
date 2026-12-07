@@ -1,7 +1,7 @@
 export function LoginIllustration() {
   return (
     <aside
-      className="w-full h-full min-h-[calc(100vh-6.5rem)] bg-blue-50/70 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30 rounded-3xl p-8 xl:p-12 flex flex-col items-center justify-between gap-8 relative overflow-hidden"
+      className="w-full h-full min-h-[calc(100vh-6.5rem)] bg-blue-50/70 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30 rounded-2xl p-8 xl:p-12 flex flex-col items-center justify-between gap-8 relative overflow-hidden"
       aria-label="Ringkasan fitur dan armada"
     >
       <div className="relative w-full max-w-[480px] aspect-[400/330] my-auto select-none">

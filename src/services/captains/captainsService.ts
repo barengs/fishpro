@@ -1,5 +1,6 @@
 import { apiClient, API_ENDPOINTS } from "../api";
 import type { PaginatedResponse } from "../types";
+import type { SetAccountStatusResponse } from "../owners/types";
 import type { Captain, CreateCaptainPayload } from "./types";
 
 export const captainsService = {
@@ -7,10 +8,19 @@ export const captainsService = {
    * GET /api/owners/captains/ - Daftar semua nahkoda
    * Mengambil daftar semua nahkoda kapal (informasi lisensi dan pengalaman)
    */
-  async getAll(search?: string, ownerId?: number): Promise<Captain[]> {
+  async getAll(
+    search?: string,
+    ownerId?: number,
+    accountStatus?: string,
+    all?: boolean,
+  ): Promise<Captain[]> {
     const params = new URLSearchParams();
     if (search) params.append("search", search);
     if (ownerId) params.append("owner_id", String(ownerId));
+    if (accountStatus && accountStatus !== "all") {
+      params.append("account_status", accountStatus);
+    }
+    if (all) params.append("all", "true");
 
     const queryString = params.toString();
     const url = queryString
@@ -73,5 +83,22 @@ export const captainsService = {
     await apiClient(`${API_ENDPOINTS.CAPTAINS.LIST}${id}/`, {
       method: "DELETE",
     });
+  },
+
+  /**
+   * POST /api/owners/captains/{id}/account-status/ - Aktifkan/nonaktifkan akun nahkoda (SuperAdmin)
+   */
+  async setAccountStatus(
+    id: number,
+    isActive: boolean,
+    reason?: string,
+  ): Promise<SetAccountStatusResponse> {
+    return apiClient<SetAccountStatusResponse>(
+      `${API_ENDPOINTS.CAPTAINS.LIST}${id}/account-status/`,
+      {
+        method: "POST",
+        body: JSON.stringify({ is_active: isActive, reason }),
+      },
+    );
   },
 };

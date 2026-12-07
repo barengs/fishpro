@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useCrudModal } from "../../../components/useCrudModal";
-import type { CatchReportFormData } from "../../../components/catchReportTypes";
+import { useCrudModal } from "../../../hooks";
+import type { CatchReportFormData } from "../../../components/catch-wizard";
 import type { CatchReport } from "../components/RecentCatchesTable";
+import type { VerticalBarPoint } from "../../../components/dashboard";
 import { shipsService, type Ship as ShipType } from "../../../services/ships";
 import { catchesService } from "../../../services/catches";
 import {
@@ -11,11 +12,77 @@ import {
 } from "../../../services/blockchain";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { dashboardService } from "../../../services/dashboard";
+import type {
+  AdminDashboardData,
+  WppPotentialItem,
+} from "../../../services/dashboard/types";
 import { fishSpeciesService } from "../../../services/fish";
 import { extractCatchReportMetrics } from "../../../utils";
 
+function buildCaptainMonthlySeries(
+  items: Array<{ date: string; qtyKg: number; pnbp: number }>,
+): AdminDashboardData["monthly_pnbp_chart"] {
+  const monthMap = new Map<
+    string,
+    AdminDashboardData["monthly_pnbp_chart"][number]
+  >();
+
+  for (const item of items) {
+    if (!item.date) continue;
+    const d = new Date(item.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const existing = monthMap.get(key) || {
+      month: key,
+      label: key,
+      total_volume_kg: 0,
+      total_pnbp: 0,
+      record_count: 0,
+      is_prediction: false,
+    };
+    existing.total_volume_kg += item.qtyKg;
+    existing.total_pnbp += item.pnbp;
+    existing.record_count += 1;
+    monthMap.set(key, existing);
+  }
+
+  return Array.from(monthMap.keys())
+    .sort()
+    .map((k) => monthMap.get(k)!);
+}
+
+function buildSpeciesVerticalBars(
+  items: Array<{ species: string; qtyKg: number }>,
+): VerticalBarPoint[] {
+  const speciesMap = new Map<string, { qtyKg: number; count: number }>();
+
+  for (const item of items) {
+    const label = item.species?.trim() || "Ikan";
+    const prev = speciesMap.get(label) || { qtyKg: 0, count: 0 };
+    prev.qtyKg += item.qtyKg;
+    prev.count += 1;
+    speciesMap.set(label, prev);
+  }
+
+  return Array.from(speciesMap.entries())
+    .sort((a, b) => b[1].qtyKg - a[1].qtyKg)
+    .slice(0, 6)
+    .map(([species, stat]) => ({
+      label: species,
+      shortLabel: species.length > 8 ? `${species.slice(0, 7)}…` : species,
+      value: stat.qtyKg,
+      metaText: `${stat.count} laporan`,
+    }));
+}
+
 export function useCaptainDashboard() {
+  const [loading, setLoading] = useState(true);
   const [reports, setReports] = useState<CatchReport[]>([]);
+  const [monthlySeries, setMonthlySeries] = useState<
+    AdminDashboardData["monthly_pnbp_chart"]
+  >([]);
+  const [speciesBars, setSpeciesBars] = useState<VerticalBarPoint[]>([]);
+  const [wppRankings, setWppRankings] = useState<WppPotentialItem[]>([]);
   const [ship, setShip] = useState<ShipType | null>(null);
   const [blockchainStatus, setBlockchainStatus] =
     useState<BlockchainStatus | null>(null);
@@ -31,6 +98,7 @@ export function useCaptainDashboard() {
     let ignore = false;
 
     async function loadData() {
+      setLoading(true);
       try {
         // 1. Try dedicated role dashboard endpoint first
         const dashData = await dashboardService
@@ -40,6 +108,7 @@ export function useCaptainDashboard() {
         if (ignore) return;
 
         if (dashData && dashData.status === "success") {
+          setWppRankings(dashData.wpp_potential_ranking || []);
           if (dashData.ship) {
             setShip({
               id: dashData.ship.id,
@@ -77,8 +146,18 @@ export function useCaptainDashboard() {
                   : "—",
               })),
             );
+            const rawMetrics = dashData.recent_catches.map((c) => ({
+              date: c.date,
+              species: c.species,
+              qtyKg: Number(c.quantity) || 0,
+              pnbp: Number(c.pnbp) || 0,
+            }));
+            setMonthlySeries(buildCaptainMonthlySeries(rawMetrics));
+            setSpeciesBars(buildSpeciesVerticalBars(rawMetrics));
           } else {
             setReports([]);
+            setMonthlySeries([]);
+            setSpeciesBars([]);
           }
 
           if (dashData.blockchain) {
@@ -124,27 +203,49 @@ export function useCaptainDashboard() {
 
           if (catchesData.length > 0) {
             const formatted: CatchReport[] = [];
+            const rawMetrics: Array<{
+              date: string;
+              species: string;
+              qtyKg: number;
+              pnbp: number;
+            }> = [];
             for (const c of catchesData) {
               for (const d of c.catch_details || []) {
+                const speciesName =
+                  d.fish_species_name || `Spesies #${d.fish_species}`;
                 formatted.push({
                   date: c.catch_date,
-                  species: d.fish_species_name || `Spesies #${d.fish_species}`,
+                  species: speciesName,
                   qty: `${d.quantity} ${d.unit}`,
                   pnbp: d.pnbp
                     ? `Rp ${Number(d.pnbp).toLocaleString("id-ID")}`
                     : "—",
                 });
+                rawMetrics.push({
+                  date: c.catch_date,
+                  species: speciesName,
+                  qtyKg: Number(d.quantity) || 0,
+                  pnbp: Number(d.pnbp) || 0,
+                });
               }
             }
             setReports(formatted.slice(0, 5));
+            setMonthlySeries(buildCaptainMonthlySeries(rawMetrics));
+            setSpeciesBars(buildSpeciesVerticalBars(rawMetrics));
           } else {
             setReports([]);
+            setMonthlySeries([]);
+            setSpeciesBars([]);
           }
         } else {
           setReports([]);
+          setMonthlySeries([]);
+          setSpeciesBars([]);
         }
       } catch {
         // Ignored
+      } finally {
+        if (!ignore) setLoading(false);
       }
     }
 
@@ -223,7 +324,11 @@ export function useCaptainDashboard() {
     : undefined;
 
   return {
+    loading,
     reports,
+    monthlySeries,
+    speciesBars,
+    wppRankings,
     ship,
     hasShip,
     quota,

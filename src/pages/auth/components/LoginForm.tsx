@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { AlertCircle, Eye, EyeOff, Loader2, Lock, User } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Lock, User } from "lucide-react";
+import { LoadingButtonContent } from "../../../components/ui";
 import { authService } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 import { loginSchema } from "../../../utils/schemas";
 import { resolveSafeRedirect } from "../../../utils";
 import { buttonTapVariants } from "../../../utils/motionVariants";
+import {
+  parseLoginAccountBlock,
+  type LoginAccountBlockState,
+} from "./loginAccountFeedback";
+import { AccountStatusPopup } from "./LoginAccountFeedback";
 
 interface LoginFormProps {
   demoCredentials?: { username: string; password: string } | null;
@@ -19,6 +25,8 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [accountBlock, setAccountBlock] =
+    useState<LoginAccountBlockState | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [searchParams] = useSearchParams();
   const isSessionExpired = searchParams.get("expired") === "1";
@@ -64,6 +72,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
 
     setFieldErrors({});
     setErrorMsg(null);
+    setAccountBlock(null);
     setLoading(true);
 
     try {
@@ -79,6 +88,12 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       const safeRedirect = resolveSafeRedirect(redirectTarget, targetDashboard);
       navigate(safeRedirect, { replace: true });
     } catch (err: unknown) {
+      const blocked = parseLoginAccountBlock(err);
+      if (blocked) {
+        setAccountBlock(blocked);
+        return;
+      }
+
       const message =
         err instanceof Error
           ? err.message
@@ -97,7 +112,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
 
   const getFieldCls = (fieldName: string) => {
     const hasError = Boolean(fieldErrors[fieldName]);
-    return `w-full h-11 rounded-lg border text-[13.5px] transition-all bg-white dark:bg-slate-900 text-ink dark:text-white placeholder:text-subtext shadow-subtle ${
+    return `w-full h-11 rounded-md border text-[13.5px] transition-all bg-white dark:bg-slate-900 text-ink dark:text-white placeholder:text-subtext shadow-subtle ${
       hasError
         ? "has-error border-red-500 dark:border-red-500 bg-red-50/40 dark:bg-red-950/20 text-red-950 dark:text-red-100"
         : "border-line dark:border-slate-700 focus:outline-hidden focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900/40"
@@ -109,7 +124,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       {isSessionExpired && !errorMsg && (
         <div
           role="status"
-          className="flex items-center gap-2.5 p-3 px-3.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-500/20"
+          className="flex items-center gap-2.5 p-3 px-3.5 rounded-md bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-500/20"
         >
           <AlertCircle
             size={15}
@@ -125,7 +140,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       {errorMsg && Object.keys(fieldErrors).length === 0 && (
         <div
           role="alert"
-          className="flex items-center gap-2.5 p-3 px-3.5 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20"
+          className="flex items-center gap-2.5 p-3 px-3.5 rounded-md bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20"
         >
           <AlertCircle
             size={15}
@@ -224,7 +239,7 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
             disabled={loading}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md text-subtext hover:text-ink dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 border-none bg-transparent flex items-center justify-center cursor-pointer transition-colors"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-sm text-subtext hover:text-ink dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 border-none bg-transparent flex items-center justify-center cursor-pointer transition-colors"
           >
             {showPassword ? (
               <EyeOff size={16} aria-hidden="true" />
@@ -267,14 +282,18 @@ export function LoginForm({ demoCredentials }: LoginFormProps = {}) {
       <motion.button
         type="submit"
         disabled={loading}
+        aria-busy={loading || undefined}
         whileTap={buttonTapVariants}
-        className="w-full py-2.5 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[13.5px] font-semibold shadow-subtle transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed select-none mt-1"
+        className="w-full py-2.5 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-[13.5px] font-semibold shadow-subtle transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed select-none mt-1"
       >
-        {loading && (
-          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-        )}
-        <span>{loading ? "Sedang masuk..." : "Masuk"}</span>
+        <LoadingButtonContent loading={loading}>
+          <span>Masuk</span>
+        </LoadingButtonContent>
       </motion.button>
+      <AccountStatusPopup
+        state={accountBlock}
+        onClose={() => setAccountBlock(null)}
+      />
     </form>
   );
 }

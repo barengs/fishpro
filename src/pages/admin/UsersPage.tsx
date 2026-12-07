@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Anchor, Building2, UserCog } from "lucide-react";
+import { PageBreadcrumb } from "../../components/layout";
 import { OwnersTab } from "./OwnersTab";
 import { CaptainsTab } from "./CaptainsTab";
 import { AdminUsersTab } from "./roles-menus/AdminUsersTab";
@@ -19,19 +19,27 @@ const tabs: {
 
 export function UsersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = (searchParams.get("tab") as UserTab) || "staff";
-  const [tab, setTab] = useState<UserTab>(
-    tabs.some((t) => t.key === initialTab) ? initialTab : "staff",
-  );
+  const currentTabParam = searchParams.get("tab") as UserTab | null;
+  const tab: UserTab =
+    currentTabParam && tabs.some((t) => t.key === currentTabParam)
+      ? currentTabParam
+      : "staff";
 
   const handleTabChange = (nextTab: UserTab) => {
-    setTab(nextTab);
-    setSearchParams({ tab: nextTab });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", nextTab);
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   return (
     <div>
       <div className="mb-6">
+        <PageBreadcrumb />
         <h1 className="m-0 text-2xl sm:text-3xl font-extrabold tracking-tight text-strong">
           Manajemen Pengguna
         </h1>

@@ -1,4 +1,5 @@
 import { RefreshCw, Scale } from "lucide-react";
+import { PageBreadcrumb } from "../../../../components/layout";
 import { SelectField } from "../../../../components/ui";
 import { type SmartScale } from "../../../../services/iot";
 
@@ -20,6 +21,7 @@ export function ScaleHeader({
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
+        <PageBreadcrumb />
         <div className="flex items-center gap-2.5 mb-1">
           <div className="w-8 h-8 rounded-xs bg-blue-500/10 text-fco-blue flex items-center justify-center shrink-0">
             <Scale size={18} aria-hidden="true" />
@@ -50,7 +52,7 @@ export function ScaleHeader({
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-bold shadow-2xs ${
+          className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg text-xs font-bold shadow-2xs ${
             sseConnected
               ? "bg-emerald-600 text-white"
               : "bg-amber-500 text-white"
@@ -68,7 +70,7 @@ export function ScaleHeader({
           type="button"
           onClick={onRefresh}
           title="Muat Ulang"
-          className="w-10 h-10 rounded-xl border border-line bg-white hover:bg-gray-50 dark:bg-card-dark text-soft hover:text-strong flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0"
+          className="w-10 h-10 rounded-lg border border-line bg-white hover:bg-gray-50 dark:bg-card-dark text-soft hover:text-strong flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0"
         >
           <RefreshCw size={15} aria-hidden="true" />
         </button>

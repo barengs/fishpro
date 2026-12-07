@@ -4,13 +4,25 @@ import { authService } from "../../../../services/auth";
 import { loginSchema } from "../../../../utils/schemas";
 import { resolveSafeRedirect } from "../../../../utils";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  parseLoginAccountBlock,
+  type LoginAccountBlockState,
+} from "../loginAccountFeedback";
+import { AccountStatusPopup } from "../LoginAccountFeedback";
 
 interface AuthLoginSectionProps {
   onNavigateTo: (path: string) => void;
   externalLoginUser?: string;
+  pendingRegistration?: { username: string; message: string } | null;
+  onDismissPendingRegistration?: () => void;
 }
 
-export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginSectionProps) {
+export function AuthLoginSection({
+  onNavigateTo,
+  externalLoginUser,
+  pendingRegistration,
+  onDismissPendingRegistration,
+}: AuthLoginSectionProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const toast = useToast();
@@ -21,6 +33,8 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
   const [rememberMe, setRememberMe] = useState(true);
   const [loginLoading, setLoginLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [accountBlock, setAccountBlock] =
+    useState<LoginAccountBlockState | null>(null);
   const [capsLockActive, setCapsLockActive] = useState(false);
 
   // Update loginUser if externalLoginUser changes
@@ -49,6 +63,8 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFieldErrors({});
+    setAccountBlock(null);
+    onDismissPendingRegistration?.();
 
     const errors: Record<string, string> = {};
     if (!loginUser.trim()) {
@@ -91,6 +107,12 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
       const safeRedirect = resolveSafeRedirect(redirectTarget, targetDashboard);
       navigate(safeRedirect, { replace: true });
     } catch (err: unknown) {
+      const blocked = parseLoginAccountBlock(err);
+      if (blocked) {
+        setAccountBlock(blocked);
+        return;
+      }
+
       const message =
         err instanceof Error
           ? err.message
@@ -269,9 +291,14 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
               </button>
             </div>
 
-            <button className={`btn-primary ${loginLoading ? "busy" : ""}`} type="submit" disabled={loginLoading}>
+            <button
+              className={`btn-primary ${loginLoading ? "busy" : ""}`}
+              type="submit"
+              disabled={loginLoading}
+              aria-busy={loginLoading || undefined}
+            >
               <span className="spinner" aria-hidden="true" />
-              <span className="label">{loginLoading ? "Sedang masuk..." : "Masuk"}</span>
+              <span className="label">Masuk</span>
             </button>
 
             <p className="switch">
@@ -290,6 +317,23 @@ export function AuthLoginSection({ onNavigateTo, externalLoginUser }: AuthLoginS
       <footer>
         <span>&copy; 2026 FishPro</span>
       </footer>
+      <AccountStatusPopup
+        state={
+          accountBlock ||
+          (pendingRegistration
+            ? {
+                kind: "pending",
+                title: "Akun Anda sedang diverifikasi",
+                message: pendingRegistration.message,
+                username: pendingRegistration.username,
+              }
+            : null)
+        }
+        onClose={() => {
+          setAccountBlock(null);
+          onDismissPendingRegistration?.();
+        }}
+      />
     </section>
   );
 }

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Fish, Tag } from "lucide-react";
+import { PageBreadcrumb } from "../../components/layout";
 import { SpeciesListTab } from "./species/SpeciesListTab";
 import { FishListTab } from "./species/FishListTab";
 
@@ -15,11 +16,28 @@ const tabs: {
 ];
 
 export function SpeciesPage() {
-  const [tab, setTab] = useState<SpeciesTab>("species");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentTabParam = searchParams.get("tab") as SpeciesTab | null;
+  const tab: SpeciesTab =
+    currentTabParam && tabs.some((t) => t.key === currentTabParam)
+      ? currentTabParam
+      : "species";
+
+  const handleTabChange = (nextTab: SpeciesTab) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", nextTab);
+        return next;
+      },
+      { replace: true },
+    );
+  };
 
   return (
     <div>
       <div className="mb-6">
+        <PageBreadcrumb />
         <h1 className="m-0 text-2xl sm:text-3xl font-extrabold tracking-tight text-strong">
           Katalog Spesies & Ikan
         </h1>
@@ -43,7 +61,7 @@ export function SpeciesPage() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setTab(t.key)}
+                  onClick={() => handleTabChange(t.key)}
                   className={`group inline-flex items-center gap-2 py-3 px-1 border-b-2 font-semibold text-sm transition-all cursor-pointer bg-transparent border-t-0 border-x-0 ${
                     active
                       ? "border-b-fco-blue text-fco-blue"

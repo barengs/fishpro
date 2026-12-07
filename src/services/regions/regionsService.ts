@@ -6,15 +6,52 @@ import type {
   ImportAreasResponse,
 } from "./types";
 
+export function formatFishingAreaOption(area: FishingArea): {
+  value: string;
+  label: string;
+} {
+  const code = area.code?.trim() || "";
+  const nama = area.nama?.trim() || "";
+  const deskripsi = area.deskripsi?.trim() || "";
+  const value = code || nama || String(area.id);
+
+  let title = nama || code;
+  let hasCodeInName = false;
+  if (code && nama) {
+    const normalizedCode = code.toUpperCase().replace(/^WPP(?:NRI)?[-\s]*/i, "");
+    hasCodeInName =
+      nama.toUpperCase().includes(code.toUpperCase()) ||
+      (normalizedCode !== "" && nama.toUpperCase().includes(normalizedCode));
+    if (!hasCodeInName) {
+      const displayCode = /^\d+$/.test(code) ? `WPPNRI ${code}` : code;
+      title = `${displayCode} - ${nama}`;
+    }
+  } else if (code && /^\d+$/.test(code)) {
+    title = `WPPNRI ${code}`;
+  }
+
+  const shouldAppendDescription =
+    Boolean(deskripsi) &&
+    (hasCodeInName || !nama) &&
+    !title.includes(" - ") &&
+    !title.toLowerCase().includes(deskripsi.toLowerCase());
+
+  const label = shouldAppendDescription ? `${title} - ${deskripsi}` : title;
+  return { value, label };
+}
+
 export const regionsService = {
   /**
    * GET /api/regions/fishing-areas/ - Daftar semua area penangkapan
    */
-  async getAll(search?: string): Promise<FishingArea[]> {
-    let url: string = API_ENDPOINTS.REGIONS.FISHING_AREAS;
-    if (search) {
-      url = `${url}?search=${encodeURIComponent(search)}`;
-    }
+  async getAll(search?: string, all?: boolean): Promise<FishingArea[]> {
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    if (all) params.set("all", "true");
+    const qs = params.toString();
+    const url = qs
+      ? `${API_ENDPOINTS.REGIONS.FISHING_AREAS}?${qs}`
+      : API_ENDPOINTS.REGIONS.FISHING_AREAS;
 
     const data = await apiClient<
       PaginatedResponse<FishingArea> | FishingArea[]

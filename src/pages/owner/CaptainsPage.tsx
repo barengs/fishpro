@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { useCrudModal } from "../../components/useCrudModal";
-import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
-import { useConfirmDelete } from "../../components/useConfirmDelete";
-import { DetailModal } from "../../components/DetailModal";
-import { useDetailModal } from "../../components/useDetailModal";
-import { CrudActions } from "../../components/FormField";
-import { AlertBanner } from "../../components/ui";
+import { PageToolbar } from "../../components/layout";
+import { DataTable, type Column, CrudActions, AlertBanner } from "../../components/ui";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../hooks";
+import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
 import { CaptainModal } from "../../components/modals/CaptainModal";
 import {
   captainsService,

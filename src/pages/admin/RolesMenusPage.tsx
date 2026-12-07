@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { KeyRound, Menu, ShieldCheck, UserCog } from "lucide-react";
+import { PageBreadcrumb } from "../../components/layout";
 import { RolesTab } from "./roles-menus/RolesTab";
 import { MenusTab } from "./roles-menus/MenusTab";
 import { RoleMenusTab } from "./roles-menus/RoleMenusTab";
@@ -41,6 +42,7 @@ export function RolesMenusPage() {
   return (
     <div>
       <div className="mb-6">
+        <PageBreadcrumb />
         <h1 className="m-0 text-2xl sm:text-3xl font-extrabold tracking-tight text-strong">
           Manajemen Peran & Hak Akses
         </h1>

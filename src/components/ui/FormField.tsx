@@ -1,0 +1,133 @@
+import React from "react";
+
+interface FormFieldProps {
+  label?: string;
+  htmlFor?: string;
+  hint?: string;
+  required?: boolean;
+  optional?: boolean;
+  error?: string;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export function FormField({
+  label,
+  htmlFor,
+  hint,
+  required,
+  optional,
+  error,
+  className = "",
+  children,
+}: FormFieldProps) {
+  const isOptional = Boolean(optional);
+
+  return (
+    <div className={className}>
+      {label ? (
+        <label
+          htmlFor={htmlFor}
+          className="block text-[13px] font-semibold text-[#0f172a] dark:text-[#e8edf7] mb-1.5"
+        >
+          {label}
+          {required && (
+            <span
+              className="text-[#e11d48] ml-1 font-bold"
+              aria-label="wajib diisi"
+              title="Wajib diisi"
+            >
+              *
+            </span>
+          )}
+          {isOptional && (
+            <span className="text-[#64718a] dark:text-[#98a6c0] font-normal text-xs ml-1">
+              (opsional)
+            </span>
+          )}
+        </label>
+      ) : null}
+      {children}
+      {hint && (
+        <span className="text-xs text-[#64718a] dark:text-[#98a6c0] mt-1.5 block leading-relaxed">
+          {hint}
+        </span>
+      )}
+      {error && (
+        <span className="text-xs text-[#e11d48] mt-1.5 block font-medium">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export const inputCls =
+  "w-full h-[44px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] rounded-lg px-3.5 text-sm text-[#0f172a] dark:text-[#e8edf7] placeholder:text-[#94a0b8] dark:placeholder:text-[#6b7a96] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#5b94ff] focus:ring-2 focus:ring-[#2563eb]/15 transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
+
+interface SegmentedControlProps<T extends string> {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  required?: boolean;
+  optional?: boolean;
+}
+
+export function SegmentedControl<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  required,
+  optional,
+}: SegmentedControlProps<T>) {
+  const isOptional = optional ?? !required;
+
+  return (
+    <div>
+      <span className="block text-sm font-semibold text-strong mb-2">
+        {label}
+        {required && (
+          <span
+            className="text-red-500 ml-1 font-bold"
+            aria-label="wajib diisi"
+            title="Wajib diisi"
+          >
+            *
+          </span>
+        )}
+        {isOptional && (
+          <span className="text-soft font-normal text-xs ml-1.5">
+            (opsional)
+          </span>
+        )}
+      </span>
+      <div
+        className="grid grid-cols-2 gap-1 p-1 rounded-lg surface-inset border"
+        role="radiogroup"
+        aria-label={label}
+      >
+        {options.map((o) => {
+          const selected = value === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(o.value)}
+              className={`h-11 rounded-md text-sm font-semibold cursor-pointer border-none transition-all ${
+                selected
+                  ? "bg-fco-blue text-white shadow-xs"
+                  : "bg-transparent text-soft hover:text-strong"
+              }`}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

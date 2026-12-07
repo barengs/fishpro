@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { AlertCircle, Ship as ShipIcon } from "lucide-react";
-import { CrudModal } from "../../../components/CrudModal";
-import { SelectField, TextField, TextareaField } from "../../../components/ui";
+import { CrudModal } from "../../../components/modals";
+import {
+  LoadingButtonContent,
+  SelectField,
+  TextField,
+  TextareaField,
+  YearPickerField,
+} from "../../../components/ui";
 import { type Ship } from "../../../services/ships";
 
 interface ManualQuotaModalProps {
@@ -41,9 +47,9 @@ function ManualQuotaFormContent({
   const [year, setYear] = useState(() => {
     const q = ship?.current_year_quota;
     if (q && typeof q === "object" && q.year) {
-      return Number(q.year);
+      return String(q.year);
     }
-    return 2026;
+    return String(new Date().getFullYear());
   });
 
   const [newQuota, setNewQuota] = useState(() => {
@@ -71,7 +77,7 @@ function ManualQuotaFormContent({
     const q = target?.current_year_quota;
     if (q && typeof q === "object" && q.total_quota) {
       setNewQuota(String(q.total_quota));
-      if (q.year) setYear(Number(q.year));
+      if (q.year) setYear(String(q.year));
     } else {
       setNewQuota("");
     }
@@ -117,7 +123,7 @@ function ManualQuotaFormContent({
       {errorMsg && (
         <div
           role="alert"
-          className="p-3 px-4 rounded-[10px] bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20 flex items-center gap-2"
+          className="p-3 px-4 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold border border-red-200 dark:border-red-500/20 flex items-center gap-2"
         >
           <AlertCircle
             size={15}
@@ -130,8 +136,8 @@ function ManualQuotaFormContent({
 
       {/* Jika dipanggil dari baris kapal di tabel, tampilkan badge ringkasan otomatis */}
       {ship ? (
-        <div className="p-3.5 rounded-xl surface-inset border dark:border-fco-border-dark flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-fco-blue-light dark:bg-fco-blue/20 text-fco-blue flex items-center justify-center shrink-0">
+        <div className="p-3.5 rounded-lg surface-inset border dark:border-fco-border-dark flex items-center gap-3">
+          <div className="w-10 h-10 rounded-md bg-fco-blue-light dark:bg-fco-blue/20 text-fco-blue flex items-center justify-center shrink-0">
             <ShipIcon size={20} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
@@ -162,7 +168,7 @@ function ManualQuotaFormContent({
 
       {/* Status Kuota Saat Ini */}
       {activeShip && (
-        <div className="p-3.5 rounded-xl surface-inset border dark:border-fco-border-dark grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div className="p-3.5 rounded-lg surface-inset border dark:border-fco-border-dark grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div>
             <span className="text-2xs text-soft uppercase tracking-wider block">
               Total Kuota Saat Ini
@@ -198,14 +204,15 @@ function ManualQuotaFormContent({
 
       {/* Form Inputs: Tahun & Kuota Baru */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <TextField
+        <YearPickerField
           label="Tahun Kuota"
           id="man-yr"
-          type="number"
           required
           disabled={submitting}
+          minYear={2020}
+          maxYear={new Date().getFullYear() + 5}
           value={year}
-          onChange={(e) => setYear(Number(e.target.value))}
+          onChange={setYear}
         />
 
         <TextField
@@ -238,16 +245,19 @@ function ManualQuotaFormContent({
           type="button"
           onClick={onClose}
           disabled={submitting}
-          className="flex-1 h-[44px] rounded-[10px] border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors"
+          className="flex-1 h-[44px] rounded-lg border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] text-sm font-semibold cursor-pointer transition-colors"
         >
           Batal
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 h-[44px] rounded-[10px] border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60"
+          aria-busy={submitting || undefined}
+          className="flex-1 h-[44px] rounded-lg border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
         >
-          {submitting ? "Menyimpan..." : "Simpan Kuota"}
+          <LoadingButtonContent loading={submitting}>
+            Simpan Kuota
+          </LoadingButtonContent>
         </button>
       </div>
     </form>

@@ -90,9 +90,14 @@ export function AuthResetPasswordSection({ onNavigateTo }: AuthResetPasswordSect
                 )}
               </div>
 
-              <button className={`btn-primary ${lupaLoading ? "busy" : ""}`} type="submit" disabled={lupaLoading}>
+              <button
+                className={`btn-primary ${lupaLoading ? "busy" : ""}`}
+                type="submit"
+                disabled={lupaLoading}
+                aria-busy={lupaLoading || undefined}
+              >
                 <span className="spinner" aria-hidden="true" />
-                <span className="label">{lupaLoading ? "Mengirim..." : "Kirim tautan pemulihan"}</span>
+                <span className="label">Kirim tautan pemulihan</span>
               </button>
 
               <p className="switch">

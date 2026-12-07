@@ -1,16 +1,37 @@
-import { useState } from "react";
-import { AlertCircle, Eye, Scale, ShieldCheck } from "lucide-react";
-import { CrudModal } from "../../../components/CrudModal";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, ArrowRight } from "lucide-react";
+import { CrudModal } from "../../../components/modals";
+import { LoadingButtonContent, RoleBadge } from "../../../components/ui";
 import {
   type RegisterAdminPayload,
   type RegisterRegulatorPayload,
   type Role,
 } from "../../../services/admin";
+import {
+  buttonTapVariants,
+  wizardStepVariants,
+} from "../../../utils/motionVariants";
 import { adminUserSchema } from "../../../utils/schemas";
-import { AdminRegisterForm } from "./forms/AdminRegisterForm";
-import { RegulatorRegisterForm } from "./forms/RegulatorRegisterForm";
+import {
+  AdminRegisterForm,
+  type UserAccountFormValues,
+} from "./forms/AdminRegisterForm";
+import {
+  AdminUserStepper,
+  type AdminUserStepItem,
+} from "./forms/AdminUserStepper";
+import { StepRoleCards } from "./forms/StepRoleCards";
+import { StepUserReview } from "./forms/StepUserReview";
+import { buildRoleChoices, type UserRegisterType } from "./forms/roleCatalog";
 
-export type UserRegisterType = "staff" | "superadmin" | "regulator";
+export type { UserRegisterType };
+
+const WIZARD_STEPS: AdminUserStepItem[] = [
+  { num: 1, title: "Pilih Peran" },
+  { num: 2, title: "Data Akun" },
+  { num: 3, title: "Konfirmasi" },
+];
 
 interface AdminUserModalProps {
   open: boolean;
@@ -19,69 +40,108 @@ interface AdminUserModalProps {
     type: UserRegisterType,
     adminPayload: RegisterAdminPayload,
     regulatorPayload: RegisterRegulatorPayload,
+    roleLabel?: string,
   ) => Promise<void>;
   roles: Role[];
 }
 
-export function AdminUserModal({
-  open,
+function AdminUserModalContent({
   onClose,
   onSubmit,
   roles,
-}: AdminUserModalProps) {
-  const [userRegisterType, setUserRegisterType] = useState<UserRegisterType>("staff");
+}: Omit<AdminUserModalProps, "open">) {
+  const roleChoices = useMemo(() => buildRoleChoices(roles), [roles]);
+
+  const [{ step, direction }, setStepState] = useState<{
+    step: number;
+    direction: number;
+  }>({ step: 1, direction: 1 });
+
+  const [selectedRoleKey, setSelectedRoleKey] = useState<string>(
+    () => roleChoices[0]?.key || "fallback:staff",
+  );
+
+  const selectedChoice =
+    roleChoices.find((choice) => choice.key === selectedRoleKey) || roleChoices[0];
+
+  const [form, setForm] = useState<UserAccountFormValues>(() => ({
+    username: "",
+    password: "",
+    full_name: "",
+    email: "",
+    phone: "",
+    department: selectedChoice?.defaultDepartment || "Pelabuhan Perikanan",
+    position:
+      selectedChoice?.defaultPosition ||
+      "Staf Operasional Lapangan & Timbangan IoT",
+  }));
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const adminRoleObj = roles.find((r) => r.name.toLowerCase() === "admin");
-  const superadminRoleObj = roles.find((r) => r.name.toLowerCase() === "superadmin");
+  const defaultDepartments = useMemo(
+    () => new Set(roleChoices.map((c) => c.defaultDepartment)),
+    [roleChoices],
+  );
+  const defaultPositions = useMemo(
+    () => new Set(roleChoices.map((c) => c.defaultPosition)),
+    [roleChoices],
+  );
 
-  const [adminForm, setAdminForm] = useState<RegisterAdminPayload>({
-    username: "",
-    password: "",
-    email: "",
-    full_name: "",
-    phone: "",
-    department: "Pelabuhan Perikanan",
-    position: "Staf Operasional Lapangan & Timbangan IoT",
-    role: adminRoleObj ? adminRoleObj.id : null,
-  });
+  const goToStep = (targetStep: number) => {
+    setErrorMsg(null);
+    setStepState((prev) => ({
+      step: targetStep,
+      direction: targetStep >= prev.step ? 1 : -1,
+    }));
+  };
 
-  const [regulatorForm, setRegulatorForm] = useState<RegisterRegulatorPayload>({
-    username: "",
-    email: "",
-    password: "",
-    full_name: "",
-    phone: "",
-    department: "Direktorat Pengawasan SDKP",
-    position: "Pengawas Kuota Perikanan",
-  });
+  const handleRoleSelect = (nextKey: string) => {
+    const nextChoice = roleChoices.find((choice) => choice.key === nextKey);
+    if (!nextChoice) return;
 
-  const handleTypeSelect = (nextType: UserRegisterType) => {
-    setUserRegisterType(nextType);
+    setSelectedRoleKey(nextKey);
     setErrorMsg(null);
 
-    if (nextType === "staff") {
-      setAdminForm((prev) => ({
-        ...prev,
-        department: prev.department || "Pelabuhan Perikanan",
-        position: "Staf Operasional Lapangan & Timbangan IoT",
-        role: adminRoleObj ? adminRoleObj.id : null,
-      }));
-    } else if (nextType === "superadmin") {
-      setAdminForm((prev) => ({
-        ...prev,
-        department: prev.department || "Tata Kelola Sistem & IT KKP",
-        position: "Super Administrator",
-        role: superadminRoleObj ? superadminRoleObj.id : null,
-      }));
+    setForm((prev) => ({
+      ...prev,
+      department:
+        !prev.department.trim() || defaultDepartments.has(prev.department)
+          ? nextChoice.defaultDepartment
+          : prev.department,
+      position:
+        !prev.position.trim() || defaultPositions.has(prev.position)
+          ? nextChoice.defaultPosition
+          : prev.position,
+    }));
+  };
+
+  const handleNext = () => {
+    setErrorMsg(null);
+    if (step === 1) {
+      goToStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      const parsed = adminUserSchema.safeParse(form);
+      if (!parsed.success) {
+        setErrorMsg(
+          parsed.error.issues[0]?.message || "Input akun belum lengkap/valid.",
+        );
+        return;
+      }
+      goToStep(3);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const target = userRegisterType === "regulator" ? regulatorForm : adminForm;
-    const parsed = adminUserSchema.safeParse(target);
+  const handlePrev = () => {
+    if (step > 1 && !submitting) {
+      goToStep(step - 1);
+    }
+  };
+
+  const handleFinalSubmit = async () => {
+    const parsed = adminUserSchema.safeParse(form);
     if (!parsed.success) {
       setErrorMsg(
         parsed.error.issues[0]?.message || "Input akun belum lengkap/valid.",
@@ -92,15 +152,33 @@ export function AdminUserModal({
     setSubmitting(true);
     setErrorMsg(null);
     try {
-      // Ensure correct role is assigned based on chosen type
-      const payloadWithRole = { ...adminForm };
-      if (userRegisterType === "staff" && adminRoleObj) {
-        payloadWithRole.role = adminRoleObj.id;
-      } else if (userRegisterType === "superadmin" && superadminRoleObj) {
-        payloadWithRole.role = superadminRoleObj.id;
-      }
+      const adminPayload: RegisterAdminPayload = {
+        username: form.username.trim(),
+        password: form.password,
+        email: form.email.trim(),
+        full_name: form.full_name.trim(),
+        phone: form.phone.trim(),
+        department: form.department.trim(),
+        position: form.position.trim(),
+        role: selectedChoice.roleId,
+      };
 
-      await onSubmit(userRegisterType, payloadWithRole, regulatorForm);
+      const regulatorPayload: RegisterRegulatorPayload = {
+        username: form.username.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        full_name: form.full_name.trim(),
+        phone: form.phone.trim(),
+        department: form.department.trim(),
+        position: form.position.trim(),
+      };
+
+      await onSubmit(
+        selectedChoice.submitType,
+        adminPayload,
+        regulatorPayload,
+        selectedChoice.label,
+      );
       onClose();
     } catch (err: unknown) {
       setErrorMsg(
@@ -111,99 +189,154 @@ export function AdminUserModal({
     }
   };
 
-  const modalTitle =
-    userRegisterType === "staff"
-      ? "Daftarkan Staf Lapangan & Kantor"
-      : userRegisterType === "superadmin"
-        ? "Daftarkan Super Administrator"
-        : "Daftarkan Inspektur Pengawas / Regulator";
-
-  const modalSubtitle =
-    userRegisterType === "staff"
-      ? "Akun personel yang bertugas di lapangan (penimbangan IoT dermaga, verifikasi kapal, laporan tangkapan)."
-      : userRegisterType === "superadmin"
-        ? "Akun pengelola sistem nasional dengan wewenang penuh tata kelola kuota, blockchain, dan manajemen peran."
-        : "Akun pengawas resmi KKP untuk audit kepatuhan kuota perikanan dan verifikasi hasil laut.";
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    if (step < 3) {
+      handleNext();
+      return;
+    }
+    void handleFinalSubmit();
+  };
 
   return (
     <CrudModal
-      open={open}
-      title={modalTitle}
-      subtitle={modalSubtitle}
+      open
+      title="Daftarkan Staf & Pengguna Sistem"
+      subtitle="3 langkah: pilih peran akses, lengkapi data akun, lalu konfirmasi."
       onClose={onClose}
-      onSubmit={handleSubmit}
-      submitLabel={submitting ? "Mendaftarkan..." : "Daftarkan Akun"}
+      loading={submitting}
+      hideFooter
       wide
     >
-      {errorMsg && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 p-3.5 px-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold mb-4 border border-red-200 dark:border-red-500/20"
-        >
-          <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {/* Segmented 3-Way Role Selector */}
-      <div className="mb-5">
-        <label className="block text-xs font-bold text-soft uppercase tracking-wider mb-2">
-          Pilih Peran Akun yang Didaftarkan
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 surface-inset border dark:border-fco-border-dark rounded-xl">
-          <button
-            type="button"
-            onClick={() => handleTypeSelect("staff")}
-            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
-              userRegisterType === "staff"
-                ? "bg-fco-blue text-white shadow-xs"
-                : "bg-transparent text-soft hover:text-strong hover:surface-page"
-            }`}
-          >
-            <Scale size={16} strokeWidth={2.2} aria-hidden="true" />
-            <span>Staf Lapangan</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTypeSelect("superadmin")}
-            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
-              userRegisterType === "superadmin"
-                ? "bg-fco-blue text-white shadow-xs"
-                : "bg-transparent text-soft hover:text-strong hover:surface-page"
-            }`}
-          >
-            <ShieldCheck size={16} strokeWidth={2.2} aria-hidden="true" />
-            <span>Super Admin</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTypeSelect("regulator")}
-            className={`flex items-center justify-center gap-2 h-10 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer border-none ${
-              userRegisterType === "regulator"
-                ? "bg-fco-blue text-white shadow-xs"
-                : "bg-transparent text-soft hover:text-strong hover:surface-page"
-            }`}
-          >
-            <Eye size={16} strokeWidth={2.2} aria-hidden="true" />
-            <span>Regulator Kuota</span>
-          </button>
-        </div>
-      </div>
-
-      {userRegisterType === "regulator" ? (
-        <RegulatorRegisterForm
-          form={regulatorForm}
-          onChange={setRegulatorForm}
-          disabled={submitting}
+      <form onSubmit={handleFormSubmit} className="flex flex-col">
+        <AdminUserStepper
+          steps={WIZARD_STEPS}
+          currentStep={step}
+          onStepClick={(target) => {
+            if (!submitting && target < step) {
+              goToStep(target);
+            }
+          }}
         />
-      ) : (
-        <AdminRegisterForm
-          form={adminForm}
-          onChange={setAdminForm}
-          disabled={submitting}
-          roles={roles}
-        />
-      )}
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 p-3 px-4 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs font-semibold mb-4 border border-red-200 dark:border-red-500/20"
+          >
+            <AlertCircle size={15} className="shrink-0" aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={step}
+            custom={direction}
+            variants={wizardStepVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+          >
+            {step === 1 && (
+              <StepRoleCards
+                choices={roleChoices}
+                selectedKey={selectedChoice.key}
+                onSelect={handleRoleSelect}
+                disabled={submitting}
+              />
+            )}
+
+            {step === 2 && (
+              <div className="flex flex-col gap-3.5">
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-fco-border-subtle dark:border-fco-border-dark">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-xs font-medium text-soft">
+                      Peran dipilih:
+                    </span>
+                    <RoleBadge
+                      role={selectedChoice.badgeRole}
+                      label={selectedChoice.label}
+                      size="sm"
+                      variant="subtle"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => goToStep(1)}
+                    className="text-xs font-semibold text-fco-blue hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0 disabled:opacity-50"
+                  >
+                    Ubah Peran
+                  </button>
+                </div>
+
+                <AdminRegisterForm
+                  form={form}
+                  onChange={setForm}
+                  placeholders={selectedChoice.placeholders}
+                  disabled={submitting}
+                />
+              </div>
+            )}
+
+            {step === 3 && (
+              <StepUserReview selectedChoice={selectedChoice} form={form} />
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="flex gap-3 mt-6 pt-4 border-t border-[#e8ebf0] dark:border-[#1f2a42]">
+          {step === 1 ? (
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={onClose}
+              className="flex-1 h-[44px] rounded-lg text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors disabled:opacity-60"
+            >
+              Batal
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handlePrev}
+              className="flex-1 h-[44px] rounded-lg text-sm border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] font-semibold cursor-pointer transition-colors disabled:opacity-60"
+            >
+              Kembali
+            </button>
+          )}
+
+          {step < 3 ? (
+            <motion.button
+              type="submit"
+              whileTap={buttonTapVariants}
+              className="flex-1 h-[44px] rounded-lg text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors inline-flex items-center justify-center gap-2"
+            >
+              <span>Lanjut</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </motion.button>
+          ) : (
+            <motion.button
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting || undefined}
+              whileTap={buttonTapVariants}
+              className="flex-1 h-[44px] rounded-lg text-sm border-0 bg-[#2563eb] hover:bg-[#1d4ed8] dark:bg-[#5b94ff] dark:hover:bg-[#78a7ff] text-white font-semibold cursor-pointer transition-colors disabled:opacity-60 inline-flex items-center justify-center"
+            >
+              <LoadingButtonContent loading={submitting}>
+                Daftarkan Akun
+              </LoadingButtonContent>
+            </motion.button>
+          )}
+        </div>
+      </form>
     </CrudModal>
   );
+}
+
+export function AdminUserModal({ open, ...rest }: AdminUserModalProps) {
+  if (!open) return null;
+  return <AdminUserModalContent {...rest} />;
 }

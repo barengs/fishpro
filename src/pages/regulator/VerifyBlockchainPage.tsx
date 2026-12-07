@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { PageHeader } from "../../components/PageHeader";
-import { DataTable, type Column } from "../../components/DataTable";
-import { StatusChip } from "../../components/StatusChip";
+import { PageHeader } from "../../components/layout";
+import { DataTable, type Column, StatusChip } from "../../components/ui";
 import {
   blockchainService,
   type FishCatchTransaction,

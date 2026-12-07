@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
-import { DataTable, type Column } from "../../../components/DataTable";
-import { CrudActions } from "../../../components/FormField";
-import { CrudModal } from "../../../components/CrudModal";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { ConfirmDeleteModal } from "../../../components/ConfirmDeleteModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
-import { DetailModal } from "../../../components/DetailModal";
-import { useDetailModal } from "../../../components/useDetailModal";
-import { PageToolbar } from "../../../components/PageToolbar";
-import { AlertBanner, TextField, TextareaField } from "../../../components/ui";
-import { RoleBadge } from "../../../components/RoleBadge";
+import {
+  DataTable,
+  type Column,
+  CrudActions,
+  AlertBanner,
+  TextField,
+  TextareaField,
+  RoleBadge,
+} from "../../../components/ui";
+import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../hooks";
+import { PageToolbar } from "../../../components/layout";
 import { roleSchema } from "../../../utils/schemas";
 import {
   rolesService,
@@ -276,13 +277,8 @@ export function RolesTab() {
         subtitle="Kelola nama peran pengguna dan deskripsinya."
         onClose={roleModal.closeModal}
         onSubmit={handleRoleSubmit}
-        submitLabel={
-          submitting
-            ? "Menyimpan..."
-            : editingRoleId
-              ? "Perbarui Peran"
-              : "Simpan Peran"
-        }
+        loading={submitting}
+        submitLabel={editingRoleId ? "Perbarui Peran" : "Simpan Peran"}
       >
         <TextField
           label="Nama Peran"

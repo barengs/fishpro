@@ -147,7 +147,7 @@ export function WppBarChart({
   const isLoading = hasExternalDistribution ? externalLoading : internalLoading;
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#e6e9ef] dark:border-[#1f2a42] rounded-2xl shadow-subtle overflow-hidden flex flex-col justify-between h-full">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#e6e9ef] dark:border-[#1f2a42] rounded-xl shadow-subtle overflow-hidden flex flex-col justify-between h-full">
       <div>
         <div className="p-5 sm:p-6 pb-2">
           <h2 className="text-[16px] font-bold text-ink dark:text-[#e8edf7] m-0 tracking-tight">

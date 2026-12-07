@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
-import { useDetailModal } from "../../../components/useDetailModal";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../hooks";
 import { useToast } from "../../../components/toast";
 import {
   iotService,
@@ -12,6 +10,7 @@ import {
 export function useIotDevices() {
   const [devices, setDevices] = useState<SmartScale[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
   const [search, setSearch] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [editingDevice, setEditingDevice] = useState<SmartScale | null>(null);
@@ -107,6 +106,7 @@ export function useIotDevices() {
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    setDeleting(true);
     const targetId = deleteTarget.id;
     try {
       await iotService.deleteDevice(targetId);
@@ -120,6 +120,8 @@ export function useIotDevices() {
           ? err.message
           : "Gagal menghapus perangkat timbangan.",
       );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -153,6 +155,7 @@ export function useIotDevices() {
     closeDetail,
     deleteTarget,
     isDeleteOpen,
+    deleting,
     requestDelete,
     cancelDelete,
     handleConfirmDelete,

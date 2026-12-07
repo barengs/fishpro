@@ -120,7 +120,7 @@ export function CriticalQuotaTable({
   };
 
   return (
-    <section className="bg-white dark:bg-[#0f1729] border border-[#e6e9ef] dark:border-[#1f2a42] rounded-2xl shadow-subtle overflow-hidden flex flex-col justify-between h-full">
+    <section className="bg-white dark:bg-[#0f1729] border border-[#e6e9ef] dark:border-[#1f2a42] rounded-xl shadow-subtle overflow-hidden flex flex-col justify-between h-full">
       <div>
         {/* Card Header with segmented toggle */}
         <div className="p-5 sm:p-6 pb-3 flex flex-wrap items-start justify-between gap-4">
@@ -133,11 +133,11 @@ export function CriticalQuotaTable({
             </p>
           </div>
 
-          <div className="flex gap-1 bg-[#f1f4f9] dark:bg-slate-800/80 p-1 rounded-full border border-slate-200/60 dark:border-slate-700/60">
+          <div className="flex gap-1 bg-[#f1f4f9] dark:bg-slate-800/80 p-1 rounded-lg border border-slate-200/60 dark:border-slate-700/60">
             <button
               type="button"
               onClick={() => setFilter("all")}
-              className={`border-none text-[12.5px] font-semibold py-1 px-3 rounded-full cursor-pointer transition-all ${
+              className={`border-none text-[12.5px] font-semibold py-1 px-3 rounded-md cursor-pointer transition-all ${
                 filter === "all"
                   ? "bg-white text-ink shadow-xs dark:bg-slate-700 dark:text-white"
                   : "bg-transparent text-subtext hover:text-ink dark:text-slate-400 dark:hover:text-white"
@@ -148,7 +148,7 @@ export function CriticalQuotaTable({
             <button
               type="button"
               onClick={() => setFilter("warn")}
-              className={`border-none text-[12.5px] font-semibold py-1 px-3 rounded-full cursor-pointer transition-all ${
+              className={`border-none text-[12.5px] font-semibold py-1 px-3 rounded-md cursor-pointer transition-all ${
                 filter === "warn"
                   ? "bg-white text-ink shadow-xs dark:bg-slate-700 dark:text-white"
                   : "bg-transparent text-subtext hover:text-ink dark:text-slate-400 dark:hover:text-white"
@@ -159,7 +159,7 @@ export function CriticalQuotaTable({
             <button
               type="button"
               onClick={() => setFilter("normal")}
-              className={`border-none text-[12.5px] font-semibold py-1 px-3 rounded-full cursor-pointer transition-all ${
+              className={`border-none text-[12.5px] font-semibold py-1 px-3 rounded-md cursor-pointer transition-all ${
                 filter === "normal"
                   ? "bg-white text-ink shadow-xs dark:bg-slate-700 dark:text-white"
                   : "bg-transparent text-subtext hover:text-ink dark:text-slate-400 dark:hover:text-white"

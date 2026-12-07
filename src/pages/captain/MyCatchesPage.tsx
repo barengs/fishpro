@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { PageToolbar } from "../../components/PageToolbar";
-import { DataTable, type Column } from "../../components/DataTable";
-import { StatusChip } from "../../components/StatusChip";
-import { AlertBanner } from "../../components/ui";
-import { DetailModal } from "../../components/DetailModal";
-import { useDetailModal } from "../../components/useDetailModal";
-import { CrudActions } from "../../components/FormField";
+import { PageToolbar } from "../../components/layout";
+import {
+  DataTable,
+  type Column,
+  StatusChip,
+  AlertBanner,
+  CrudActions,
+} from "../../components/ui";
+import { DetailModal } from "../../components/modals";
+import { useDetailModal } from "../../hooks";
 import { catchesService, type FishCatch } from "../../services/catches";
 import { shipsService, type Ship } from "../../services/ships";
 import { authService } from "../../services/auth";
@@ -246,7 +249,7 @@ export function MyCatchesPage() {
               );
 
               return (
-                <div className="rounded-2xl border border-gray-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden mt-1.5">
+                <div className="rounded-xl border border-gray-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden mt-1.5">
                   <div className="max-h-60 overflow-y-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead className="bg-[#F8F9FA] dark:bg-slate-800/60 sticky top-0 z-1 border-b border-gray-200/70 dark:border-slate-800 text-[11px] font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider">

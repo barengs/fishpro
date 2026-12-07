@@ -40,6 +40,57 @@ export const catchesService = {
   },
 
   /**
+   * Mengambil seluruh laporan tangkapan yang termasuk dalam daftar kapal milik owner,
+   * lalu menyaring & mendeduplikasi berdasarkan ID laporan.
+   */
+  async getForFleet(
+    fleetShips: Array<{
+      id: number;
+      name: string;
+      registration_number: string;
+    }>,
+  ): Promise<FishCatch[]> {
+    if (!fleetShips || fleetShips.length === 0) return [];
+
+    const allCatches = await this.getAll();
+    const validShipTokens = new Set<string>();
+    const validShipNames = new Set<string>();
+
+    for (const s of fleetShips) {
+      validShipTokens.add(String(s.id).trim().toLowerCase());
+      if (s.registration_number) {
+        validShipTokens.add(s.registration_number.trim().toLowerCase());
+      }
+      if (s.name) {
+        const cleanName = s.name.trim().toLowerCase();
+        validShipNames.add(cleanName);
+        validShipTokens.add(cleanName);
+        if (s.registration_number) {
+          validShipTokens.add(
+            `${cleanName} (${s.registration_number.trim().toLowerCase()})`,
+          );
+        }
+      }
+    }
+
+    const seenIds = new Set<number>();
+    return allCatches.filter((c) => {
+      if (seenIds.has(c.id)) return false;
+
+      const shipToken = String(c.ship ?? "").trim().toLowerCase();
+      const shipNameToken = (c.ship_name || "").trim().toLowerCase();
+
+      const matchesFleet =
+        validShipTokens.has(shipToken) ||
+        (shipNameToken.length > 0 && validShipNames.has(shipNameToken));
+
+      if (!matchesFleet) return false;
+      seenIds.add(c.id);
+      return true;
+    });
+  },
+
+  /**
    * GET /api/catches/fish-catches/{id}/ - Ambil laporan tangkapan ikan
    */
   async getById(id: number): Promise<FishCatch> {

@@ -3,10 +3,9 @@ import {
   Brain,
   Check,
   Cpu,
-  Loader2,
   Sparkles,
 } from "lucide-react";
-import { SelectField } from "../../../components/ui";
+import { LoadingButtonContent, SelectField } from "../../../components/ui";
 import { usePredictQuotaTab } from "../hooks/usePredictQuotaTab";
 
 export function PredictQuotaTab({
@@ -37,9 +36,9 @@ export function PredictQuotaTab({
   return (
     <div className="flex flex-col gap-6">
       {/* Configuration Card */}
-      <section className="surface-card border rounded-xl p-5 sm:p-7 shadow-xs">
+      <section className="surface-card border rounded-lg p-5 sm:p-7 shadow-xs">
         <div className="flex items-center gap-2.5 pb-4 mb-5 border-b border-fco-border-subtle">
-          <div className="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
             <Brain size={20} strokeWidth={2} aria-hidden="true" />
           </div>
           <h2 className="m-0 text-base font-bold text-strong">
@@ -124,23 +123,13 @@ export function PredictQuotaTab({
             <button
               type="submit"
               disabled={predicting || !selectedReg}
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-lg border-none bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
+              aria-busy={predicting || undefined}
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-md border-none bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
             >
-              {predicting ? (
-                <>
-                  <Loader2
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                  <span>Menghitung AI...</span>
-                </>
-              ) : (
-                <>
-                  <Cpu size={16} aria-hidden="true" />
-                  <span>Jalankan Prediksi AI</span>
-                </>
-              )}
+              <LoadingButtonContent loading={predicting}>
+                <Cpu size={16} aria-hidden="true" />
+                <span>Jalankan Prediksi AI</span>
+              </LoadingButtonContent>
             </button>
           </div>
         </form>
@@ -163,7 +152,7 @@ export function PredictQuotaTab({
 
       {/* Prediction Output Results */}
       {result && (
-        <section className="surface-card border rounded-xl p-5 sm:p-7 shadow-xs flex flex-col gap-6 animate-in fade-in duration-200">
+        <section className="surface-card border rounded-lg p-5 sm:p-7 shadow-xs flex flex-col gap-6 animate-in fade-in duration-200">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-fco-border-subtle">
             <div>
               <span className="text-2xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 block mb-0.5">
@@ -183,31 +172,21 @@ export function PredictQuotaTab({
               <button
                 type="button"
                 disabled={applying}
+                aria-busy={applying || undefined}
                 onClick={handleApplyToShip}
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs disabled:opacity-60 shrink-0"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-md border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors shadow-xs disabled:opacity-60 shrink-0"
               >
-                {applying ? (
-                  <>
-                    <Loader2
-                      size={16}
-                      className="animate-spin"
-                      aria-hidden="true"
-                    />
-                    <span>Menerapkan...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-                    <span>Terapkan Rekomendasi Resmi</span>
-                  </>
-                )}
+                <LoadingButtonContent loading={applying}>
+                  <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                  <span>Terapkan Rekomendasi Resmi</span>
+                </LoadingButtonContent>
               </button>
             )}
           </div>
 
           {/* 3 Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl surface-inset border dark:border-fco-border-dark flex flex-col justify-between">
+            <div className="p-4 rounded-lg surface-inset border dark:border-fco-border-dark flex flex-col justify-between">
               <span className="text-2xs font-bold text-soft uppercase tracking-wider mb-1">
                 Prediksi Baseline LSTM
               </span>
@@ -229,7 +208,7 @@ export function PredictQuotaTab({
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-950 dark:text-purple-100 flex flex-col justify-between">
+            <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-950 dark:text-purple-100 flex flex-col justify-between">
               <span className="text-2xs font-bold text-purple-700 dark:text-purple-300 uppercase tracking-wider mb-1">
                 Tingkat Kepercayaan Model
               </span>
@@ -243,7 +222,7 @@ export function PredictQuotaTab({
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-950 dark:text-emerald-100 flex flex-col justify-between">
+            <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-950 dark:text-emerald-100 flex flex-col justify-between">
               <span className="text-2xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider mb-1">
                 Rekomendasi Optimal NSGA-III
               </span>
@@ -273,7 +252,7 @@ export function PredictQuotaTab({
                   return (
                     <div
                       key={date || idx}
-                      className="p-3 rounded-lg surface-inset border dark:border-fco-border-dark flex flex-col gap-1 text-xs"
+                      className="p-3 rounded-md surface-inset border dark:border-fco-border-dark flex flex-col gap-1 text-xs"
                     >
                       <div className="font-semibold text-strong font-mono">
                         {date}

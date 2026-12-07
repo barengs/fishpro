@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Check, Loader2 } from "lucide-react";
+import { AlertCircle, Check } from "lucide-react";
+import { LoadingButtonContent } from "../../../components/ui";
 import { StepIdentity } from "./register/StepIdentity";
 import { StepAccount } from "./register/StepAccount";
 import { StepOperational } from "./register/StepOperational";
@@ -135,12 +136,12 @@ export function RegisterStepWizard() {
       </div>
 
       {/* 2. Streamlined Form Card */}
-      <div className="surface-card border dark:border-fco-border-dark rounded-xl sm:rounded-2xl p-4 sm:p-7 lg:p-8 shadow-xs">
+      <div className="surface-card border dark:border-fco-border-dark rounded-lg sm:rounded-xl p-4 sm:p-7 lg:p-8 shadow-xs">
         {/* Contextual In-Card Alert Banner (Only shown if no inline field errors exist) */}
         {errorMsg && Object.keys(fieldErrors).length === 0 && (
           <div
             role="alert"
-            className="flex items-center gap-2.5 p-3 px-3.5 sm:px-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs sm:text-sm font-semibold mb-4 sm:mb-5 border border-red-200 dark:border-red-500/20"
+            className="flex items-center gap-2.5 p-3 px-3.5 sm:px-4 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 text-xs sm:text-sm font-semibold mb-4 sm:mb-5 border border-red-200 dark:border-red-500/20"
           >
             <AlertCircle
               size={16}
@@ -238,7 +239,7 @@ export function RegisterStepWizard() {
               onClick={handlePrev}
               disabled={isLoading}
               whileTap={buttonTapVariants}
-              className="h-10 sm:h-11 px-3.5 sm:px-5 rounded-xl text-xs sm:text-sm border border-fco-border surface-card hover:surface-page text-strong font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 sm:gap-2 shrink-0 select-none"
+              className="h-10 sm:h-11 px-3.5 sm:px-5 rounded-lg text-xs sm:text-sm border border-fco-border surface-card hover:surface-page text-strong font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5 sm:gap-2 shrink-0 select-none"
             >
               <span>Kembali</span>
             </motion.button>
@@ -251,7 +252,7 @@ export function RegisterStepWizard() {
               type="button"
               onClick={handleNext}
               whileTap={buttonTapVariants}
-              className="h-10 sm:h-11 px-4 sm:px-6 rounded-xl text-xs sm:text-sm border-none bg-fco-blue hover:bg-fco-blue-hover text-white font-semibold cursor-pointer transition-colors shadow-xs inline-flex items-center justify-center shrink-0 select-none"
+              className="h-10 sm:h-11 px-4 sm:px-6 rounded-lg text-xs sm:text-sm border-none bg-fco-blue hover:bg-fco-blue-hover text-white font-semibold cursor-pointer transition-colors shadow-xs inline-flex items-center justify-center shrink-0 select-none"
             >
               <span>Lanjut</span>
             </motion.button>
@@ -260,24 +261,14 @@ export function RegisterStepWizard() {
               type="button"
               onClick={handleSubmit}
               disabled={isLoading}
+              aria-busy={isLoading || undefined}
               whileTap={buttonTapVariants}
-              className="h-10 sm:h-11 px-4 sm:px-6 rounded-xl text-xs sm:text-sm border-none bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition-colors shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shrink-0 select-none"
+              className="h-10 sm:h-11 px-4 sm:px-6 rounded-lg text-xs sm:text-sm border-none bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer transition-colors shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed shrink-0 select-none"
             >
-              {isLoading ? (
-                <>
-                  <Loader2
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                  <span>Menyimpan...</span>
-                </>
-              ) : (
-                <>
-                  <Check size={16} strokeWidth={2.5} aria-hidden="true" />
-                  <span>Daftar</span>
-                </>
-              )}
+              <LoadingButtonContent loading={isLoading}>
+                <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+                <span>Daftar</span>
+              </LoadingButtonContent>
             </motion.button>
           )}
         </div>

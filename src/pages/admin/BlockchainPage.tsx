@@ -1,8 +1,6 @@
-import { PageHeader } from "../../components/PageHeader";
-import { DataTable, type Column } from "../../components/DataTable";
-import { DetailModal } from "../../components/DetailModal";
-import { StatusChip } from "../../components/StatusChip";
-import { AlertBanner } from "../../components/ui";
+import { PageHeader } from "../../components/layout";
+import { DataTable, type Column, StatusChip, AlertBanner } from "../../components/ui";
+import { DetailModal } from "../../components/modals";
 import { BlockchainGraphCanvas } from "./components/BlockchainGraphCanvas";
 import type { FishCatchTransaction } from "../../services/blockchain";
 import { formatShortHash } from "../../utils";

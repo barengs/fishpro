@@ -1,58 +1,154 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BarChart3, Check, Coins, Scale, Ship } from "lucide-react";
-import { KpiCard } from "../../components/KpiCard";
-import { StatusChip } from "../../components/StatusChip";
-import { AlertBanner } from "../../components/ui";
+import {
+  Anchor,
+  ArrowUpRight,
+  BarChart3,
+  Check,
+  ClipboardList,
+  Coins,
+  Compass,
+  Fish,
+  Link2,
+  MapPin,
+  Scale,
+  Ship,
+  UserCheck,
+} from "lucide-react";
+import { AlertBanner, StatusChip } from "../../components/ui";
+import {
+  DashboardPageHeader,
+  DropXGradientKpiCard,
+  DropXMiniStatsStrip,
+  type MiniStatItem,
+  PnbpChart,
+  QuickModulesGrid,
+  type QuickModuleItem,
+  WppVerticalBarChart,
+} from "../../components/dashboard";
 import { QuotaHeroCard } from "./components/QuotaHeroCard";
 import { ShipSpecsCard } from "./components/ShipSpecsCard";
 import { RecentCatchesTable } from "./components/RecentCatchesTable";
-import { WppPotentialCard } from "../../components/WppPotentialCard";
-import { formatRupiah } from "../../utils";
+import { WppPotentialCard } from "../../components/wpp";
+import { formatNumber, formatRupiah, formatWeight } from "../../utils";
 import { useCaptainDashboard } from "./hooks/useCaptainDashboard";
 
 export function CaptainDashboard() {
   const {
+    loading,
     reports,
+    monthlySeries,
+    speciesBars,
+    wppRankings,
     ship,
     hasShip,
     quota,
+    blockchainStatus,
     toast,
     setToast,
     userInfo,
     dynamicSpecs,
+    totalWeightKg,
     totalPnbpSum,
   } = useCaptainDashboard();
 
-  return (
-    <div>
-      {/* Header */}
-      <div className="mb-6 sm:mb-8">
-        <h1 className="m-0 text-[22px] sm:text-[26px] font-bold tracking-tight text-ink dark:text-white">
-          Beranda Nahkoda
-        </h1>
-        <p className="text-[13px] text-subtext dark:text-slate-400 mt-1">
-          {hasShip
-            ? `${ship!.name} · ${ship!.registration_number} · ${
-                ship!.home_port
-                  ? ship!.home_port.toLowerCase().startsWith("pelabuhan")
-                    ? ship!.home_port
-                    : `Pelabuhan ${ship!.home_port}`
-                  : "Pelabuhan belum diisi"
-              }`
-            : `${userInfo.name} · Belum ada kapal`}
-        </p>
-      </div>
+  const shipSubtitle = hasShip
+    ? `${ship!.name} · ${ship!.registration_number} · ${
+        ship!.home_port
+          ? ship!.home_port.toLowerCase().startsWith("pelabuhan")
+            ? ship!.home_port
+            : `Pelabuhan ${ship!.home_port}`
+          : "Pelabuhan belum diisi"
+      }`
+    : `${userInfo.name} · Belum ada kapal ditugaskan`;
 
-      <AlertBanner
-        variant="success"
-        message={toast || ""}
-        onDismiss={() => setToast(null)}
+  const captainModules: QuickModuleItem[] = [
+    {
+      title: "Riwayat Tangkapan",
+      subtitle: `${reports.length} laporan terbaru`,
+      to: "/captain/catches",
+      Icon: ClipboardList,
+      iconBg:
+        "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
+    },
+    {
+      title: "Kapal Saya",
+      subtitle: ship?.name || "Detail spesifikasi",
+      to: "/captain/ship",
+      Icon: Ship,
+      iconBg:
+        "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+    },
+    {
+      title: "Potensi Zona WPP",
+      subtitle: "Rekomendasi AI tangkap",
+      Icon: Compass,
+      iconBg: "bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400",
+      onClick: () => {
+        document
+          .getElementById("captain-wpp-forecast")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      },
+    },
+    {
+      title: "Profil Nahkoda",
+      subtitle: "Lisensi & identitas",
+      to: "/captain/profile",
+      Icon: UserCheck,
+      iconBg:
+        "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+    },
+  ];
+
+  const bottomMiniItems: MiniStatItem[] = [
+    {
+      label: "Blok Ledger Kapal",
+      value: `${formatNumber(blockchainStatus?.block_count ?? 0)} Blok`,
+      Icon: Link2,
+      iconBg:
+        "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
+    },
+    {
+      label: "Pelabuhan Pangkal",
+      value: ship?.home_port || "Belum diisi",
+      Icon: MapPin,
+      iconBg:
+        "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+    },
+    {
+      label: "Sesi Penimbangan",
+      value: `${formatNumber(reports.length)} Sesi`,
+      Icon: Scale,
+      iconBg:
+        "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+    },
+    {
+      label: "Status Izin Berlayar",
+      value: hasShip ? (ship!.active !== false ? "SIPI Aktif" : "Nonaktif") : "Menunggu",
+      Icon: Anchor,
+      iconBg: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400",
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Header Breadcrumb + Greeting (DropX Dashboard Header) */}
+      <DashboardPageHeader
+        title="Dashboard Nahkoda"
+        subtitle={shipSubtitle}
       />
 
-      {/* 3 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-        <KpiCard
-          label="Sisa kuota tahun ini"
+      {toast && (
+        <AlertBanner
+          variant="success"
+          message={toast}
+          onDismiss={() => setToast(null)}
+        />
+      )}
+
+      {/* Row 1: 4 Colorful Gradient KPI Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <DropXGradientKpiCard
+          label="Sisa Kuota Tahun Ini"
           value={
             quota
               ? `${Number(quota.remaining_quota).toLocaleString("id-ID")} kg`
@@ -60,45 +156,103 @@ export function CaptainDashboard() {
                 ? "—"
                 : "0 kg"
           }
-          delta={
+          trendValue={quota ? `${quota.quota_percentage}%` : "0%"}
+          trendLabel={
             quota
-              ? `${quota.quota_percentage}% sisa dari kuota ${Number(quota.total_quota).toLocaleString("id-ID")} kg`
+              ? `dari ${Number(quota.total_quota).toLocaleString("id-ID")} kg`
               : hasShip
-                ? "Belum diatur"
-                : "Belum ada kapal"
+                ? "kuota belum diatur"
+                : "belum ada kapal"
           }
-          color="blue"
+          tone="indigo"
           Icon={BarChart3}
+          to="/captain/ship"
+          loading={loading}
         />
-        <KpiCard
-          label="Tagihan PNBP"
-          value={formatRupiah(totalPnbpSum, false)}
-          delta="Dihitung dari tarif KKP"
-          color="purple"
+        <DropXGradientKpiCard
+          label="Total Berat Tangkapan"
+          value={formatWeight(totalWeightKg)}
+          trendValue={formatNumber(reports.length)}
+          trendLabel="laporan tercatat"
+          tone="emerald"
+          Icon={Fish}
+          to="/captain/catches"
+          loading={loading}
+        />
+        <DropXGradientKpiCard
+          label="Tagihan PNBP Kapal"
+          value={formatRupiah(totalPnbpSum, true)}
+          trendValue="Tarif KKP"
+          trendLabel="hitung bobot & GT"
+          tone="cyan"
           Icon={Coins}
+          to="/captain/catches"
+          loading={loading}
         />
-        <KpiCard
-          label="Status kapal"
+        <DropXGradientKpiCard
+          label="Status Kapal"
           value={
             hasShip
               ? ship!.active !== false
                 ? "Aktif"
                 : "Nonaktif"
-              : "Belum ada kapal"
+              : "Kosong"
           }
-          delta={
-            hasShip
-              ? `${ship!.gross_tonnage || 0} GT · SIPI berlaku`
-              : "Hubungi pemilik untuk penugasan"
-          }
-          color="cyan"
+          trendValue={hasShip ? `${ship!.gross_tonnage || 0} GT` : "—"}
+          trendLabel={hasShip ? "SIPI berlaku" : "hubungi pemilik"}
+          tone="coral"
           Icon={Ship}
+          to="/captain/ship"
+          loading={loading}
         />
       </div>
 
-      {/* Hero Quota & Blockchain Status */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-5 items-stretch">
-        <div className="lg:col-span-3">
+      {/* Row 2: 4 Quick-Access Captain Module Cards */}
+      <QuickModulesGrid
+        modules={captainModules}
+        columnsClass="grid-cols-2 lg:grid-cols-4"
+      />
+
+      {/* Row 3: AI WPP Potential Forecast */}
+      <div id="captain-wpp-forecast">
+        <WppPotentialCard
+          initialRankings={wppRankings.length > 0 ? wppRankings : undefined}
+          role="captain"
+          shipName={ship?.name}
+          shipReg={ship?.registration_number}
+        />
+      </div>
+
+      {/* Row 4: Area Chart (PNBP Kapal) + Vertical Bar Chart (Komposisi Spesies) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7">
+          <PnbpChart
+            monthlySeries={monthlySeries}
+            totalPnbpOverride={totalPnbpSum}
+            loading={loading}
+            compactHeader
+            title="Tren PNBP & Tangkapan Kapal"
+            detailTo="/captain/catches"
+            detailLabel="Riwayat lengkap"
+            emptyMessage="Belum ada riwayat PNBP bulanan untuk kapal Anda."
+          />
+        </div>
+        <div className="lg:col-span-5">
+          <WppVerticalBarChart
+            customBars={speciesBars}
+            loading={loading}
+            title="Komposisi Hasil Tangkapan"
+            Icon={Fish}
+            detailTo="/captain/catches"
+            detailLabel="Detail"
+            emptyMessage="Belum ada komposisi spesies tangkapan pada kapal ini."
+          />
+        </div>
+      </div>
+
+      {/* Row 4: Sisa Kuota Progress + Timbangan Dermaga Terakhir */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7">
           <QuotaHeroCard
             remainingKg={
               quota
@@ -119,15 +273,15 @@ export function CaptainDashboard() {
             validUntil={quota ? "31 Des 2026" : "—"}
           />
         </div>
-        <div className="lg:col-span-2">
-          <section className="bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-subtle flex flex-col justify-between h-full">
+        <div className="lg:col-span-5">
+          <section className="bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl p-5 sm:p-6 shadow-subtle flex flex-col justify-between h-full">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[#F9FAFB] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 flex items-center justify-center text-charcoal dark:text-slate-300">
-                    <Scale size={14} />
-                  </div>
-                  <h2 className="m-0 text-[15px] font-bold text-ink dark:text-white">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <Scale size={15} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <h2 className="m-0 text-[15px] font-bold text-ink dark:text-[#e8edf7] truncate tracking-tight">
                     Timbangan Dermaga Terakhir
                   </h2>
                 </div>
@@ -137,7 +291,7 @@ export function CaptainDashboard() {
                   color="#059669"
                   icon={
                     <Check
-                      size={14}
+                      size={13}
                       className="text-emerald-600"
                       strokeWidth={2.6}
                       aria-hidden="true"
@@ -146,78 +300,81 @@ export function CaptainDashboard() {
                 />
               </div>
 
-              <p className="m-0 text-xs text-subtext dark:text-slate-400 mb-4 leading-relaxed">
+              <p className="m-0 text-[12px] text-subtext dark:text-[#98a6c0] mb-3 leading-relaxed">
                 {hasShip
                   ? `Hasil penimbangan bongkar muat kapal ${ship!.name} di dermaga.`
                   : "Hasil penimbangan bongkar muat kapal di dermaga."}
               </p>
 
               {reports.length > 0 ? (
-                <div className="flex flex-col divide-y divide-[#E5E7EB] dark:divide-slate-800 text-sm">
+                <div className="flex flex-col divide-y divide-[#F1F5F9] dark:divide-slate-800/80 text-sm">
                   <div className="flex justify-between items-center py-2.5">
-                    <span className="text-subtext dark:text-slate-400 text-xs">Waktu Ditimbang</span>
-                    <span className="font-medium tabular-nums text-ink dark:text-white">
+                    <span className="text-subtext dark:text-[#98a6c0] text-xs">
+                      Waktu Ditimbang
+                    </span>
+                    <span className="font-medium tabular-nums text-ink dark:text-white text-[13px]">
                       {reports[0].date}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2.5">
-                    <span className="text-subtext dark:text-slate-400 text-xs">Spesies</span>
-                    <span className="font-semibold text-ink dark:text-white">
+                    <span className="text-subtext dark:text-[#98a6c0] text-xs">
+                      Spesies
+                    </span>
+                    <span className="font-semibold text-ink dark:text-white text-[13px]">
                       {reports[0].species}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2.5">
-                    <span className="text-subtext dark:text-slate-400 text-xs">Berat Ditimbang</span>
-                    <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-subtext dark:text-[#98a6c0] text-xs">
+                      Berat Ditimbang
+                    </span>
+                    <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 text-[13px]">
                       {reports[0].qty}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2.5">
-                    <span className="text-subtext dark:text-slate-400 text-xs">Tagihan PNBP</span>
-                    <span className="font-mono font-medium text-brand-600 dark:text-brand-400">
+                    <span className="text-subtext dark:text-[#98a6c0] text-xs">
+                      Tagihan PNBP
+                    </span>
+                    <span className="font-mono font-semibold text-[#4F46E5] dark:text-indigo-400 text-[13px]">
                       {reports[0].pnbp}
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-800 text-center text-xs text-subtext dark:text-slate-400 my-2">
-                  Belum ada catatan timbangan. Data masuk otomatis setelah kapal selesai bongkar muat.
+                <div className="p-4 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-800 text-center text-xs text-subtext dark:text-slate-400 my-2">
+                  Belum ada catatan timbangan. Data masuk otomatis setelah kapal
+                  selesai bongkar muat.
                 </div>
               )}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-[#E5E7EB] dark:border-slate-800 flex items-center justify-between text-xs text-subtext dark:text-slate-400">
+            <div className="mt-4 pt-3.5 border-t border-[#F1F5F9] dark:border-slate-800 flex items-center justify-between text-[12px] text-subtext dark:text-[#98a6c0]">
               <span>Total: {reports.length} sesi timbang</span>
               <Link
                 to="/captain/catches"
-                className="text-brand-600 hover:text-brand-700 dark:text-brand-400 font-semibold no-underline inline-flex items-center gap-1"
+                className="text-[#4F46E5] dark:text-indigo-400 font-semibold no-underline hover:underline inline-flex items-center gap-1"
               >
                 <span>Lihat semua</span>
-                <ArrowRight size={13} />
+                <ArrowUpRight size={13} aria-hidden="true" />
               </Link>
             </div>
           </section>
         </div>
       </div>
 
-      {/* AI WPP Potential Forecast */}
-      <div className="mb-5">
-        <WppPotentialCard
-          role="captain"
-          shipName={ship?.name}
-          shipReg={ship?.registration_number}
-        />
-      </div>
-
-      {/* Recent Catches Table & Ship Specs */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch">
-        <div className="lg:col-span-3">
+      {/* Row 5: Recent Catches Table & Ship Specs */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7">
           <RecentCatchesTable reports={reports} />
         </div>
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-5">
           <ShipSpecsCard specs={dynamicSpecs} shipName={ship?.name} />
         </div>
       </div>
+
+      {/* Row 7: Bottom 4 Compact Mini Stats Strip */}
+      <DropXMiniStatsStrip items={bottomMiniItems} loading={loading} />
     </div>
   );
 }

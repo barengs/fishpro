@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useCrudModal } from "../../../components/useCrudModal";
-import { useConfirmDelete } from "../../../components/useConfirmDelete";
-import { useDetailModal } from "../../../components/useDetailModal";
-import type { ShipFormData } from "../../../components/shipFormTypes";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../hooks";
+import type { ShipFormData } from "../../../components/ship-wizard";
 import {
   shipsService,
   type Ship,
@@ -113,6 +111,7 @@ export function useAdminShips() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Gagal menyimpan kapal";
       setErrorMsg(msg);
+      throw err;
     }
   };
 

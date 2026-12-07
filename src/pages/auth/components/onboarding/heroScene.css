@@ -104,7 +104,7 @@
 .glass-panel {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: 10px;
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: blur(14px) saturate(135%);
   backdrop-filter: blur(14px) saturate(135%);
@@ -154,14 +154,14 @@
   letter-spacing: 0.01em;
   color: var(--nfg);
   text-decoration: none;
-  border-radius: 8px;
+  border-radius: 6px;
   transition: color 0.3s;
 }
 
 .onboarding-logo i {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--brand);
   display: grid;
   place-items: center;
@@ -234,7 +234,7 @@
   all: unset;
   box-sizing: border-box;
   padding: 12px 14px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-weight: 600;
   font-size: 15px;
   color: var(--fg);
@@ -273,7 +273,7 @@
 .onboarding-btn {
   height: 40px;
   padding: 0 18px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--nline);
   background: rgba(5, 13, 28, 0.45);
   color: var(--nfg);
@@ -367,7 +367,8 @@
   transform: translate3d(0, calc((1 - var(--scroll-dive, 0)) * 90px), 0);
 }
 
-.hero-art-svg {
+.hero-art-svg,
+.hero-isometric-canvas {
   display: block;
   width: 100%;
   height: 100%;
@@ -380,15 +381,15 @@
   background:
     linear-gradient(
       90deg,
-      rgba(5, 13, 28, 0.68) 0%,
-      rgba(5, 13, 28, 0.36) 44%,
-      rgba(5, 13, 28, 0.06) 76%
+      rgba(5, 13, 28, 0.72) 0%,
+      rgba(5, 13, 28, 0.36) 40%,
+      rgba(5, 13, 28, 0.04) 70%
     ),
     linear-gradient(
       180deg,
-      rgba(5, 13, 28, 0.22) 0%,
+      rgba(5, 13, 28, 0.2) 0%,
       rgba(5, 13, 28, 0) 35%,
-      rgba(5, 13, 28, 0.28) 100%
+      rgba(5, 13, 28, 0.42) 100%
     );
 }
 
@@ -396,16 +397,25 @@
   background:
     linear-gradient(
       90deg,
-      rgba(8, 28, 64, 0.44) 0%,
-      rgba(8, 28, 64, 0.16) 42%,
-      rgba(8, 28, 64, 0) 70%
+      rgba(6, 26, 58, 0.62) 0%,
+      rgba(6, 26, 58, 0.24) 38%,
+      rgba(6, 26, 58, 0) 64%
     ),
     linear-gradient(
       180deg,
-      rgba(8, 28, 64, 0.12) 0%,
-      rgba(8, 28, 64, 0) 38%,
-      rgba(7, 48, 86, 0.18) 100%
+      rgba(6, 26, 58, 0.16) 0%,
+      rgba(6, 26, 58, 0) 38%,
+      rgba(5, 22, 50, 0.38) 100%
     );
+}
+
+.hero-isometric-scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 12, 26, 0.28);
+  opacity: var(--deep-stage, 0);
+  pointer-events: none;
 }
 
 /* Transisi Siang <-> Malam: matahari & bulan naik/turun dari cakrawala */
@@ -457,7 +467,8 @@
 }
 
 .hero-ship-bob {
-  transform-origin: 920px 510px;
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
   animation: heroShipBob 5.5s ease-in-out infinite;
 }
 
@@ -532,7 +543,8 @@
 }
 
 .hero-officer-check {
-  transform-origin: 126px 84px;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   animation: heroOfficerCheck 4.2s ease-in-out infinite;
 }
 
@@ -542,6 +554,17 @@
 
 .hero-seagulls {
   animation: heroSeagullGlide 16s ease-in-out infinite alternate;
+}
+
+.hero-seagulls path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: heroSeagullFlap 2.4s ease-in-out infinite;
+}
+
+.hero-seagulls path:nth-child(2) {
+  animation-duration: 2.05s;
+  animation-delay: -0.9s;
 }
 
 @keyframes heroIotBlink {
@@ -587,7 +610,7 @@
     transform: rotate(0deg);
   }
   40%, 60% {
-    transform: rotate(3.5deg);
+    transform: rotate(1.8deg);
   }
 }
 
@@ -596,7 +619,7 @@
     transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translate3d(14px, -2px, 0);
+    transform: translate3d(12px, 0, 0);
   }
 }
 
@@ -609,6 +632,24 @@
   }
   100% {
     transform: translate3d(42px, 2px, 0);
+  }
+}
+
+@keyframes heroSeagullFlap {
+  0%, 100% {
+    transform: scale3d(1, 1, 1);
+  }
+  22% {
+    transform: scale3d(0.92, -0.7, 1);
+  }
+  44% {
+    transform: scale3d(1, 0.95, 1);
+  }
+  66% {
+    transform: scale3d(0.93, -0.65, 1);
+  }
+  84% {
+    transform: scale3d(1, 0.35, 1);
   }
 }
 
@@ -625,7 +666,8 @@
   .hero-crate-weigh,
   .hero-officer-check,
   .hero-worker-move,
-  .hero-seagulls {
+  .hero-seagulls,
+  .hero-seagulls path {
     animation: none;
   }
   .hero-celestial-sun,
@@ -691,7 +733,7 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   transition: opacity 0.15s, color 0.15s;
 }
@@ -707,6 +749,28 @@
   padding: 110px 0;
   display: flex;
   align-items: center;
+}
+
+.onboarding-section.flow-section-showcase {
+  min-height: 104svh;
+  padding: 96px 0 40px;
+  align-items: stretch;
+}
+
+.flow-showcase-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: calc(104svh - 136px);
+}
+
+.flow-showcase-intro {
+  max-width: 440px;
+}
+
+.flow-showcase-lead {
+  color: #e2e8f0 !important;
+  font-size: 15px !important;
 }
 
 .onboarding-section h2 {
@@ -827,6 +891,7 @@
 .roles-panel {
   margin-top: 28px;
   padding: 8px 28px;
+  background: rgba(5, 13, 28, 0.62);
 }
 
 .role-row {
@@ -889,7 +954,7 @@
   background: none;
   border: none;
   padding: 6px 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   white-space: nowrap;
 }
 
@@ -930,7 +995,7 @@
   font-size: 16px;
   color: #ffffff;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .faq-item button.faq-btn:focus-visible {
@@ -995,7 +1060,7 @@
   background: none;
   border: none;
   padding: 2px 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   font: inherit;
   color: #cbd5e1;
   cursor: pointer;
@@ -1067,6 +1132,16 @@
     min-height: auto;
     align-items: flex-start;
     padding: 92px 0 48px;
+  }
+
+  .onboarding-section.flow-section-showcase {
+    min-height: auto;
+    padding: 230px 0 48px;
+  }
+
+  .flow-showcase-wrap {
+    min-height: auto;
+    gap: 28px;
   }
   .hero-copy {
     padding: 4px 0;

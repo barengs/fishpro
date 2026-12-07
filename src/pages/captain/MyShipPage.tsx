@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { PageHeader } from "../../components/PageHeader";
-import { StatusChip } from "../../components/StatusChip";
+import { PageHeader } from "../../components/layout";
+import { StatusChip } from "../../components/ui";
 import { Skeleton } from "../../components/ui/Skeleton";
 import { shipsService, type Ship } from "../../services/ships";
 import { authService } from "../../services/auth";
@@ -138,18 +138,18 @@ export function MyShipPage() {
         desc="Spesifikasi dan sisa kuota kapal yang Anda bawa."
       />
 
-      <section className="surface-card border rounded-xl p-8 shadow-xs">
+      <section className="surface-card border rounded-lg p-8 shadow-xs">
         {loading ? (
           <div className="space-y-6">
             <div className="flex items-center justify-between pb-6 border-b border-fco-border-subtle">
               <div className="flex items-center gap-3">
-                <Skeleton className="w-12 h-12 rounded-xl shrink-0" />
+                <Skeleton className="w-12 h-12 rounded-lg shrink-0" />
                 <div className="space-y-2">
                   <Skeleton className="h-6 w-48 rounded" />
                   <Skeleton className="h-3 w-32 rounded" />
                 </div>
               </div>
-              <Skeleton className="h-7 w-20 rounded-full" />
+              <Skeleton className="h-7 w-20 rounded-md" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -162,7 +162,7 @@ export function MyShipPage() {
           </div>
         ) : !ship ? (
           <div className="py-12 flex flex-col items-center justify-center text-center gap-3">
-            <div className="w-14 h-14 rounded-xl bg-fco-blue-light dark:bg-fco-blue/20 flex items-center justify-center text-fco-blue">
+            <div className="w-14 h-14 rounded-lg bg-fco-blue-light dark:bg-fco-blue/20 flex items-center justify-center text-fco-blue">
               <ShipIcon size={28} aria-hidden="true" />
             </div>
             <h2 className="text-lg font-extrabold text-strong m-0">
@@ -177,7 +177,7 @@ export function MyShipPage() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-fco-border-subtle">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-fco-blue text-white flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-lg bg-fco-blue text-white flex items-center justify-center shrink-0">
                   <ShipIcon size={24} aria-hidden="true" />
                 </div>
                 <div>
