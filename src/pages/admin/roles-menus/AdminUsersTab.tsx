@@ -58,21 +58,10 @@ export function AdminUsersTab() {
     type: UserRegisterType,
     adminForm: RegisterAdminPayload,
     regulatorForm: RegisterRegulatorPayload,
+    roleLabel?: string,
   ) => {
     try {
-      if (type === "staff") {
-        if (!adminForm.username.trim() || !adminForm.password) return;
-        await adminUsersService.registerAdmin(adminForm);
-        setToastMsg(
-          `Akun Staf Lapangan "${adminForm.username}" berhasil didaftarkan.`,
-        );
-      } else if (type === "superadmin") {
-        if (!adminForm.username.trim() || !adminForm.password) return;
-        await adminUsersService.registerAdmin(adminForm);
-        setToastMsg(
-          `Akun Super Admin "${adminForm.username}" berhasil didaftarkan.`,
-        );
-      } else {
+      if (type === "regulator") {
         if (
           !regulatorForm.username.trim() ||
           !regulatorForm.email ||
@@ -82,6 +71,14 @@ export function AdminUsersTab() {
         await adminUsersService.registerRegulator(regulatorForm);
         setToastMsg(
           `Pengawas/Regulator "${regulatorForm.full_name}" berhasil didaftarkan.`,
+        );
+      } else {
+        if (!adminForm.username.trim() || !adminForm.password) return;
+        await adminUsersService.registerAdmin(adminForm);
+        const resolvedLabel =
+          roleLabel || (type === "superadmin" ? "Super Admin" : "Staf Lapangan");
+        setToastMsg(
+          `Akun ${resolvedLabel} "${adminForm.username}" berhasil didaftarkan.`,
         );
       }
       setTimeout(() => setToastMsg(null), 3000);
