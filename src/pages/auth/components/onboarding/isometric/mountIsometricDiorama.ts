@@ -167,7 +167,7 @@ export function mountIsometricDiorama(
   const camera = new THREE.PerspectiveCamera(resolveFov(initAspect), initAspect, 0.5, 180);
 
   // Materials + Undulating 3D Ocean Surface Mesh
-  const reg = createMaterialRegistry();
+  const reg = createMaterialRegistry(initialDark);
 
   const oceanSize = 180;
   const oceanSegs = isMobile ? 28 : 44;
@@ -231,32 +231,20 @@ export function mountIsometricDiorama(
   fillLight.position.set(16, 12, 18);
   scene.add(fillLight);
 
-  // Build initial Hero hubs immediately; lazy-build Harbor & Lighthouse on scroll/idle
-  const heroEnvironment =
-    cameraMode === "onboarding" ? buildHeroEnvironment(reg) : null;
-  const seaRoutePath =
-    cameraMode === "onboarding"
-      ? buildSeaRoutePath(reg, HARBOR_HUB_ORIGIN, LIGHTHOUSE_HUB_ORIGIN)
-      : null;
-  const heroShip = buildHeroShipDiorama(reg);
-  const registrationDesk =
-    cameraMode === "authPanel" ? buildRegistrationDeskDiorama(reg) : null;
-  if (heroEnvironment) scene.add(heroEnvironment.group);
-  if (seaRoutePath) scene.add(seaRoutePath.group);
-  scene.add(heroShip.group);
-  if (registrationDesk) scene.add(registrationDesk.group);
-
-  // Apply anime/manga cel-shading & dark ink border outlines to initial 3D models
-  applyAnimeCelStyle(
-    [
-      heroShip.group,
-      ...(registrationDesk ? [registrationDesk.group] : []),
-    ],
-    reg,
-  );
-
+  // Lazy-built scene hubs to keep each startup frame under 50ms (low TBT)
+  let heroEnvironment: ReturnType<typeof buildHeroEnvironment> | null = null;
+  let seaRoutePath: ReturnType<typeof buildSeaRoutePath> | null = null;
+  let heroShip: ReturnType<typeof buildHeroShipDiorama> | null = null;
+  let registrationDesk: ReturnType<typeof buildRegistrationDeskDiorama> | null = null;
   let portHarbor: ReturnType<typeof buildPortHarborDiorama> | null = null;
   let lighthouse: ReturnType<typeof buildLighthouseDiorama> | null = null;
+
+  const ensureSeaRoutePath = () => {
+    if (seaRoutePath || cameraMode !== "onboarding") return seaRoutePath;
+    seaRoutePath = buildSeaRoutePath(reg, HARBOR_HUB_ORIGIN, LIGHTHOUSE_HUB_ORIGIN);
+    scene.add(seaRoutePath.group);
+    return seaRoutePath;
+  };
 
   const ensurePortHarbor = () => {
     if (portHarbor || cameraMode === "authPanel") return portHarbor;
@@ -277,10 +265,6 @@ export function mountIsometricDiorama(
     lighthouse.setNightAmount(currentNight);
     return lighthouse;
   };
-
-  if (cameraMode === "authPanel" && initialAuthView === "lupa") {
-    ensureLighthouse();
-  }
 
   let targetNight = initialDark ? 1 : 0;
   let currentNight = targetNight;
@@ -559,7 +543,10 @@ export function mountIsometricDiorama(
 
     // Phase A (Hero -> #alur): Sail directly from open sea into harbor outer-pier berth
     // Phase B (#peran): Sail from harbor berth along the 3D dotted sea map across the 3 role waypoints
-    if (cameraMode === "onboarding") {
+    if (cameraMode === "onboarding" && heroShip) {
+      if (currentLighthouseWeight > 0.02 || targetLighthouseWeight > 0.02 || currentRouteWeight > 0.005) {
+        ensureSeaRoutePath();
+      }
       if (currentRouteWeight <= 0.005 || !seaRoutePath) {
         const sailT = THREE.MathUtils.smoothstep(currentHarborWeight, 0.02, 0.96);
         const invT = 1 - sailT;
@@ -649,7 +636,7 @@ export function mountIsometricDiorama(
         currentNight,
         Math.max(0, 1 - currentHarborWeight * 1.4),
       );
-      heroShip.update(elapsed);
+      heroShip?.update(elapsed);
       registrationDesk?.update(elapsed);
     }
 
@@ -692,23 +679,15 @@ export function mountIsometricDiorama(
     }
 
     renderer.render(scene, camera);
-    const onVisibilityChange = () => {
-    if (disposed) return;
-    if (document.hidden) {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    } else if (!rafId) {
+    if (!document.hidden) {
       rafId = window.requestAnimationFrame(renderFrame);
+    } else {
+      rafId = 0;
     }
   };
-  document.addEventListener("visibilitychange", onVisibilityChange);
 
-  if (!document.hidden) {
-    rafId = window.requestAnimationFrame(renderFrame);
-  }
-  };
+  let bootRafId = 0;
+  let bootComplete = false;
 
   const onVisibilityChange = () => {
     if (disposed) return;
@@ -717,15 +696,41 @@ export function mountIsometricDiorama(
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
-    } else if (!rafId) {
+    } else if (bootComplete && !rafId) {
       rafId = window.requestAnimationFrame(renderFrame);
     }
   };
   document.addEventListener("visibilitychange", onVisibilityChange);
 
-  if (!document.hidden) {
-    rafId = window.requestAnimationFrame(renderFrame);
-  }
+  // Yield across rAF micro-stages so scene construction never creates a >50ms long task
+  bootRafId = window.requestAnimationFrame(() => {
+    if (disposed) return;
+    if (cameraMode === "onboarding") {
+      heroEnvironment = buildHeroEnvironment(reg);
+      scene.add(heroEnvironment.group);
+    } else {
+      registrationDesk = buildRegistrationDeskDiorama(reg);
+      scene.add(registrationDesk.group);
+      applyAnimeCelStyle([registrationDesk.group], reg);
+      if (initialAuthView === "lupa") ensureLighthouse();
+    }
+
+    bootRafId = window.requestAnimationFrame(() => {
+      if (disposed) return;
+      heroShip = buildHeroShipDiorama(reg);
+      scene.add(heroShip.group);
+      applyAnimeCelStyle([heroShip.group], reg);
+      applyDioramaTheme(reg, currentNight >= 0.5);
+
+      bootRafId = window.requestAnimationFrame(() => {
+        if (disposed) return;
+        bootComplete = true;
+        if (!document.hidden) {
+          rafId = window.requestAnimationFrame(renderFrame);
+        }
+      });
+    });
+  });
 
   return {
     setThemeMode(isDark: boolean) {
@@ -763,6 +768,7 @@ export function mountIsometricDiorama(
     dispose() {
       disposed = true;
       if (hdrTimer) window.clearTimeout(hdrTimer);
+      if (bootRafId) window.cancelAnimationFrame(bootRafId);
       if (rafId) window.cancelAnimationFrame(rafId);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       canvas.removeEventListener("webglcontextlost", handleContextLost);

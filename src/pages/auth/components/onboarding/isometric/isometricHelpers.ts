@@ -37,36 +37,75 @@ export function sampleOceanWaveHeight(wx: number, wz: number, elapsed: number): 
   return swell1 + swell2 + ripple;
 }
 
-export function createMaterialRegistry(): ThemeReactiveMaterials {
-  const oceanGridDayTex = createOceanSurfaceTexture(false);
-  oceanGridDayTex.repeat.set(16, 16);
-  const oceanGridNightTex = createOceanSurfaceTexture(true);
-  oceanGridNightTex.repeat.set(16, 16);
+export function createMaterialRegistry(initialDark = false): ThemeReactiveMaterials {
+  let _oceanGridDayTex: THREE.CanvasTexture | null = null;
+  let _oceanGridNightTex: THREE.CanvasTexture | null = null;
+  let _concreteDayTex: THREE.CanvasTexture | null = null;
+  let _concreteNightTex: THREE.CanvasTexture | null = null;
 
-  const concreteDayTex = createGridTexture(
-    "#94a3b8",
-    "rgba(71, 85, 105, 0.36)",
-    "rgba(100, 116, 139, 0.20)",
-  );
-  concreteDayTex.repeat.set(16, 16);
-  const concreteNightTex = createGridTexture(
-    "#1e293b",
-    "rgba(51, 65, 85, 0.45)",
-    "rgba(30, 41, 59, 0.25)",
-  );
-  concreteNightTex.repeat.set(16, 16);
+  const disposables: ThemeReactiveMaterials["disposables"] = {
+    geometries: [],
+    materials: [],
+    textures: [],
+  };
+
+  const getOceanGridDayTex = () => {
+    if (!_oceanGridDayTex) {
+      _oceanGridDayTex = createOceanSurfaceTexture(false);
+      _oceanGridDayTex.repeat.set(16, 16);
+      disposables.textures.push(_oceanGridDayTex);
+    }
+    return _oceanGridDayTex;
+  };
+
+  const getOceanGridNightTex = () => {
+    if (!_oceanGridNightTex) {
+      _oceanGridNightTex = createOceanSurfaceTexture(true);
+      _oceanGridNightTex.repeat.set(16, 16);
+      disposables.textures.push(_oceanGridNightTex);
+    }
+    return _oceanGridNightTex;
+  };
+
+  const getConcreteDayTex = () => {
+    if (!_concreteDayTex) {
+      _concreteDayTex = createGridTexture(
+        "#94a3b8",
+        "rgba(71, 85, 105, 0.36)",
+        "rgba(100, 116, 139, 0.20)",
+      );
+      _concreteDayTex.repeat.set(16, 16);
+      disposables.textures.push(_concreteDayTex);
+    }
+    return _concreteDayTex;
+  };
+
+  const getConcreteNightTex = () => {
+    if (!_concreteNightTex) {
+      _concreteNightTex = createGridTexture(
+        "#1e293b",
+        "rgba(51, 65, 85, 0.45)",
+        "rgba(30, 41, 59, 0.25)",
+      );
+      _concreteNightTex.repeat.set(16, 16);
+      disposables.textures.push(_concreteNightTex);
+    }
+    return _concreteNightTex;
+  };
 
   const oceanBumpTex = createOceanBumpTexture();
+  disposables.textures.push(oceanBumpTex);
 
   const oceanMat = new THREE.MeshStandardMaterial({
     color: "#ffffff",
-    map: oceanGridDayTex,
+    map: initialDark ? getOceanGridNightTex() : getOceanGridDayTex(),
     bumpMap: oceanBumpTex,
     bumpScale: 0.14,
     roughness: 0.16,
     metalness: 0.22,
     envMapIntensity: 1.15,
   });
+  disposables.materials.push(oceanMat);
 
   return {
     concreteMats: [],
@@ -78,16 +117,20 @@ export function createMaterialRegistry(): ThemeReactiveMaterials {
     headlightMats: [],
     skylightMats: [],
     oceanMat,
-    oceanGridDayTex,
-    oceanGridNightTex,
-    concreteDayTex,
-    concreteNightTex,
-    labelPlanes: [],
-    disposables: {
-      geometries: [],
-      materials: [oceanMat],
-      textures: [oceanGridDayTex, oceanGridNightTex, oceanBumpTex, concreteDayTex, concreteNightTex],
+    get oceanGridDayTex() {
+      return getOceanGridDayTex();
     },
+    get oceanGridNightTex() {
+      return getOceanGridNightTex();
+    },
+    get concreteDayTex() {
+      return getConcreteDayTex();
+    },
+    get concreteNightTex() {
+      return getConcreteNightTex();
+    },
+    labelPlanes: [],
+    disposables,
   };
 }
 

@@ -42,13 +42,11 @@ function LenisScrollManager() {
       });
     };
 
-    const timer = window.setTimeout(startLenis, 1200);
     window.addEventListener("wheel", startLenis, { once: true, passive: true });
     window.addEventListener("touchstart", startLenis, { once: true, passive: true });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
       window.removeEventListener("wheel", startLenis);
       window.removeEventListener("touchstart", startLenis);
       cleanupFn?.();

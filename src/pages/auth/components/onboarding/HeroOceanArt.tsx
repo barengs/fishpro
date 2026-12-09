@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../../../components/theme/useTheme";
+import { HeroAnimePosterSvg } from "./isometric/HeroAnimePosterSvg";
 import { IsometricFallbackSvg } from "./isometric/IsometricFallbackSvg";
 import { hasWebGLContext } from "./isometric/hasWebGLContext";
 import type { IsometricDioramaHandle } from "./isometric/mountIsometricDiorama";
@@ -20,7 +21,8 @@ export function HeroOceanArt() {
   const isDarkRef = useRef<boolean>(isDark);
   const stagesRef = useRef({ route: 0, harbor: 0, flow: 0, lighthouse: 0, faq: 0 });
 
-  const [webglReady, setWebglReady] = useState<boolean>(() => hasWebGLContext());
+  const [webglReady, setWebglReady] = useState<boolean>(true);
+  const [sceneMounted, setSceneMounted] = useState<boolean>(false);
   const [stageState, setStageState] = useState<{
     harbor: number;
     lighthouse: number;
@@ -44,6 +46,7 @@ export function HeroOceanArt() {
     let cancelled = false;
     let instance: IsometricDioramaHandle | undefined;
     let timerId = 0;
+    let revealRaf = 0;
     let loaded = false;
 
     const mountScene = (
@@ -60,11 +63,23 @@ export function HeroOceanArt() {
         stagesRef.current.route,
         stagesRef.current.flow,
       );
+      // Reveal canvas smoothly once yielded 3D boot draws its first frame
+      revealRaf = window.requestAnimationFrame(() => {
+        revealRaf = window.requestAnimationFrame(() => {
+          revealRaf = window.requestAnimationFrame(() => {
+            if (!cancelled) setSceneMounted(true);
+          });
+        });
+      });
     };
 
     const loadDiorama = () => {
       if (cancelled || loaded) return;
       loaded = true;
+      if (!hasWebGLContext()) {
+        setWebglReady(false);
+        return;
+      }
       import("./isometric/mountIsometricDiorama")
         .then(({ mountIsometricDiorama }) => {
           mountScene(mountIsometricDiorama);
@@ -76,21 +91,26 @@ export function HeroOceanArt() {
         });
     };
 
-    // Wait a deterministic 1500ms after window.load (or load immediately on user interaction)
-    // so Hero FCP/LCP & TBT stay consistently fast and never race with early idle callbacks
-    const scheduleLoad = () => {
-      if (cancelled || loaded) return;
-      timerId = window.setTimeout(loadDiorama, 1500);
+    // Progressive 3D Loading:
+    // - Desktop (> 920px): auto-load full 3D WebGL right after window.load
+    // - Mobile (<= 920px): show instant anime SVG poster, upgrade to full 3D on first interaction
+    const isMobileViewport = window.innerWidth <= 920;
+    const scheduleDesktopLoad = () => {
+      if (cancelled || loaded || isMobileViewport) return;
+      timerId = window.setTimeout(loadDiorama, 300);
     };
 
-    if (document.readyState === "complete") {
-      scheduleLoad();
-    } else {
-      window.addEventListener("load", scheduleLoad, { once: true });
+    if (!isMobileViewport) {
+      if (document.readyState === "complete") {
+        scheduleDesktopLoad();
+      } else {
+        window.addEventListener("load", scheduleDesktopLoad, { once: true });
+      }
     }
     window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
     window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
     window.addEventListener("touchstart", loadDiorama, { once: true, passive: true });
+    window.addEventListener("keydown", loadDiorama, { once: true, passive: true });
 
     const onHmr = (ev: Event) => {
       const mountFn = (ev as CustomEvent).detail;
@@ -109,11 +129,13 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", scheduleLoad);
+      window.removeEventListener("load", scheduleDesktopLoad);
       window.removeEventListener("scroll", loadDiorama);
       window.removeEventListener("pointerdown", loadDiorama);
       window.removeEventListener("touchstart", loadDiorama);
+      window.removeEventListener("keydown", loadDiorama);
       if (timerId) window.clearTimeout(timerId);
+      if (revealRaf) window.cancelAnimationFrame(revealRaf);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {
         window.removeEventListener("fishpro:diorama-hmr", onHmr);
@@ -199,7 +221,13 @@ export function HeroOceanArt() {
       aria-hidden="true"
     >
       {webglReady ? (
-        <canvas ref={canvasRef} className="hero-isometric-canvas" />
+        <>
+          {!sceneMounted && <HeroAnimePosterSvg isDark={isDark} />}
+          <canvas
+            ref={canvasRef}
+            className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
+          />
+        </>
       ) : (
         <IsometricFallbackSvg
           isDark={isDark}

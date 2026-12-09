@@ -335,6 +335,25 @@
   position: fixed;
 }
 
+.hero-art-backdrop.is-day {
+  background: linear-gradient(
+    180deg,
+    #5cc4d6 0%,
+    #5cc4d6 48%,
+    #1b8aa3 55%,
+    #146c85 100%
+  );
+}
+
+.hero-art-backdrop.is-night {
+  background: linear-gradient(
+    180deg,
+    #040d1d 0%,
+    #081b38 52%,
+    #051126 100%
+  );
+}
+
 .hero-underwater-layer {
   position: absolute;
   inset: 0;
@@ -367,11 +386,29 @@
   transform: translate3d(0, calc((1 - var(--scroll-dive, 0)) * 90px), 0);
 }
 
+.hero-anime-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .hero-art-svg,
 .hero-isometric-canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.hero-isometric-canvas {
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.hero-isometric-canvas.is-ready {
+  opacity: 1;
 }
 
 .hero-art-scrim {
