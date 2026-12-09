@@ -240,15 +240,6 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
   box(0.2, 0.15, 0.15, 0.2, 2.2, 0, mRust, cab);
   box(0.14, 0.12, 0.12, 0.55, 1.95, 0, mRust, cab);
 
-  const antennaPairs: Array<[[number, number, number], [number, number, number]]> = [
-    [[0.15, 1.27, 0.3], [0.2, 4.2, 0.3]],
-    [[-1.4, 1.27, 0.5], [-1.45, 3.7, 0.5]],
-    [[-0.2, 1.27, -0.5], [-0.95, 3.4, -0.5]],
-    [[0.6, 1.27, -0.4], [0.9, 2.9, -0.4]],
-    [[0.45, 1.27, 0], [0.55, 4.0, 0]],
-  ];
-  antennaPairs.forEach((a) => rod(a[0], a[1], 0.014, mRig, cab));
-
   /* ---------- Aft Roof Ladder ---------- */
   {
     const lo = new V3(-2.5, deckY(0.25), 0.45);

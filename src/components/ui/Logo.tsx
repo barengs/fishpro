@@ -1,4 +1,4 @@
-import { Waves } from "lucide-react";
+import { FishProMark } from "./FishProMark";
 
 interface LogoProps {
   size?: number;
@@ -10,17 +10,10 @@ export function Logo({ size = 36, variant = "light" }: LogoProps) {
   return (
     <div className="flex items-center gap-2.5">
       <div
-        className={`flex items-center justify-center rounded-md shrink-0 ${
-          isDark ? "bg-white" : "bg-fco-blue"
-        }`}
+        className="flex items-center justify-center rounded-md shrink-0 bg-white border border-slate-200/80 shadow-xs"
         style={{ width: `${size}px`, height: `${size}px` }}
       >
-        <Waves
-          size={Math.round(size * 0.55)}
-          color={isDark ? "#0F2A63" : "#FFFFFF"}
-          strokeWidth={2}
-          aria-hidden="true"
-        />
+        <FishProMark size={Math.round(size * 0.88)} tone="brand" />
       </div>
       <span
         className={`font-extrabold text-xl tracking-tight ${

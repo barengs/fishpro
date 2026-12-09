@@ -4,7 +4,6 @@ import { usePageTransition } from "../../../../components/layout/usePageTransiti
 const ROLE_ITEMS = [
   {
     id: "nahkoda",
-    tag: "Titik 1 • Nahkoda",
     title: "Nahkoda",
     subtitle: "Nahkoda & awak kapal",
     cta: "Masuk sebagai nahkoda",
@@ -16,7 +15,6 @@ const ROLE_ITEMS = [
   },
   {
     id: "pemilik",
-    tag: "Titik 2 • Pemilik Kapal",
     title: "Pemilik Kapal",
     subtitle: "Pengusaha & pengelola armada",
     cta: "Masuk sebagai pemilik kapal",
@@ -28,7 +26,6 @@ const ROLE_ITEMS = [
   },
   {
     id: "pengawas",
-    tag: "Titik 3 • Pengawas Perikanan",
     title: "Pengawas Perikanan",
     subtitle: "Syahbandar & petugas pelabuhan",
     cta: "Masuk sebagai pengawas",
@@ -137,7 +134,6 @@ export function RolesSection() {
                 className={`glass-panel role-pin-card ${isActive ? "is-active" : ""}`}
                 aria-hidden={!isActive}
               >
-                <div className="roles-dock-tag">{role.tag}</div>
                 <h3>{role.title}</h3>
                 <small>{role.subtitle}</small>
                 <ul className="role-pin-bullets">
