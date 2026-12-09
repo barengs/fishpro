@@ -4,6 +4,7 @@ import type {
   AdminUser,
   RegisterAdminPayload,
   RegisterRegulatorPayload,
+  UpdateAdminUserPayload,
 } from "./types";
 
 export interface PendingAccountItem {
@@ -19,11 +20,22 @@ export interface PendingAccountItem {
 
 export const adminUsersService = {
   /**
-   * GET /api/admin/admin-users/ - Daftar semua pengguna admin
+   * GET /api/admin/admin-users/ - Daftar pengguna sistem (superadmin, admin/staf, regulator)
    */
-  async getAll(search?: string): Promise<AdminUser[]> {
-    const url = search
-      ? `${API_ENDPOINTS.ADMIN.ADMIN_USERS}?search=${encodeURIComponent(search)}`
+  async getAll(
+    search?: string,
+    role?: "superadmin" | "admin" | "regulator",
+  ): Promise<AdminUser[]> {
+    const params = new URLSearchParams();
+    if (search && search.trim()) {
+      params.set("search", search.trim());
+    }
+    if (role) {
+      params.set("role", role);
+    }
+    const qs = params.toString();
+    const url = qs
+      ? `${API_ENDPOINTS.ADMIN.ADMIN_USERS}?${qs}`
       : API_ENDPOINTS.ADMIN.ADMIN_USERS;
     const data = await apiClient<PaginatedResponse<AdminUser> | AdminUser[]>(
       url,
@@ -85,6 +97,28 @@ export const adminUsersService = {
     return apiClient(`${API_ENDPOINTS.ADMIN.ADMIN_USERS}${id}/set-active/`, {
       method: "POST",
       body: JSON.stringify({ is_active: isActive, reason }),
+    });
+  },
+
+  /**
+   * PATCH /api/admin/admin-users/{id}/ - Perbarui profil/status akun petugas
+   */
+  async update(
+    id: number,
+    payload: UpdateAdminUserPayload,
+  ): Promise<AdminUser> {
+    return apiClient<AdminUser>(`${API_ENDPOINTS.ADMIN.ADMIN_USERS}${id}/`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  /**
+   * DELETE /api/admin/admin-users/{id}/ - Hapus akun petugas (khusus Super Admin)
+   */
+  async delete(id: number): Promise<void> {
+    await apiClient<void>(`${API_ENDPOINTS.ADMIN.ADMIN_USERS}${id}/`, {
+      method: "DELETE",
     });
   },
 };

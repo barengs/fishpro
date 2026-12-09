@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { usePageTransition } from "../../../../components/layout";
+import { usePageTransition } from "../../../../components/layout/usePageTransition";
 import { useTheme } from "../../../../components/theme/useTheme";
+import { FishProMark } from "../../../../components/ui/FishProMark";
 
 export function OnboardingHeader() {
   const { navigateWithTransition } = usePageTransition();
@@ -49,17 +50,7 @@ export function OnboardingHeader() {
         <div className="onboarding-wrap onboarding-bar">
           <Link to="/" className="onboarding-logo" onClick={() => setMobileMenuOpen(false)}>
             <i>
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M3 7c3-3 6 3 9 0s6-3 9 0M3 12c3-3 6 3 9 0s6-3 9 0M3 17c3-3 6 3 9 0s6-3 9 0" />
-              </svg>
+              <FishProMark size={30} tone="brand" />
             </i>
             FishPro
           </Link>
@@ -210,17 +201,7 @@ export function OnboardingHeader() {
         <div className="mobile-drawer-header">
           <div className="onboarding-logo">
             <i>
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#fff"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M3 7c3-3 6 3 9 0s6-3 9 0M3 12c3-3 6 3 9 0s6-3 9 0M3 17c3-3 6 3 9 0s6-3 9 0" />
-              </svg>
+              <FishProMark size={30} tone="brand" />
             </i>
             FishPro
           </div>

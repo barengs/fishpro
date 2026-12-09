@@ -14,6 +14,7 @@ import type {
   ProfileResponse,
   ChangePasswordPayload,
 } from "./types";
+import { checkMenuAccess } from "../../pages/rbac/rbacRegistry";
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
@@ -77,6 +78,7 @@ export const authService = {
           username: data.username,
           role: detectedRole,
           roles: data.roles || [detectedRole],
+          is_superuser: Boolean(data.is_superuser || detectedRole === "superadmin"),
           profile: syncedProfile,
           menus: data.menus || [],
         }),
@@ -224,7 +226,15 @@ export const authService = {
       };
       localStorage.setItem(
         "user",
-        JSON.stringify({ ...stored, profile: normalizedProfile }),
+        JSON.stringify({
+          ...stored,
+          ...(res.roles !== undefined ? { roles: res.roles } : {}),
+          ...(res.is_superuser !== undefined
+            ? { is_superuser: Boolean(res.is_superuser) }
+            : {}),
+          ...(res.menus !== undefined ? { menus: res.menus } : {}),
+          profile: normalizedProfile,
+        }),
       );
       window.dispatchEvent(new Event("fishpro:user-updated"));
     }
@@ -260,7 +270,15 @@ export const authService = {
       };
       localStorage.setItem(
         "user",
-        JSON.stringify({ ...stored, profile: normalizedProfile }),
+        JSON.stringify({
+          ...stored,
+          ...(res.roles !== undefined ? { roles: res.roles } : {}),
+          ...(res.is_superuser !== undefined
+            ? { is_superuser: Boolean(res.is_superuser) }
+            : {}),
+          ...(res.menus !== undefined ? { menus: res.menus } : {}),
+          profile: normalizedProfile,
+        }),
       );
       window.dispatchEvent(new Event("fishpro:user-updated"));
     }
@@ -435,20 +453,20 @@ export const authService = {
     return Boolean(this.getToken());
   },
 
+  subscribeUserChange(listener: () => void): () => void {
+    return authService.subscribeAutoLockMinutes(listener);
+  },
+
+  getUserMenusSnapshot(): string {
+    return localStorage.getItem("user") || "";
+  },
+
   getUserMenus(): import("./types").UserPermittedMenu[] {
     return this.getStoredUser()?.menus || [];
   },
 
   hasMenuPermission(urlPath: string): boolean {
-    if (this.isSuperAdmin()) return true;
-    const menus = this.getUserMenus();
-    if (!menus || menus.length === 0) return true;
-    return menus.some((m) => {
-      if (m.can_view === false) return false;
-      const cleanMenuUrl = (m.url || "").replace(/\/+$/, "");
-      const cleanPath = urlPath.replace(/\/+$/, "");
-      return cleanPath === cleanMenuUrl || cleanPath.startsWith(cleanMenuUrl + "/");
-    });
+    return checkMenuAccess(urlPath, this.getUserMenus(), this.isSuperAdmin());
   },
 
   getDashboardUrl(): string {

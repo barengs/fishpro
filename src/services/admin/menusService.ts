@@ -63,6 +63,21 @@ export const menusService = {
       method: "DELETE",
     });
   },
+
+  /**
+   * POST /api/admin/menus/sync-defaults/ - Sinkronkan katalog menu & gabungkan duplikat
+   */
+  async syncDefaults(): Promise<{
+    message: string;
+    merged_duplicates?: number;
+    created_menus?: number;
+    created_roles?: number;
+  }> {
+    return apiClient(`${API_ENDPOINTS.ADMIN.MENUS}sync-defaults/`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+  },
 };
 
 export const roleMenusService = {

@@ -158,6 +158,7 @@ export function animatePortHarborDiorama(
   elapsed: number,
   structures: PortHarborStructuresResult,
   crew: PortHarborCranesAndCrewRefs,
+  flowStage?: number,
 ) {
   const { vessel1, vessel2, radarPivot, weighedFishCrate, materials } = structures;
   const { iotScreenMat } = materials;
@@ -185,6 +186,132 @@ export function animatePortHarborDiorama(
   vessel2.rotation.x = Math.sin(elapsed * 1.05 + 0.7) * 0.018;
 
   radarPivot.rotation.y = elapsed * 0.95;
+
+  // Scroll-driven 3-stage port staff simulation matching #alur cards 1, 2, 3
+  if (flowStage !== undefined) {
+    const p = THREE.MathUtils.clamp(flowStage, 0, 1);
+
+    // Gentle idle motion for Crane 2 throughout
+    crane2Swing.rotation.y = 0.72 + Math.sin(elapsed * 0.55) * 0.65;
+    const hoist2 = 0.78 + Math.cos(elapsed * 1.1) * 0.2;
+    crane2Cable.scale.y = hoist2;
+    crane2Cable.position.y = -0.45 * hoist2;
+    crane2Basket.position.y = -hoist2 - 0.16;
+
+    if (p < 0.34) {
+      // STAGE 1: Timbang saat bongkar muat
+      const s1 = p / 0.34;
+
+      // Crane 1 swings catch from vessel onto jetty in first 35% of Stage 1
+      const craneT = Math.min(1, s1 / 0.35);
+      crane1Swing.rotation.y = THREE.MathUtils.lerp(0.0, 2.25, craneT);
+      const hoistLift = 0.85 + Math.sin(craneT * Math.PI) * 0.35;
+      crane1Cable.scale.y = hoistLift;
+      crane1Cable.position.y = -0.5 * hoistLift;
+      crane1Basket.position.y = -hoistLift - 0.18;
+
+      if (s1 < 0.35) {
+        carrierWorker.position.set(-7.25, QUAY_TOP_Y, -0.35);
+        carrierWorker.rotation.y = -Math.PI * 0.5;
+        carrierWorker.rotation.x = Math.sin(craneT * Math.PI) * 0.16;
+        animateCrewStride(carrierWorker, 0);
+        carriedCrate.visible = s1 > 0.22;
+        weighedFishCrate.visible = false;
+        iotScreenMat.emissiveIntensity = 0.42;
+        structures.setIotWeight(0, false);
+      } else if (s1 < 0.82) {
+        const walkT = (s1 - 0.35) / 0.47;
+        const xPos = THREE.MathUtils.lerp(-7.25, -5.25, walkT);
+        const zPos = THREE.MathUtils.lerp(-0.35, -0.46, walkT);
+        const stepBounce = Math.abs(Math.sin(walkT * Math.PI * 5)) * 0.05;
+        carrierWorker.position.set(xPos, QUAY_TOP_Y + stepBounce, zPos);
+        carrierWorker.rotation.y = Math.PI * 0.5;
+        carrierWorker.rotation.x = 0.06;
+        animateCrewStride(carrierWorker, Math.sin(walkT * Math.PI * 5) * 0.48);
+        carriedCrate.visible = true;
+        weighedFishCrate.visible = false;
+        iotScreenMat.emissiveIntensity = 0.48;
+        structures.setIotWeight(0, false);
+      } else {
+        const weighRamp = Math.min(1, (s1 - 0.82) / 0.16);
+        carrierWorker.position.set(-5.25, QUAY_TOP_Y, -0.46);
+        carrierWorker.rotation.y = Math.PI * 0.5;
+        carrierWorker.rotation.x = 0;
+        animateCrewStride(carrierWorker, 0);
+        carriedCrate.visible = false;
+        weighedFishCrate.visible = true;
+        weighedFishCrate.position.y = 0.27;
+        iotScreenMat.emissiveIntensity = 0.92;
+        structures.setIotWeight(38.2 * weighRamp, weighRamp >= 0.99);
+      }
+
+      // Officer waits by IoT scale inspecting reading
+      officer.position.set(-3.35, QUAY_TOP_Y, -0.35);
+      officer.rotation.y = -Math.PI * 0.48;
+      officer.rotation.z = s1 >= 0.82 ? Math.sin(elapsed * 3) * 0.06 : 0;
+      animateCrewStride(officer, 0);
+
+      // South carrier waits by Crane 2
+      southCarrier.position.set(0.15, QUAY_TOP_Y, 1.55);
+      southCarrier.rotation.y = Math.atan2(-3.3, -1.1);
+      animateCrewStride(southCarrier, 0);
+      southCarriedCrate.visible = true;
+    } else if (p < 0.68) {
+      // STAGE 2: Kuota dan PNBP dihitung
+      const s2 = (p - 0.34) / 0.34;
+      crane1Swing.rotation.y = 2.25;
+      carriedCrate.visible = false;
+      weighedFishCrate.visible = true;
+      weighedFishCrate.position.y = 0.27;
+      carrierWorker.position.set(-5.25, QUAY_TOP_Y, -0.46);
+      carrierWorker.rotation.y = Math.PI * 0.5;
+      animateCrewStride(carrierWorker, 0);
+
+      iotScreenMat.emissiveIntensity = 0.8 + Math.sin(elapsed * 4.5) * 0.25;
+      structures.setIotWeight(38.2, true);
+
+      // Officer walks from IoT scale (-3.35, -0.35) to TPI office (-1.9, -1.05) to process quota & PNBP
+      const offWalk = Math.min(1, s2 / 0.72);
+      const ox = THREE.MathUtils.lerp(-3.35, -1.9, offWalk);
+      const oz = THREE.MathUtils.lerp(-0.35, -1.05, offWalk);
+      const obounce = offWalk < 1 ? Math.abs(Math.sin(offWalk * Math.PI * 4)) * 0.045 : 0;
+      officer.position.set(ox, QUAY_TOP_Y + obounce, oz);
+      officer.rotation.y = offWalk < 1 ? Math.atan2(1.45, -0.7) : -Math.PI * 0.25;
+      animateCrewStride(officer, offWalk < 1 ? Math.sin(offWalk * Math.PI * 4) * 0.42 : 0);
+
+      // South carrier brings crate from Boat 2 toward scale queue
+      const sx = THREE.MathUtils.lerp(0.15, -3.15, s2);
+      const sz = THREE.MathUtils.lerp(1.55, 0.45, s2);
+      const sbounce = Math.abs(Math.sin(s2 * Math.PI * 5)) * 0.045;
+      southCarrier.position.set(sx, QUAY_TOP_Y + sbounce, sz);
+      southCarrier.rotation.y = Math.atan2(-3.3, -1.1);
+      animateCrewStride(southCarrier, Math.sin(s2 * Math.PI * 5) * 0.42);
+      southCarriedCrate.visible = true;
+    } else {
+      // STAGE 3: Data tidak bisa diubah (Verifikasi akhir di TPI)
+      crane1Swing.rotation.y = 2.25;
+      carriedCrate.visible = false;
+      weighedFishCrate.visible = true;
+      weighedFishCrate.position.y = 0.27;
+      carrierWorker.position.set(-5.25, QUAY_TOP_Y, -0.46);
+      carrierWorker.rotation.y = Math.PI * 0.5;
+      animateCrewStride(carrierWorker, 0);
+
+      officer.position.set(-1.9, QUAY_TOP_Y, -1.05);
+      officer.rotation.y = -Math.PI * 0.25;
+      officer.rotation.z = Math.sin(elapsed * 2.5) * 0.05;
+      animateCrewStride(officer, 0);
+
+      southCarrier.position.set(-3.15, QUAY_TOP_Y, 0.45);
+      southCarrier.rotation.y = -Math.PI * 0.65;
+      animateCrewStride(southCarrier, 0);
+      southCarriedCrate.visible = true;
+
+      iotScreenMat.emissiveIntensity = 1.0;
+      structures.setIotWeight(38.2, true);
+    }
+    return;
+  }
 
   // Cycle: 0..0.22 crane drops catch on jetty -> 0.22..0.56 walk to IoT scale -> 0.56..0.86 weigh on scale -> return
   const cycle = (elapsed * 0.125) % 1;
@@ -214,6 +341,7 @@ export function animatePortHarborDiorama(
     carriedCrate.visible = cycle > 0.12;
     weighedFishCrate.visible = false;
     iotScreenMat.emissiveIntensity = 0.42;
+    structures.setIotWeight(0, false);
     officer.rotation.z = 0;
   } else if (cycle < 0.56) {
     const walkT = (cycle - 0.22) / 0.34;
@@ -227,9 +355,11 @@ export function animatePortHarborDiorama(
     carriedCrate.visible = true;
     weighedFishCrate.visible = false;
     iotScreenMat.emissiveIntensity = 0.44;
+    structures.setIotWeight(0, false);
     officer.rotation.z = 0;
   } else if (cycle < 0.86) {
     const weighT = (cycle - 0.56) / 0.3;
+    const weighRamp = Math.min(1, weighT / 0.45);
     const settle = Math.sin(weighT * Math.PI) * 0.04;
     carrierWorker.position.set(-5.25, QUAY_TOP_Y, -0.46);
     carrierWorker.rotation.y = Math.PI * 0.5;
@@ -239,6 +369,7 @@ export function animatePortHarborDiorama(
     weighedFishCrate.visible = true;
     weighedFishCrate.position.y = 0.27 - settle;
     iotScreenMat.emissiveIntensity = 0.52 + Math.sin(weighT * Math.PI * 3) * 0.35;
+    structures.setIotWeight(38.2 * weighRamp, weighRamp >= 0.99);
     officer.rotation.z = Math.sin(weighT * Math.PI * 2) * 0.07;
   } else {
     const backT = (cycle - 0.86) / 0.14;
@@ -252,6 +383,7 @@ export function animatePortHarborDiorama(
     carriedCrate.visible = false;
     weighedFishCrate.visible = false;
     iotScreenMat.emissiveIntensity = 0.45;
+    structures.setIotWeight(0, false);
     officer.rotation.z = 0;
   }
 

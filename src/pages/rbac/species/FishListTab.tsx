@@ -7,12 +7,14 @@ import {
 } from "../../../components/ui";
 import { ConfirmDeleteModal, DetailModal } from "../../../components/modals";
 import { PageToolbar } from "../../../components/layout";
-import { CsvImportModal } from "./CsvImportModal";
+import { CsvImportModal } from "../shared/CsvImportModal";
 import { FishModal } from "./FishModal";
 import { fishSpeciesService, type Fish } from "../../../services/fish";
+import { useRbacPermission } from "../useRbacPermission";
 import { useFishList } from "./hooks/useFishList";
 
 export function FishListTab() {
+  const { canCreate, canEdit, canDelete } = useRbacPermission("species");
   const {
     fishList,
     speciesList,
@@ -110,12 +112,15 @@ export function FishListTab() {
       render: (r) => (
         <CrudActions
           onDetail={() => openDetail(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() =>
-            requestDelete({
-              id: r.id,
-              name: r.name || `Sampel #${r.id}`,
-            })
+          onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+          onDelete={
+            canDelete
+              ? () =>
+                  requestDelete({
+                    id: r.id,
+                    name: r.name || `Sampel #${r.id}`,
+                  })
+              : undefined
           }
         />
       ),
@@ -126,7 +131,7 @@ export function FishListTab() {
     <div>
       <PageToolbar
         addLabel="Tambah Ikan"
-        onAdd={handleOpenAdd}
+        onAdd={canCreate ? handleOpenAdd : undefined}
         extraActions={
           <>
             <a
@@ -141,18 +146,20 @@ export function FishListTab() {
               />
               <span>Unduh Template CSV</span>
             </a>
-            <button
-              type="button"
-              onClick={openImportModal}
-              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <FileUp
-                size={16}
-                className="text-emerald-600 dark:text-emerald-400"
-                aria-hidden="true"
-              />
-              <span>Impor Ikan</span>
-            </button>
+            {canCreate && (
+              <button
+                type="button"
+                onClick={openImportModal}
+                className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <FileUp
+                  size={16}
+                  className="text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>Impor Ikan</span>
+              </button>
+            )}
           </>
         }
       />

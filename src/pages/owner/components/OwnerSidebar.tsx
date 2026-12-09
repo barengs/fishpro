@@ -1,13 +1,16 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Anchor, ClipboardList, LayoutDashboard, Ship } from "lucide-react";
 import {
   RoleShellLayout,
+  filterPermittedNavGroups,
   type QuickSearchItem,
   SidebarNavGroups,
   type SidebarNavGroup,
   createAccountNavGroup,
   createAccountSearchItems,
 } from "../../../components/layout";
+import { RoleAvatar } from "../../../components/ui";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 
@@ -86,9 +89,23 @@ const ownerNavGroups: SidebarNavGroup[] = [
 ];
 
 export function OwnerSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      ownerNavGroups,
+      (path) => authService.hasMenuPermission(path),
+      authService.isSuperAdmin(),
+    );
+  }, [userSnapshot]);
+
   return (
     <SidebarNavGroups
-      groups={ownerNavGroups}
+      groups={visibleGroups}
       ariaLabel="Navigasi Pemilik"
       onNavigate={onNavigate}
     />
@@ -102,6 +119,19 @@ export function OwnerLayout() {
   const navigate = useNavigate();
   const toast = useToast();
   const userInfo = getUserDisplayInfo();
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return ownerSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/owner/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;
@@ -130,14 +160,16 @@ export function OwnerLayout() {
       brandSublabel="Armada"
       sidebarAriaLabel="Navigasi Pemilik"
       storageKey="fco-owner-sidebar-open"
-      searchItems={ownerSearchItems}
+      searchItems={visibleSearchItems}
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <OwnerSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
         <div className="flex items-center gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="w-7 h-7 rounded-md bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-            OWN
-          </div>
+          <RoleAvatar
+            role="owner"
+            size="sm"
+            decorative
+          />
           <div className="min-w-0">
             <p className="text-[10px] font-medium text-subtext leading-none">
               Armada
@@ -154,6 +186,7 @@ export function OwnerLayout() {
         role: userInfo.roleLabel,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       footerLeft="FishPro Armada"
       footerRight="Manajemen Pemilik Kapal"

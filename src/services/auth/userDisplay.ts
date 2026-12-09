@@ -8,6 +8,7 @@ export interface UserDisplayInfo {
   rawRole: string;
   username: string;
   email: string;
+  avatarUrl: string | null;
 }
 
 export function getUserDisplayInfo(): UserDisplayInfo {
@@ -22,6 +23,7 @@ export function getUserDisplayInfo(): UserDisplayInfo {
       rawRole: "guest",
       username: "guest",
       email: "guest@fishpro.id",
+      avatarUrl: null,
     };
   }
 
@@ -104,6 +106,12 @@ export function getUserDisplayInfo(): UserDisplayInfo {
           : "Admin";
 
   const email = profile?.email || `@${user.username}`;
+  const avatarUrl =
+    profile?.avatar_url ||
+    profile?.avatar ||
+    user.avatar_url ||
+    user.avatar ||
+    null;
 
   return {
     name: fullName,
@@ -113,5 +121,6 @@ export function getUserDisplayInfo(): UserDisplayInfo {
     rawRole: rawRoleKey,
     username: user.username,
     email,
+    avatarUrl,
   };
 }

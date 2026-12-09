@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   Anchor,
   BarChart3,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   SidebarNavGroups,
+  filterPermittedNavGroups,
   type SidebarNavGroup,
   createAccountNavGroup,
 } from "../../../components/layout";
@@ -46,19 +47,19 @@ const navGroups: SidebarNavGroup[] = [
         label: "Kapal",
         to: "/admin/ships",
         Icon: Ship,
-        prefetch: () => import("../ShipsPage"),
+        prefetch: () => import("../../rbac/ships/ShipsPage"),
       },
       {
         label: "Pemilik Kapal",
         to: "/admin/owners",
         Icon: Building2,
-        prefetch: () => import("../OwnersTab"),
+        prefetch: () => import("../../rbac/owners/OwnersManagementPage"),
       },
       {
         label: "Nahkoda",
         to: "/admin/captains",
         Icon: Anchor,
-        prefetch: () => import("../CaptainsTab"),
+        prefetch: () => import("../../rbac/captains/CaptainsManagementPage"),
       },
     ],
   },
@@ -69,19 +70,19 @@ const navGroups: SidebarNavGroup[] = [
         label: "Timbangan IoT",
         to: "/admin/scales",
         Icon: Scale,
-        prefetch: () => import("../../regulator/IotScalesPage"),
+        prefetch: () => import("../../rbac/scales/IotScalesPage"),
       },
       {
         label: "Laporan Tangkapan",
         to: "/admin/catches",
         Icon: ClipboardList,
-        prefetch: () => import("../CatchesPage"),
+        prefetch: () => import("../../rbac/catches/CatchesPage"),
       },
       {
         label: "Spesies Ikan",
         to: "/admin/species",
         Icon: Fish,
-        prefetch: () => import("../SpeciesPage"),
+        prefetch: () => import("../../rbac/species/SpeciesPage"),
         children: [
           {
             label: "Katalog Spesies",
@@ -100,7 +101,7 @@ const navGroups: SidebarNavGroup[] = [
         label: "Wilayah (WPP)",
         to: "/admin/areas",
         Icon: MapPin,
-        prefetch: () => import("../AreasPage"),
+        prefetch: () => import("../../rbac/areas/AreasPage"),
       },
     ],
   },
@@ -151,10 +152,20 @@ const navGroups: SidebarNavGroup[] = [
         prefetch: () => import("../UsersPage"),
         children: [
           {
-            label: "Staf & Petugas",
-            to: "/admin/users?tab=staff",
-            tabKey: "staff",
+            label: "Super Admin",
+            to: "/admin/users?tab=superadmin",
+            tabKey: "superadmin",
             isDefault: true,
+          },
+          {
+            label: "Staf Lapangan",
+            to: "/admin/users?tab=admin",
+            tabKey: "admin",
+          },
+          {
+            label: "Regulator",
+            to: "/admin/users?tab=regulator",
+            tabKey: "regulator",
           },
           {
             label: "Pemilik Kapal",
@@ -202,21 +213,20 @@ const navGroups: SidebarNavGroup[] = [
 ];
 
 export function AdminSidebarNav({ onNavigate }: AdminSidebarNavProps) {
-  const isSuperAdmin = authService.isSuperAdmin();
-  const visibleGroups = useMemo(
-    () =>
-      navGroups
-        .filter((group) => !group.superAdminOnly || isSuperAdmin)
-        .map((group) => ({
-          ...group,
-          items: group.items.filter(
-            (item) =>
-              item.alwaysVisible || authService.hasMenuPermission(item.to),
-          ),
-        }))
-        .filter((group) => group.items.length > 0),
-    [isSuperAdmin],
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
   );
+  const isSuperAdmin = authService.isSuperAdmin();
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      navGroups,
+      (path) => authService.hasMenuPermission(path),
+      isSuperAdmin,
+    );
+  }, [isSuperAdmin, userSnapshot]);
 
   return (
     <SidebarNavGroups

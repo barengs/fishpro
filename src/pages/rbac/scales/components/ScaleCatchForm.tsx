@@ -41,6 +41,7 @@ interface ScaleCatchFormProps {
   onNotesChange: (notes: string) => void;
   saving: boolean;
   saveSuccess: SaveScaleCatchResponse | null;
+  canSaveCatch?: boolean;
   onSubmit: (e: React.FormEvent) => void;
 }
 
@@ -64,6 +65,7 @@ export function ScaleCatchForm({
   onNotesChange,
   saving,
   saveSuccess,
+  canSaveCatch = true,
   onSubmit,
 }: ScaleCatchFormProps) {
   const selectedShip = ships.find(
@@ -303,7 +305,13 @@ export function ScaleCatchForm({
         <div className="pt-2 border-t border-fco-border-subtle flex flex-col gap-2">
           <button
             type="submit"
-            disabled={saving || !latestReading || isQuotaExhausted || isQuotaInsufficient}
+            disabled={
+              !canSaveCatch ||
+              saving ||
+              !latestReading ||
+              isQuotaExhausted ||
+              isQuotaInsufficient
+            }
             aria-busy={saving || undefined}
             className={`w-full h-11 rounded-xs border-none text-white font-bold text-sm cursor-pointer transition-colors shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
               isQuotaExhausted || isQuotaInsufficient
@@ -311,7 +319,9 @@ export function ScaleCatchForm({
                 : "bg-fco-blue hover:bg-fco-blue-hover"
             }`}
           >
-            {isQuotaExhausted ? (
+            {!canSaveCatch ? (
+              <span>Mode Lihat Saja (Tanpa Izin Simpan)</span>
+            ) : isQuotaExhausted ? (
               <>
                 <ShieldAlert size={18} aria-hidden="true" />
                 <span>Kuota Kapal Habis (Penyimpanan Diblokir)</span>

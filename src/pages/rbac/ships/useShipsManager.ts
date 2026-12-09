@@ -7,7 +7,7 @@ import {
   type CreateShipPayload,
 } from "../../../services/ships";
 
-export function useAdminShips() {
+export function useShipsManager() {
   const [rows, setRows] = useState<Ship[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");

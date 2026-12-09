@@ -1,13 +1,16 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ClipboardList, LayoutDashboard, Ship } from "lucide-react";
 import {
   RoleShellLayout,
+  filterPermittedNavGroups,
   type QuickSearchItem,
   SidebarNavGroups,
   type SidebarNavGroup,
   createAccountNavGroup,
   createAccountSearchItems,
 } from "../../../components/layout";
+import { RoleAvatar } from "../../../components/ui";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 
@@ -65,9 +68,23 @@ const captainNavGroups: SidebarNavGroup[] = [
 ];
 
 export function CaptainSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      captainNavGroups,
+      (path) => authService.hasMenuPermission(path),
+      authService.isSuperAdmin(),
+    );
+  }, [userSnapshot]);
+
   return (
     <SidebarNavGroups
-      groups={captainNavGroups}
+      groups={visibleGroups}
       ariaLabel="Navigasi Nahkoda"
       onNavigate={onNavigate}
     />
@@ -81,6 +98,19 @@ export function CaptainLayout() {
   const navigate = useNavigate();
   const toast = useToast();
   const userInfo = getUserDisplayInfo();
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return captainSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/captain/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;
@@ -109,14 +139,16 @@ export function CaptainLayout() {
       brandSublabel="Operasional Laut"
       sidebarAriaLabel="Navigasi Nahkoda"
       storageKey="fco-captain-sidebar-open"
-      searchItems={captainSearchItems}
+      searchItems={visibleSearchItems}
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <CaptainSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
         <div className="flex items-center gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="w-7 h-7 rounded-md bg-skyaccent text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-            CPT
-          </div>
+          <RoleAvatar
+            role="captain"
+            size="sm"
+            decorative
+          />
           <div className="min-w-0">
             <p className="text-[10px] font-medium text-subtext leading-none">
               Kapal
@@ -133,6 +165,7 @@ export function CaptainLayout() {
         role: userInfo.roleLabel,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       footerLeft="FishPro Nahkoda"
       footerRight="Pelaporan Tangkapan & Kuota Kapal"

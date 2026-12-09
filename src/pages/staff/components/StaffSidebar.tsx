@@ -1,3 +1,4 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
   Anchor,
@@ -98,6 +99,19 @@ const staffSearchItems: QuickSearchItem[] = [
 export function StaffSidebar() {
   const navigate = useNavigate();
   const toast = useToast();
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return staffSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/staff/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   const userRole = authService.getUserRole();
   if (userRole && userRole !== "admin" && userRole !== "superadmin") {
@@ -118,7 +132,7 @@ export function StaffSidebar() {
       brandSublabel="Operasional"
       sidebarAriaLabel="Sidebar Staf Lapangan"
       storageKey="fco-staff-sidebar-open"
-      searchItems={staffSearchItems}
+      searchItems={visibleSearchItems}
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <StaffSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
@@ -135,6 +149,7 @@ export function StaffSidebar() {
         role: userInfo.roleLabel,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       footerLeft="FishPro Operasional"
       footerRight="Staf Pelabuhan & Dermaga"

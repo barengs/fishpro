@@ -8,21 +8,21 @@ export function createOceanSurfaceTexture(isDark: boolean): THREE.CanvasTexture 
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    ctx.fillStyle = isDark ? "#061936" : "#0d79bd";
+    ctx.fillStyle = isDark ? "#081c33" : "#1b8aa3";
     ctx.fillRect(0, 0, size, size);
 
-    // Soft organic ocean caustic / ripple highlights (zero square tiles)
+    // Graphic cel-shaded anime ocean ripple ribbons
     ctx.lineCap = "round";
     for (let i = 0; i < 18; i++) {
       const yBase = (i / 18) * size;
       ctx.strokeStyle = isDark
         ? i % 3 === 0
-          ? "rgba(56, 189, 248, 0.10)"
-          : "rgba(30, 64, 175, 0.12)"
+          ? "rgba(56, 189, 248, 0.14)"
+          : "rgba(30, 64, 175, 0.16)"
         : i % 3 === 0
-          ? "rgba(224, 242, 254, 0.20)"
-          : "rgba(125, 211, 252, 0.14)";
-      ctx.lineWidth = i % 3 === 0 ? 3.5 : 2;
+          ? "rgba(210, 251, 245, 0.36)"
+          : "rgba(124, 232, 235, 0.24)";
+      ctx.lineWidth = i % 3 === 0 ? 4 : 2.5;
       ctx.beginPath();
       for (let x = 0; x <= size; x += 32) {
         const dy =
@@ -40,6 +40,41 @@ export function createOceanSurfaceTexture(isDark: boolean): THREE.CanvasTexture 
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createOceanBumpTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 28; i++) {
+      const yBase = (i / 28) * size;
+      ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.20)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let x = 0; x <= size; x += 16) {
+        const dy =
+          Math.sin((x / size) * Math.PI * 4 + i * 1.1) * 6 +
+          Math.cos((x / size) * Math.PI * 6 - i * 0.7) * 3;
+        if (x === 0) ctx.moveTo(x, yBase + dy);
+        else ctx.lineTo(x, yBase + dy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(22, 22);
   tex.needsUpdate = true;
   return tex;
 }
@@ -163,6 +198,7 @@ export function createRoofRingTexture(
   return tex;
 }
 
+
 export function createBrandPlaqueTexture(
   title: string,
   dotColor = "#f97316",
@@ -194,6 +230,7 @@ export function createBrandPlaqueTexture(
   tex.needsUpdate = true;
   return tex;
 }
+
 
 export function createVerticalPylonTexture(lines: string[]): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -227,44 +264,72 @@ export function createVerticalPylonTexture(lines: string[]): THREE.CanvasTexture
   return tex;
 }
 
-export function createIotScreenTexture(): THREE.CanvasTexture {
+
+export interface IotScreenDisplay {
+  texture: THREE.CanvasTexture;
+  setReading: (weightKg: number, locked: boolean) => void;
+}
+
+export function createIotScreenDisplay(): IotScreenDisplay {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
 
-  if (ctx) {
-    ctx.fillStyle = "#061529";
-    ctx.fillRect(0, 0, 512, 256);
-
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 10;
-    ctx.strokeRect(10, 10, 492, 236);
-
-    ctx.fillStyle = "#22c55e";
-    ctx.beginPath();
-    ctx.arc(458, 46, 12, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#7dd3fc";
-    ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("TIMBANGAN IoT", 34, 56);
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "800 108px ui-monospace, Menlo, Consolas, monospace";
-    ctx.fillText("38.2kg", 36, 178);
-
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("OTOMATIS · TERKUNCI", 34, 222);
-  }
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
+
+  let lastLabel = "";
+  let lastLocked: boolean | null = null;
+
+  const draw = (weightKg: number, locked: boolean) => {
+    const label = `${Math.max(0, weightKg).toFixed(1)}kg`;
+    if (label === lastLabel && locked === lastLocked) return;
+    lastLabel = label;
+    lastLocked = locked;
+
+    if (ctx) {
+      ctx.fillStyle = "#061529";
+      ctx.fillRect(0, 0, 512, 256);
+
+      ctx.strokeStyle = locked ? "#38bdf8" : "#0284c7";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 492, 236);
+
+      ctx.fillStyle = locked ? "#22c55e" : weightKg > 0 ? "#facc15" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(458, 46, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("TIMBANGAN IoT", 34, 56);
+
+      ctx.fillStyle = weightKg > 0 ? "#f8fafc" : "#94a3b8";
+      ctx.font = "800 108px ui-monospace, Menlo, Consolas, monospace";
+      ctx.fillText(label, 36, 178);
+
+      ctx.fillStyle = locked ? "#38bdf8" : "#7dd3fc";
+      ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(
+        locked ? "OTOMATIS · TERKUNCI" : weightKg > 0 ? "MENIMBANG..." : "SIAP TIMBANG",
+        34,
+        222,
+      );
+    }
+
+    tex.needsUpdate = true;
+  };
+
+  draw(0, false);
+
+  return {
+    texture: tex,
+    setReading: draw,
+  };
 }
+
 
 export function createGroundLabelTexture(
   line1: string,
@@ -292,3 +357,4 @@ export function createGroundLabelTexture(
   tex.needsUpdate = true;
   return tex;
 }
+

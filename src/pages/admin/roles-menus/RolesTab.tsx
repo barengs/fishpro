@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import {
   DataTable,
   type Column,
@@ -6,20 +8,33 @@ import {
   AlertBanner,
   TextField,
   TextareaField,
+  RoleAvatar,
   RoleBadge,
 } from "../../../components/ui";
 import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../../components/modals";
 import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../hooks";
 import { PageToolbar } from "../../../components/layout";
 import { roleSchema } from "../../../utils/schemas";
+import { AccessSourceBadge, PermissionChips } from "./RoleAccessBadges";
 import {
+  buildEffectiveRoleAccessProfiles,
+  doesRoleNameMatch,
+} from "../../rbac/rbacRegistry";
+import {
+  menusService,
+  roleMenusService,
   rolesService,
   type CreateRolePayload,
+  type Menu,
   type Role,
+  type RoleMenu,
 } from "../../../services/admin";
 
 export function RolesTab() {
+  const [, setSearchParams] = useSearchParams();
   const [roles, setRoles] = useState<Role[]>([]);
+  const [menus, setMenus] = useState<Menu[]>([]);
+  const [roleMenus, setRoleMenus] = useState<RoleMenu[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -50,8 +65,14 @@ export function RolesTab() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const data = await rolesService.getAll(query);
+      const [data, mData, rmData] = await Promise.all([
+        rolesService.getAll(query),
+        menusService.getAll().catch(() => [] as Menu[]),
+        roleMenusService.getAll().catch(() => [] as RoleMenu[]),
+      ]);
       setRoles(data);
+      setMenus(mData);
+      setRoleMenus(rmData);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Gagal memuat peran");
     } finally {
@@ -65,6 +86,18 @@ export function RolesTab() {
     }, 300);
     return () => clearTimeout(timer);
   }, [search]);
+
+  const accessProfiles = useMemo(
+    () => buildEffectiveRoleAccessProfiles({ roles, menus, roleMenus }),
+    [roles, menus, roleMenus],
+  );
+
+  const getRoleAccessProfile = (roleName: string) =>
+    accessProfiles.find((p) => doesRoleNameMatch(p.roleName, roleName));
+
+  const selectedRoleProfile = selectedRole
+    ? getRoleAccessProfile(selectedRole.name)
+    : undefined;
 
   const handleRoleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,24 +157,33 @@ export function RolesTab() {
       header: "Nama Peran",
       flex: 1.5,
       minWidth: 140,
-      render: (r) => (
-        <div>
-          <span className="text-sm font-bold text-strong tracking-tight">{r.name}</span>
-          <div className="sm:hidden text-2xs text-soft mt-0.5 line-clamp-1">
-            {r.name.toLowerCase() === "superadmin"
-              ? "Super Administrator"
-              : r.name.toLowerCase() === "admin"
-                ? "Staf Lapangan"
-                : r.description || "Akses terbatas"}
+      render: (r) => {
+        const profile = getRoleAccessProfile(r.name);
+        const activeCount = profile
+          ? profile.entries.filter((e) => e.canView).length
+          : 0;
+        return (
+          <div className="flex items-center gap-2.5 min-w-0">
+            <RoleAvatar role={r.name} size="sm" decorative />
+            <div className="min-w-0">
+              <span className="text-sm font-bold text-strong tracking-tight truncate block">
+                {profile?.roleLabel || r.name}
+              </span>
+              <div className="sm:hidden text-2xs text-soft mt-0.5 line-clamp-1">
+                {profile
+                  ? `${activeCount} akses aktif`
+                  : r.description || "Akses terbatas"}
+              </div>
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       key: "desc",
       header: "Deskripsi",
-      flex: 3,
-      minWidth: 200,
+      flex: 2.5,
+      minWidth: 180,
       hideOnMobile: true,
       render: (r) => (
         <span className="text-sm text-soft line-clamp-1">
@@ -150,10 +192,38 @@ export function RolesTab() {
       ),
     },
     {
+      key: "scope",
+      header: "Cakupan Akses",
+      flex: 2,
+      minWidth: 170,
+      hideOnMobile: true,
+      render: (r) => {
+        const profile = getRoleAccessProfile(r.name);
+        if (!profile) {
+          return <span className="text-xs text-soft">—</span>;
+        }
+        const activeCount = profile.entries.filter((e) => e.canView).length;
+        return (
+          <div>
+            <div className="text-xs font-bold text-strong tabular-nums">
+              {profile.canonicalRole === "superadmin"
+                ? `${activeCount} akses sistem`
+                : activeCount > 0
+                  ? `${activeCount} menu diizinkan`
+                  : "Kosong (0 menu)"}
+            </div>
+            <div className="text-[11px] text-soft line-clamp-1">
+              {profile.summaryModeLabel}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
       key: "perms",
       header: "Tingkat Akses",
-      flex: 1.8,
-      minWidth: 170,
+      flex: 1.6,
+      minWidth: 160,
       align: "center",
       hideOnMobile: true,
       render: (r) => {
@@ -167,7 +237,15 @@ export function RolesTab() {
         };
         const customLabel = roleLabels[norm] ?? "Terbatas";
 
-        return <RoleBadge role={r.name} label={customLabel} size="md" variant="solid" fixedWidth />;
+        return (
+          <RoleBadge
+            role={r.name}
+            label={customLabel}
+            size="md"
+            variant="solid"
+            fixedWidth
+          />
+        );
       },
     },
     {
@@ -233,7 +311,7 @@ export function RolesTab() {
       <DetailModal
         open={isDetailOpen}
         title={selectedRole?.name || "Detail Peran Pengguna"}
-        subtitle="Definisi master peran, deskripsi wewenang, dan tingkat aksesnya."
+        subtitle="Definisi master peran, deskripsi wewenang, dan daftar halaman/modul yang dapat diakses."
         badge={
           selectedRole ? (
             (() => {
@@ -247,11 +325,37 @@ export function RolesTab() {
               };
               const customLabel = roleLabels[norm] ?? "Terbatas";
 
-              return <RoleBadge role={selectedRole.name} label={customLabel} variant="solid" fixedWidth />;
+              return (
+                <RoleBadge
+                  role={selectedRole.name}
+                  label={customLabel}
+                  variant="solid"
+                  fixedWidth
+                />
+              );
             })()
           ) : undefined
         }
         onClose={closeDetail}
+        actions={
+          selectedRole ? (
+            <button
+              type="button"
+              onClick={() => {
+                const targetRoleName = selectedRole.name;
+                closeDetail();
+                setSearchParams(
+                  { tab: "role-menus", role: targetRoleName },
+                  { replace: true },
+                );
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-fco-blue hover:bg-blue-700 text-white text-xs font-semibold border-0 cursor-pointer transition-colors"
+            >
+              <span>Kelola di Hak Akses Menu</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          ) : undefined
+        }
         fields={[
           {
             label: "Nama Peran (Role Key)",
@@ -262,11 +366,69 @@ export function RolesTab() {
             ),
           },
           {
+            label: "Mode Hak Akses",
+            value: selectedRoleProfile?.summaryModeLabel || "Terbatas",
+          },
+          {
             label: "Deskripsi Wewenang",
             value:
               selectedRole?.description ||
+              selectedRoleProfile?.description ||
               "Tidak ada deskripsi wewenang peran.",
             fullWidth: true,
+          },
+          {
+            label: `Halaman & Modul yang Dapat Diakses (${
+              selectedRoleProfile
+                ? selectedRoleProfile.entries.filter((e) => e.canView).length
+                : 0
+            })`,
+            fullWidth: true,
+            value: selectedRoleProfile ? (
+              <div className="space-y-2.5 mt-1 font-normal">
+                <p className="m-0 text-xs text-soft leading-relaxed">
+                  {selectedRoleProfile.summaryHint}
+                </p>
+
+                {selectedRoleProfile.entries.length > 0 ? (
+                  <div className="max-h-64 overflow-y-auto rounded-lg border border-fco-border dark:border-fco-border-dark divide-y divide-fco-border dark:divide-fco-border-dark surface-page">
+                    {selectedRoleProfile.entries.map((entry) => (
+                      <div
+                        key={entry.key}
+                        className="p-2.5 px-3 flex flex-col gap-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                            <span className="text-xs font-bold text-strong">
+                              {entry.menuName}
+                            </span>
+                            {entry.moduleKey && (
+                              <code className="text-[10.5px] px-1.5 py-0.5 rounded surface-inset text-fco-blue font-mono">
+                                {entry.moduleKey}
+                              </code>
+                            )}
+                          </div>
+                          <AccessSourceBadge source={entry.source} compact />
+                        </div>
+                        <PermissionChips
+                          canView={entry.canView}
+                          canCreate={entry.canCreate}
+                          canEdit={entry.canEdit}
+                          canDelete={entry.canDelete}
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-lg surface-inset text-xs text-soft">
+                    Belum ada modul atau halaman yang ditetapkan untuk peran ini.
+                  </div>
+                )}
+              </div>
+            ) : (
+              "—"
+            ),
           },
         ]}
       />

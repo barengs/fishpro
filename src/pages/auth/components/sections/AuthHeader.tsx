@@ -1,5 +1,6 @@
 import { Home, Moon, Sun } from "lucide-react";
 import { useTheme } from "../../../../components/theme/useTheme";
+import { FishProMark } from "../../../../components/ui/FishProMark";
 
 interface AuthHeaderProps {
   onNavigateHome: () => void;
@@ -17,14 +18,9 @@ export function AuthHeader({ onNavigateHome }: AuthHeaderProps) {
         className="brand bg-transparent border-0 p-0 cursor-pointer font-inherit text-left"
         aria-label="FishPro"
       >
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <rect className="bg" width="32" height="32" rx="8" />
-          <g className="fg" fill="none" strokeWidth="2" strokeLinecap="round">
-            <path d="M7 11c3-2.5 5-2.5 9 0s6 2.5 9 0" />
-            <path d="M7 16c3-2.5 5-2.5 9 0s6 2.5 9 0" />
-            <path d="M7 21c3-2.5 5-2.5 9 0s6 2.5 9 0" />
-          </g>
-        </svg>
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white shadow-sm border border-slate-200/80 shrink-0">
+          <FishProMark size={30} tone="brand" />
+        </span>
         <span>FishPro</span>
       </button>
       <div className="actions">

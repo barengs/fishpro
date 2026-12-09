@@ -92,6 +92,7 @@ export interface AdminUser {
   first_name?: string;
   last_name?: string;
   role?: string;
+  is_superuser?: boolean;
   is_active: boolean;
   date_joined?: string;
   admin_profile?: AdminUserProfile | null;
@@ -113,6 +114,16 @@ export interface RegisterRegulatorPayload {
   email: string;
   password: string;
   full_name: string;
+  phone?: string;
+  department?: string;
+  position?: string;
+}
+
+export interface UpdateAdminUserPayload {
+  email?: string;
+  password?: string;
+  is_active?: boolean;
+  full_name?: string;
   phone?: string;
   department?: string;
   position?: string;

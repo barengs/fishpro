@@ -159,10 +159,11 @@
 }
 
 .onboarding-logo i {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: var(--brand);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
   display: grid;
   place-items: center;
 }
@@ -335,6 +336,25 @@
   position: fixed;
 }
 
+.hero-art-backdrop.is-day {
+  background: linear-gradient(
+    180deg,
+    #5cc4d6 0%,
+    #5cc4d6 48%,
+    #1b8aa3 55%,
+    #146c85 100%
+  );
+}
+
+.hero-art-backdrop.is-night {
+  background: linear-gradient(
+    180deg,
+    #040d1d 0%,
+    #081b38 52%,
+    #051126 100%
+  );
+}
+
 .hero-underwater-layer {
   position: absolute;
   inset: 0;
@@ -367,11 +387,32 @@
   transform: translate3d(0, calc((1 - var(--scroll-dive, 0)) * 90px), 0);
 }
 
+.hero-anime-poster,
+.hero-3d-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
 .hero-art-svg,
 .hero-isometric-canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.hero-isometric-canvas {
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.hero-isometric-canvas.is-ready {
+  opacity: 1;
 }
 
 .hero-art-scrim {
@@ -752,8 +793,18 @@
 }
 
 .onboarding-section.flow-section-showcase {
-  min-height: 104svh;
+  height: 240svh;
+  min-height: 240svh;
+  padding: 0;
+  display: block;
+}
+
+.flow-sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   padding: 96px 0 40px;
+  display: flex;
   align-items: stretch;
 }
 
@@ -761,7 +812,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: calc(104svh - 136px);
+  min-height: calc(100svh - 136px);
+  width: 100%;
 }
 
 .flow-showcase-intro {
@@ -839,10 +891,20 @@
 
 .step-card {
   padding: 26px 24px;
-  transition: border-color 0.35s, background 0.35s, transform 0.35s;
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s,
+    background 0.35s;
 }
 
 .step-card.on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
   border-color: rgba(96, 165, 250, 0.55);
   background: rgba(8, 22, 48, 0.74);
 }
@@ -883,9 +945,140 @@
   line-height: 1.58;
 }
 
-/* Roles (Peran Pengguna - Underwater stage) */
+/* Roles (Peran Pengguna - Sticky Overhead Sea Map stage) */
 .section-alt {
   background: transparent;
+}
+
+.roles-scroll-section {
+  position: relative;
+  z-index: 2;
+  height: 260svh;
+}
+
+.roles-sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 92px 0 34px;
+  display: flex;
+  align-items: stretch;
+}
+
+.roles-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+}
+
+.roles-stage-intro h2 {
+  font-size: clamp(27px, 3.4vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+}
+
+.roles-pin-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.role-pin-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(330px, 84vw);
+  padding: 18px 20px;
+  background: rgba(5, 16, 36, 0.82);
+  border-color: rgba(125, 211, 252, 0.45);
+  box-shadow: 0 20px 44px rgba(4, 13, 29, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  will-change: transform, opacity;
+}
+
+.role-pin-card.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.roles-dock-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fde047;
+  margin-bottom: 4px;
+}
+
+.role-pin-card h3 {
+  margin: 0 0 2px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.role-pin-card small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.role-pin-bullets {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+.role-pin-bullets li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.role-pin-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #60a5fa;
+}
+
+@media (max-width: 920px) {
+  .roles-scroll-section {
+    height: 230svh;
+  }
+  .roles-sticky-stage {
+    padding: 78px 0 24px;
+  }
+  .roles-active-dock {
+    padding: 16px 18px;
+  }
+  .roles-dock-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .roles-dock-bullets {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    font-size: 13px;
+  }
 }
 
 .roles-panel {
@@ -974,9 +1167,40 @@
   padding: 8px 26px;
 }
 
+#tanya .section-intro-clean {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#tanya.is-revealed .section-intro-clean {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 .faq-item {
   border-top: 1px solid var(--line);
 }
+
+#tanya .faq-item {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#tanya.is-revealed .faq-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+#tanya.is-revealed .faq-item:nth-child(1) { transition-delay: 80ms; }
+#tanya.is-revealed .faq-item:nth-child(2) { transition-delay: 160ms; }
+#tanya.is-revealed .faq-item:nth-child(3) { transition-delay: 240ms; }
+#tanya.is-revealed .faq-item:nth-child(4) { transition-delay: 320ms; }
 
 .faq-item:first-child {
   border-top: none;
@@ -1081,7 +1305,28 @@
 
   .steps-cols {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 0;
+  }
+
+  .steps-cols .step-card:not(.is-current) {
+    display: none;
+  }
+
+  .steps-cols .step-card.is-current {
+    opacity: 1;
+    pointer-events: auto;
+    animation: stepCardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes stepCardReveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
   }
 
   .faqs-layout {
@@ -1129,19 +1374,32 @@
   }
 
   .hero {
-    min-height: auto;
+    min-height: 100svh;
     align-items: flex-start;
     padding: 92px 0 48px;
   }
 
   .onboarding-section.flow-section-showcase {
-    min-height: auto;
-    padding: 230px 0 48px;
+    height: 220svh;
+    min-height: 220svh;
+    padding: 0;
+  }
+
+  .flow-sticky-stage {
+    padding: 78px 0 24px;
   }
 
   .flow-showcase-wrap {
-    min-height: auto;
-    gap: 28px;
+    min-height: calc(100svh - 102px);
+    gap: 16px;
+  }
+
+  .steps {
+    margin-top: 0;
+  }
+
+  .steps-line {
+    margin-bottom: 12px;
   }
   .hero-copy {
     padding: 4px 0;
@@ -1187,13 +1445,21 @@
   }
 
   .step-card {
-    padding: 20px 18px;
+    padding: 16px 16px;
+  }
+  .steps-num {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    margin-bottom: 10px;
   }
   .steps-cols h3 {
-    font-size: 17px;
+    font-size: 16px;
+    margin-bottom: 4px;
   }
   .steps-cols p {
-    font-size: 14px;
+    font-size: 13.5px;
+    line-height: 1.48;
   }
 
   .roles-panel {
@@ -1233,14 +1499,148 @@
   }
 }
 
+/* Sticky Overhead Sea Route Section (#rute) */
+.route-scroll-section {
+  position: relative;
+  z-index: 2;
+  height: 260svh;
+}
+
+.route-sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 92px 0 34px;
+  display: flex;
+  align-items: stretch;
+}
+
+.route-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.route-stage-intro {
+  max-width: 470px;
+}
+
+.route-stage-intro h2 {
+  font-size: clamp(25px, 3.1vw, 35px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 10px;
+}
+
+.route-floating-layer {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+}
+
+.route-map-card {
+  position: absolute;
+  width: min(350px, 86vw);
+  padding: 20px 22px;
+  border-color: rgba(125, 211, 252, 0.55);
+  background: rgba(6, 21, 44, 0.8);
+  box-shadow: 0 18px 42px rgba(4, 13, 29, 0.45);
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.route-map-card.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.route-map-card.is-left {
+  left: 0;
+  top: 16%;
+}
+
+.route-map-card.is-right {
+  right: 0;
+  top: 28%;
+}
+
+.route-map-card.is-left-low {
+  left: 4%;
+  bottom: 10%;
+}
+
+.route-card-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fde047;
+  margin-bottom: 10px;
+}
+
+.route-pin-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.28);
+}
+
+.route-map-card h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.route-map-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #dbeafe;
+}
+
+@media (max-width: 920px) {
+  .route-scroll-section {
+    height: 240svh;
+  }
+  .route-sticky-stage {
+    padding: 78px 0 24px;
+  }
+  .route-map-card.is-left,
+  .route-map-card.is-right,
+  .route-map-card.is-left-low {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 14px;
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .onboarding-page * {
     animation: none !important;
     transition: none !important;
   }
-  .onboarding-page .rv {
+  .onboarding-page .rv,
+  .onboarding-page .step-card,
+  .onboarding-page #tanya .section-intro-clean,
+  .onboarding-page #tanya .faq-item {
     opacity: 1 !important;
     transform: none !important;
+    pointer-events: auto !important;
   }
   [data-parallax] {
     transform: none !important;

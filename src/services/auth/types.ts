@@ -7,6 +7,7 @@ export interface LoginCredentials {
 export interface UserProfile {
   id?: number;
   owner_id?: number;
+  captain_id?: number;
   type?: string;
   full_name?: string;
   name?: string;
@@ -20,6 +21,8 @@ export interface UserProfile {
   license_number?: string;
   years_of_experience?: number;
   auto_lock_minutes?: number;
+  avatar?: string | null;
+  avatar_url?: string | null;
 }
 
 export interface UserPermittedMenu {
@@ -39,7 +42,10 @@ export interface LoginResponse {
   username: string;
   user_as: "superadmin" | "admin" | "owner" | "captain" | "regulator" | "user";
   roles: string[];
+  is_superuser?: boolean;
   auto_lock_minutes?: number;
+  avatar?: string | null;
+  avatar_url?: string | null;
   profile?: UserProfile;
   menus?: UserPermittedMenu[];
 }
@@ -78,6 +84,8 @@ export interface StoredUser {
   role: string;
   roles?: string[];
   is_superuser?: boolean;
+  avatar?: string | null;
+  avatar_url?: string | null;
   profile?: UserProfile;
   menus?: UserPermittedMenu[];
 }
@@ -134,6 +142,8 @@ export interface UpdateProfilePayload {
   contact_info?: string;
   years_of_experience?: number;
   auto_lock_minutes?: number;
+  avatar?: string | null;
+  avatar_url?: string | null;
 }
 
 export interface ProfileResponse {
@@ -143,8 +153,11 @@ export interface ProfileResponse {
   username: string;
   email: string;
   role: string;
+  roles?: string[];
+  is_superuser?: boolean;
   auto_lock_minutes?: number;
   profile: UserProfile;
+  menus?: UserPermittedMenu[];
 }
 
 export interface ChangePasswordPayload {

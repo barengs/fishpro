@@ -30,7 +30,7 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   reg.concreteMats.push(concreteMat);
 
   const whiteMat = new THREE.MeshStandardMaterial({
-    color: "#f8fafc",
+    color: "#d8d4c8",
     roughness: 0.84,
     metalness: 0.02,
   });
@@ -63,7 +63,11 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   const slateMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.82 });
   const redMat = new THREE.MeshStandardMaterial({ color: "#c8372d", roughness: 0.78 });
   const shrubMat = new THREE.MeshStandardMaterial({ color: "#4d7c0f", roughness: 0.86 });
-  const timberMat = new THREE.MeshStandardMaterial({ color: "#94a3b8", roughness: 0.85 });
+  const timberMat = new THREE.MeshStandardMaterial({ color: "#7a5a40", roughness: 0.85 });
+  const mintSteelMat = new THREE.MeshStandardMaterial({ color: "#6ec7a7", roughness: 0.75 });
+  const sageRoofMat = new THREE.MeshStandardMaterial({ color: "#5e7d7c", roughness: 0.82 });
+  const tankGreenMat = new THREE.MeshStandardMaterial({ color: "#7cc992", roughness: 0.72 });
+  reg.disposables.materials.push(mintSteelMat, sageRoofMat, tankGreenMat);
 
   const beaconMat = new THREE.MeshStandardMaterial({
     color: "#fef08a",
@@ -112,78 +116,110 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
     root.add(b);
   });
 
-  // 2. Keeper Cottage / Radar Relay House with recessed skylights
+  // 2. Crisp Angular Anime-Style Keeper Cottage / Radar Relay House
   const cottageGroup = new THREE.Group();
   cottageGroup.position.set(1.75, 1.15, 0.65);
   root.add(cottageGroup);
 
-  const cottageGeo = new RoundedBoxGeometry(2.7, 1.45, 2.15, 4, 0.26);
+  const cottageGeo = new THREE.BoxGeometry(2.75, 1.5, 2.15);
   const cottage = new THREE.Mesh(cottageGeo, whiteMat);
-  cottage.position.y = 0.72;
+  cottage.position.y = 0.75;
   cottage.castShadow = true;
   cottage.receiveShadow = true;
   cottageGroup.add(cottage);
 
-  const cottageWinGeo = new RoundedBoxGeometry(2.76, 0.3, 2.2, 3, 0.14);
-  const cottageWin = new THREE.Mesh(cottageWinGeo, windowMat);
-  cottageWin.position.y = 0.82;
-  cottageGroup.add(cottageWin);
+  const cottageRoofGeo = new THREE.BoxGeometry(2.98, 0.16, 2.38);
+  const cottageRoof = new THREE.Mesh(cottageRoofGeo, sageRoofMat);
+  cottageRoof.position.y = 1.56;
+  cottageRoof.castShadow = true;
+  cottageGroup.add(cottageRoof);
 
-  const solarGeo = new RoundedBoxGeometry(0.9, 0.1, 1.2, 2, 0.04);
-  [-0.55, 0.55].forEach((xPos) => {
-    const panel = new THREE.Mesh(solarGeo, skylightMat);
-    panel.position.set(xPos, 1.48, 0);
-    cottageGroup.add(panel);
+  const cottageWinGeo = new THREE.BoxGeometry(2.8, 0.34, 0.55);
+  [-0.45, 0.45].forEach((wz) => {
+    const win = new THREE.Mesh(cottageWinGeo, windowMat);
+    win.position.set(0, 0.88, wz);
+    cottageGroup.add(win);
   });
 
-  // Compact vertical orange signal fin flanking the keeper cottage
-  const finGeo = new RoundedBoxGeometry(0.38, 2.45, 0.95, 3, 0.08);
+  // Mint-green canopy & small rooftop water tank on keeper cottage
+  const cottageCanopyGeo = new THREE.BoxGeometry(1.6, 0.1, 0.65);
+  const cottageCanopy = new THREE.Mesh(cottageCanopyGeo, mintSteelMat);
+  cottageCanopy.position.set(-0.3, 1.18, 1.38);
+  cottageGroup.add(cottageCanopy);
+
+  const solarGeo = new THREE.BoxGeometry(0.85, 0.1, 1.1);
+  const panel = new THREE.Mesh(solarGeo, skylightMat);
+  panel.position.set(-0.55, 1.69, 0);
+  cottageGroup.add(panel);
+
+  const miniTankGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.72, 10);
+  const miniTank = new THREE.Mesh(miniTankGeo, tankGreenMat);
+  miniTank.position.set(0.65, 2.0, -0.2);
+  miniTank.castShadow = true;
+  cottageGroup.add(miniTank);
+
+  // Crisp angular orange signal fin flanking the keeper cottage
+  const finGeo = new THREE.BoxGeometry(0.38, 2.45, 0.95);
   const fin = new THREE.Mesh(finGeo, pylonMat);
-  fin.position.set(1.38, 1.22, -0.55);
+  fin.position.set(1.42, 1.22, -0.55);
   fin.castShadow = true;
   fin.receiveShadow = true;
   cottageGroup.add(fin);
 
-  // 3. Iconic Rounded Clay Lighthouse Tower (Mercusuar FishPro)
+  reg.disposables.geometries.push(cottageRoofGeo, cottageCanopyGeo, miniTankGeo);
+
+  // 3. Crisp Octagonal Anime-Style Lighthouse Tower (Mercusuar FishPro)
   const towerGroup = new THREE.Group();
   towerGroup.position.set(-0.9, 1.15, -0.55);
   root.add(towerGroup);
 
-  const plinthGeo = new THREE.CylinderGeometry(1.62, 1.78, 0.55, 24);
+  const plinthGeo = new THREE.CylinderGeometry(1.62, 1.78, 0.55, 8);
   const plinth = new THREE.Mesh(plinthGeo, concreteMat);
   plinth.position.y = 0.27;
   plinth.castShadow = true;
   plinth.receiveShadow = true;
   towerGroup.add(plinth);
 
-  const shaftGeo = new THREE.CylinderGeometry(0.98, 1.42, 4.9, 24);
+  const shaftGeo = new THREE.CylinderGeometry(0.98, 1.42, 4.9, 8);
   const shaft = new THREE.Mesh(shaftGeo, whiteMat);
   shaft.position.y = 2.95;
   shaft.castShadow = true;
   shaft.receiveShadow = true;
   towerGroup.add(shaft);
 
-  // Two crisp maritime crimson & orange collar bands around tower shaft
-  const band1Geo = new THREE.CylinderGeometry(1.24, 1.32, 0.72, 24);
+  // Base entrance vestibule with mint-green roof
+  const entryGeo = new THREE.BoxGeometry(1.0, 1.15, 0.85);
+  const entry = new THREE.Mesh(entryGeo, whiteMat);
+  entry.position.set(0, 0.95, 1.35);
+  entry.castShadow = true;
+  towerGroup.add(entry);
+  const entryRoofGeo = new THREE.BoxGeometry(1.16, 0.12, 1.0);
+  const entryRoof = new THREE.Mesh(entryRoofGeo, mintSteelMat);
+  entryRoof.position.set(0, 1.56, 1.35);
+  towerGroup.add(entryRoof);
+  reg.disposables.geometries.push(entryGeo, entryRoofGeo);
+
+  // Two crisp maritime crimson collar bands around octagonal tower shaft
+  const band1Geo = new THREE.CylinderGeometry(1.24, 1.32, 0.72, 8);
   const band1 = new THREE.Mesh(band1Geo, redMat);
   band1.position.y = 2.1;
   band1.castShadow = true;
   towerGroup.add(band1);
 
-  const band2Geo = new THREE.CylinderGeometry(1.07, 1.15, 0.72, 24);
+  const band2Geo = new THREE.CylinderGeometry(1.07, 1.15, 0.72, 8);
   const band2 = new THREE.Mesh(band2Geo, redMat);
   band2.position.y = 4.0;
   band2.castShadow = true;
   towerGroup.add(band2);
 
-  // Gallery Balcony Deck
-  const galleryGeo = new THREE.CylinderGeometry(1.28, 1.12, 0.28, 24);
+  // Octagonal Gallery Balcony Deck
+  const galleryGeo = new THREE.CylinderGeometry(1.28, 1.12, 0.28, 8);
   const gallery = new THREE.Mesh(galleryGeo, slateMat);
   gallery.position.y = 5.48;
   gallery.castShadow = true;
   towerGroup.add(gallery);
 
-  const railGeo = new THREE.TorusGeometry(1.22, 0.045, 8, 28);
+  const railGeo = new THREE.TorusGeometry(1.22, 0.045, 6, 8);
   railGeo.rotateX(Math.PI / 2);
   const rail = new THREE.Mesh(railGeo, whiteMat);
   rail.position.y = 5.75;
@@ -199,7 +235,7 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
     transparent: true,
     opacity: 0.82,
   });
-  const lanternGeo = new THREE.CylinderGeometry(0.84, 0.84, 0.96, 20);
+  const lanternGeo = new THREE.CylinderGeometry(0.84, 0.84, 0.96, 8);
   const lantern = new THREE.Mesh(lanternGeo, lanternGlassMat);
   lantern.position.y = 6.08;
   towerGroup.add(lantern);
@@ -209,8 +245,8 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   core.position.y = 6.08;
   towerGroup.add(core);
 
-  // Crimson Dome Cap & Finial
-  const domeGeo = new THREE.CylinderGeometry(0.08, 1.02, 0.88, 24);
+  // Octagonal Crimson Dome Cap & Finial
+  const domeGeo = new THREE.CylinderGeometry(0.08, 1.02, 0.88, 8);
   const dome = new THREE.Mesh(domeGeo, redMat);
   dome.position.y = 6.95;
   dome.castShadow = true;
@@ -250,8 +286,8 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   beamLeft.rotation.z = -0.18;
   beamPivot.add(beamLeft);
 
-  // 5. Cantilevered Supply Pier & Cleanly Berthed Patrol Boat in Deep Water
-  const miniPierGeo = new RoundedBoxGeometry(2.95, 0.28, 1.4, 3, 0.07);
+  // 5. Crisp Timber Supply Pier & Cleanly Berthed Patrol Boat in Deep Water
+  const miniPierGeo = new THREE.BoxGeometry(2.95, 0.24, 1.4);
   const miniPier = new THREE.Mesh(miniPierGeo, timberMat);
   miniPier.position.set(-5.05, 0.82, 0.85);
   miniPier.castShadow = true;
@@ -454,8 +490,10 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   return {
     group: root,
     setNightAmount(nightAmt: number) {
-      beamMat.opacity = THREE.MathUtils.lerp(0.14, 0.36, nightAmt);
-      lanternGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.35, 1.35, nightAmt);
+      const beamStrength = THREE.MathUtils.smoothstep(nightAmt, 0.25, 0.85);
+      beamPivot.visible = beamStrength > 0.01;
+      beamMat.opacity = beamStrength * 0.36;
+      lanternGlassMat.emissiveIntensity = beamStrength * 1.35;
     },
     update(elapsed: number) {
       beamPivot.rotation.y = elapsed * 0.52;

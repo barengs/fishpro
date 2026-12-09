@@ -127,13 +127,16 @@ export const shipsService = {
 
   /**
    * Mengambil kapal yang ditugaskan kepada nahkoda yang sedang login saat ini.
-   * Melakukan pencocokan: ID relasional, nomor lisensi, atau nama profil/nahkoda.
+   * Mengutamakan kecocokan relasi akun/ID nahkoda & kapal aktif.
    */
   async getShipForCaptain(
     user: {
       id?: number;
       username?: string;
+      role?: string;
       profile?: {
+        id?: number;
+        captain_id?: number;
         name?: string;
         full_name?: string;
         license_number?: string;
@@ -141,6 +144,9 @@ export const shipsService = {
     } | null,
   ): Promise<Ship | null> {
     if (!user) return null;
+
+    const pickPreferredShip = (list: Ship[]): Ship | null =>
+      list.find((s) => s.active) || list[0] || null;
 
     const userFullName = (
       user.profile?.name ||
@@ -154,14 +160,24 @@ export const shipsService = {
       .toLowerCase()
       .trim();
     const userId = user.id;
+    const captainProfileId = user.profile?.captain_id;
 
-    // Ambil daftar nahkoda dan kapal secara paralel
+    if (captainProfileId) {
+      const byCapShips = await this.getByCaptain(captainProfileId).catch(
+        () => [],
+      );
+      if (byCapShips.length > 0) {
+        return pickPreferredShip(byCapShips);
+      }
+    }
+
+    // Ambil daftar nahkoda dan kapal secara paralel (backend sudah men-scope untuk role captain)
     const [captains, allShips] = await Promise.all([
       captainsService.getAll().catch(() => []),
       this.getAll().catch(() => []),
     ]);
 
-    // 1. Cari profil nahkoda yang sesuai dengan akun user
+    // 1. Cari profil nahkoda yang sesuai dengan akun user (utamakan relasi user ID & lisensi)
     const matchedCaptain = captains.find(
       (c) =>
         (userId && c.user === userId) ||
@@ -171,26 +187,23 @@ export const shipsService = {
     );
 
     if (matchedCaptain) {
-      const shipByCaptainId = allShips.find(
+      const matchedShips = allShips.filter(
         (s) => s.captain === matchedCaptain.id,
       );
-      if (shipByCaptainId) return shipByCaptainId;
+      if (matchedShips.length > 0) {
+        return pickPreferredShip(matchedShips);
+      }
     }
 
-    // 2. Fallback pencocokan nama nahkoda di kapal
-    if (userFullName) {
-      const shipByName = allShips.find(
-        (s) => s.captain_name?.toLowerCase().trim() === userFullName,
-      );
-      if (shipByName) return shipByName;
-    }
-
-    if (user.username) {
-      const usernameLower = user.username.toLowerCase().trim();
-      const shipByUsername = allShips.find(
-        (s) => s.captain_name?.toLowerCase().trim() === usernameLower,
-      );
-      if (shipByUsername) return shipByUsername;
+    // 2. Fallback khusus role captain (API getAll sudah mengembalikan hanya kapal miliknya)
+    if ((user.role || "").toLowerCase() === "captain") {
+      if (allShips.length === 1) return allShips[0];
+      const byName = userFullName
+        ? allShips.filter(
+            (s) => s.captain_name?.toLowerCase().trim() === userFullName,
+          )
+        : [];
+      if (byName.length > 0) return pickPreferredShip(byName);
     }
 
     return null;

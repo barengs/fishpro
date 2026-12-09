@@ -1,13 +1,16 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Brain, FileCheck, LayoutDashboard, Link2, Scale } from "lucide-react";
 import {
   RoleShellLayout,
+  filterPermittedNavGroups,
   type QuickSearchItem,
   SidebarNavGroups,
   type SidebarNavGroup,
   createAccountNavGroup,
   createAccountSearchItems,
 } from "../../../components/layout";
+import { RoleAvatar } from "../../../components/ui";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 
@@ -99,7 +102,7 @@ const regulatorNavGroups: SidebarNavGroup[] = [
         label: "Timbangan IoT",
         to: "/regulator/scales",
         Icon: Scale,
-        prefetch: () => import("../IotScalesPage"),
+        prefetch: () => import("../../rbac/scales/IotScalesPage"),
       },
       {
         label: "Verifikasi Blockchain",
@@ -117,9 +120,23 @@ export function RegulatorSidebarNav({
 }: {
   onNavigate?: () => void;
 }) {
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      regulatorNavGroups,
+      (path) => authService.hasMenuPermission(path),
+      authService.isSuperAdmin(),
+    );
+  }, [userSnapshot]);
+
   return (
     <SidebarNavGroups
-      groups={regulatorNavGroups}
+      groups={visibleGroups}
       ariaLabel="Navigasi Regulator"
       onNavigate={onNavigate}
     />
@@ -133,12 +150,26 @@ export function RegulatorLayout() {
   const navigate = useNavigate();
   const toast = useToast();
   const userInfo = getUserDisplayInfo();
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return regulatorSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/regulator/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;
   }
 
   const userRole = authService.getUserRole();
+
   if (userRole === "owner") {
     return <Navigate to="/owner" replace />;
   }
@@ -158,20 +189,27 @@ export function RegulatorLayout() {
       brandSublabel="Pengawasan"
       sidebarAriaLabel="Menu Navigasi Regulator"
       storageKey="fco-regulator-sidebar-open"
-      searchItems={regulatorSearchItems}
+      searchItems={visibleSearchItems}
       searchPlaceholder="Cari audit / menu... (Ctrl+K)"
       renderNav={(onNavigate) => <RegulatorSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
-        <div className="flex items-center justify-between p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="min-w-0">
-            <p className="text-[10px] font-medium text-subtext leading-none">
-              Otoritas
-            </p>
-            <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
-              Pengawasan KKP
-            </p>
+        <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
+          <div className="flex items-center gap-2 min-w-0">
+            <RoleAvatar
+              role="regulator"
+              size="sm"
+              decorative
+            />
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium text-subtext leading-none">
+                Otoritas
+              </p>
+              <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
+                Pengawasan KKP
+              </p>
+            </div>
           </div>
-          <span className="text-[9.5px] font-mono text-subtext px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700">
+          <span className="text-[9.5px] font-mono text-subtext px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 shrink-0">
             v1.0.0
           </span>
         </div>
@@ -182,6 +220,7 @@ export function RegulatorLayout() {
         role: userInfo.roleLabel,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       avatarBg="#0284C7"
       footerLeft="FishPro Pengawasan"

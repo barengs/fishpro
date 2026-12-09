@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Loader2, LogOut, Menu, User, X } from "lucide-react";
+import { RoleAvatar } from "../ui";
 import { ThemeToggle } from "../theme";
 import { FullscreenToggle } from "./FullscreenToggle";
 
@@ -7,6 +8,8 @@ interface Profile {
   initials: string;
   name: string;
   role: string;
+  rawRole?: string;
+  avatarUrl?: string | null;
   avatarBg?: string;
 }
 
@@ -99,12 +102,13 @@ export function MobileTopbar({
                 aria-label="Menu akun"
                 className="flex items-center gap-1.5 p-1 rounded-md border-none bg-transparent hover:surface-page cursor-pointer transition-colors"
               >
-                <span
-                  className="w-9 h-9 rounded-sm text-white text-fco-sm font-bold flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: profile.avatarBg ?? "#1A56DB" }}
-                >
-                  {profile.initials}
-                </span>
+                <RoleAvatar
+                  role={profile.rawRole || profile.role}
+                  avatarUrl={profile.avatarUrl}
+                  name={profile.name}
+                  size="md"
+                  decorative
+                />
                 <ChevronDown
                   size={14}
                   className={`text-soft transition-transform duration-200 ${accountOpen ? "rotate-180" : ""}`}
@@ -116,12 +120,21 @@ export function MobileTopbar({
                   role="menu"
                   className="absolute right-0 top-full mt-2 w-56 surface-card border rounded-lg shadow-lg p-1.5 z-50"
                 >
-                  <div className="px-3 py-2 border-b border-fco-border-subtle mb-1">
-                    <div className="text-sm font-semibold tracking-tight text-strong truncate">
-                      {profile.name}
-                    </div>
-                    <div className="text-xs text-soft mt-0.5">
-                      {profile.role}
+                  <div className="px-3 py-2 border-b border-fco-border-subtle mb-1 flex items-center gap-2.5">
+                    <RoleAvatar
+                      role={profile.rawRole || profile.role}
+                      avatarUrl={profile.avatarUrl}
+                      name={profile.name}
+                      size="sm"
+                      decorative
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold tracking-tight text-strong truncate">
+                        {profile.name}
+                      </div>
+                      <div className="text-xs text-soft mt-0.5 truncate">
+                        {profile.role}
+                      </div>
                     </div>
                   </div>
                   <a

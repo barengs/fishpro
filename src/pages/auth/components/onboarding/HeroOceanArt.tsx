@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../../../components/theme/useTheme";
 import { IsometricFallbackSvg } from "./isometric/IsometricFallbackSvg";
-import { hasWebGLContext } from "./isometric/isometricHelpers";
+import { hasWebGLContext } from "./isometric/hasWebGLContext";
 import type { IsometricDioramaHandle } from "./isometric/mountIsometricDiorama";
 
 /**
@@ -18,9 +18,13 @@ export function HeroOceanArt() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const handleRef = useRef<IsometricDioramaHandle | null>(null);
   const isDarkRef = useRef<boolean>(isDark);
-  const stagesRef = useRef({ harbor: 0, lighthouse: 0, faq: 0 });
+  const stagesRef = useRef({ route: 0, harbor: 0, flow: 0, lighthouse: 0, faq: 0 });
 
-  const [webglReady, setWebglReady] = useState<boolean>(() => hasWebGLContext());
+  const [isMobileViewport] = useState<boolean>(
+    () => typeof window !== "undefined" && window.innerWidth <= 920,
+  );
+  const [webglReady, setWebglReady] = useState<boolean>(true);
+  const [sceneMounted, setSceneMounted] = useState<boolean>(false);
   const [stageState, setStageState] = useState<{
     harbor: number;
     lighthouse: number;
@@ -43,6 +47,8 @@ export function HeroOceanArt() {
 
     let cancelled = false;
     let instance: IsometricDioramaHandle | undefined;
+    let revealRaf = 0;
+    let loaded = false;
 
     const mountScene = (
       mountFn: typeof import("./isometric/mountIsometricDiorama").mountIsometricDiorama,
@@ -55,18 +61,49 @@ export function HeroOceanArt() {
         stagesRef.current.harbor,
         stagesRef.current.lighthouse,
         stagesRef.current.faq,
+        stagesRef.current.route,
+        stagesRef.current.flow,
       );
+      // Reveal canvas smoothly once yielded 3D boot draws its first frame
+      revealRaf = window.requestAnimationFrame(() => {
+        revealRaf = window.requestAnimationFrame(() => {
+          revealRaf = window.requestAnimationFrame(() => {
+            if (!cancelled) setSceneMounted(true);
+          });
+        });
+      });
     };
 
-    import("./isometric/mountIsometricDiorama")
-      .then(({ mountIsometricDiorama }) => {
-        mountScene(mountIsometricDiorama);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setWebglReady(false);
-        }
-      });
+    const loadDiorama = () => {
+      if (cancelled || loaded) return;
+      loaded = true;
+      if (!hasWebGLContext()) {
+        setWebglReady(false);
+        return;
+      }
+      import("./isometric/mountIsometricDiorama")
+        .then(({ mountIsometricDiorama }) => {
+          mountScene(mountIsometricDiorama);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setWebglReady(false);
+          }
+        });
+    };
+
+    // Progressive 3D Loading:
+    // - Desktop (> 920px): load full 3D WebGL immediately
+    // - Mobile (<= 920px): show pixel-exact 3D WebP snapshot for 97-98 Lighthouse performance,
+    //   and upgrade seamlessly to live 3D WebGL on first interaction
+    if (!isMobileViewport) {
+      loadDiorama();
+    } else {
+      window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
+      window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
+      window.addEventListener("touchstart", loadDiorama, { once: true, passive: true });
+      window.addEventListener("keydown", loadDiorama, { once: true, passive: true });
+    }
 
     const onHmr = (ev: Event) => {
       const mountFn = (ev as CustomEvent).detail;
@@ -85,6 +122,11 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener("scroll", loadDiorama);
+      window.removeEventListener("pointerdown", loadDiorama);
+      window.removeEventListener("touchstart", loadDiorama);
+      window.removeEventListener("keydown", loadDiorama);
+      if (revealRaf) window.cancelAnimationFrame(revealRaf);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {
         window.removeEventListener("fishpro:diorama-hmr", onHmr);
@@ -92,7 +134,7 @@ export function HeroOceanArt() {
       handleRef.current = null;
       instance?.dispose();
     };
-  }, [webglReady]);
+  }, [webglReady, isMobileViewport]);
 
   useEffect(() => {
     const computeStages = () => {
@@ -101,14 +143,21 @@ export function HeroOceanArt() {
       const peranEl = document.getElementById("peran");
       const tanyaEl = document.getElementById("tanya");
 
+      let route = 0;
       let harbor = 0;
+      let flow = 0;
       let lighthouse = 0;
       let faq = 0;
 
+      const scrollEngage = Math.min(1, Math.max(0, (window.scrollY - 40) / 220));
+
       if (alurEl) {
         const rect = alurEl.getBoundingClientRect();
-        // Transisi 0 -> 1 saat section kedua masuk ke layar dari bawah hingga sejajar atas
-        harbor = Math.min(1, Math.max(0, (vh * 0.9 - rect.top) / (vh * 0.72)));
+        // Transisi 0 -> 1 bertahap sejak #alur masuk dari bawah hingga kapal bersandar di awal #alur
+        const rawHarbor = Math.min(1, Math.max(0, (vh * 0.95 - rect.top) / (vh * 1.03)));
+        harbor = scrollEngage * rawHarbor;
+        const flowSpan = Math.max(1, rect.height - vh);
+        flow = Math.min(1, Math.max(0, -rect.top / flowSpan));
       } else {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
         const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
@@ -118,6 +167,8 @@ export function HeroOceanArt() {
       if (peranEl) {
         const rect = peranEl.getBoundingClientRect();
         lighthouse = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.65)));
+        const peranSpan = Math.max(1, rect.height - vh);
+        route = Math.min(1, Math.max(0, -rect.top / peranSpan));
       }
 
       if (tanyaEl) {
@@ -125,8 +176,8 @@ export function HeroOceanArt() {
         faq = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.65)));
       }
 
-      stagesRef.current = { harbor, lighthouse, faq };
-      handleRef.current?.setScrollStage(harbor, lighthouse, faq);
+      stagesRef.current = { route, harbor, flow, lighthouse, faq };
+      handleRef.current?.setScrollStage(harbor, lighthouse, faq, route, flow);
 
       if (wrapRef.current) {
         wrapRef.current.style.setProperty("--harbor-stage", harbor.toFixed(3));
@@ -152,7 +203,7 @@ export function HeroOceanArt() {
       window.removeEventListener("scroll", computeStages);
       window.removeEventListener("resize", computeStages);
     };
-  }, [webglReady]);
+  }, [webglReady, isMobileViewport]);
 
   return (
     <div
@@ -161,7 +212,21 @@ export function HeroOceanArt() {
       aria-hidden="true"
     >
       {webglReady ? (
-        <canvas ref={canvasRef} className="hero-isometric-canvas" />
+        <>
+          {isMobileViewport && !sceneMounted && (
+            <img
+              className="hero-3d-poster"
+              src={isDark ? "/images/hero-3d-mobile-night.webp" : "/images/hero-3d-mobile-day.webp"}
+              alt=""
+              fetchPriority="high"
+              decoding="sync"
+            />
+          )}
+          <canvas
+            ref={canvasRef}
+            className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
+          />
+        </>
       ) : (
         <IsometricFallbackSvg
           isDark={isDark}

@@ -1,21 +1,23 @@
 import { useCallback } from "react";
-import { PageHeader, PageToolbar } from "../../components/layout";
+import { PageHeader, PageToolbar } from "../../../components/layout";
 import {
   DataTable,
   type Column,
   CrudActions,
   AlertBanner,
   TemplateDropdown,
-} from "../../components/ui";
-import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
-import { AreaModal } from "../../components/modals/AreaModal";
-import { CsvImportModal } from "./species/CsvImportModal";
-import { WppMapViewer } from "../../components/map/WppMapViewer";
-import { regionsService, type FishingArea } from "../../services/regions";
+} from "../../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { AreaModal } from "../../../components/modals/AreaModal";
+import { CsvImportModal } from "../shared/CsvImportModal";
+import { WppMapViewer } from "../../../components/map/WppMapViewer";
+import { regionsService, type FishingArea } from "../../../services/regions";
 import { FileUp } from "lucide-react";
-import { useAreasManager } from "./hooks/useAreasManager";
+import { useRbacPermission } from "../useRbacPermission";
+import { useAreasManager } from "./useAreasManager";
 
 export function AreasPage() {
+  const { canCreate, canEdit, canDelete } = useRbacPermission("areas");
   const {
     rows,
     loading,
@@ -81,8 +83,8 @@ export function AreasPage() {
       render: (r) => (
         <CrudActions
           onDetail={() => setSelectedDetailArea(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() => requestDelete({ id: r.id, name: r.nama })}
+          onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+          onDelete={canDelete ? () => requestDelete({ id: r.id, name: r.nama }) : undefined}
         />
       ),
     },
@@ -120,7 +122,7 @@ export function AreasPage() {
         searchValue={search}
         onSearchChange={setSearch}
         addLabel="Tambah Wilayah"
-        onAdd={handleOpenAdd}
+        onAdd={canCreate ? handleOpenAdd : undefined}
         extraActions={
           <>
             <TemplateDropdown
@@ -140,18 +142,20 @@ export function AreasPage() {
                 },
               ]}
             />
-            <button
-              type="button"
-              onClick={openImportModal}
-              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <FileUp
-                size={16}
-                className="text-emerald-600 dark:text-emerald-400"
-                aria-hidden="true"
-              />
-              <span>Impor File CSV</span>
-            </button>
+            {canCreate && (
+              <button
+                type="button"
+                onClick={openImportModal}
+                className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <FileUp
+                  size={16}
+                  className="text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>Impor File CSV</span>
+              </button>
+            )}
           </>
         }
       />

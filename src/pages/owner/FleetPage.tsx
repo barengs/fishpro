@@ -11,8 +11,10 @@ import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../components/mod
 import { ShipFormWizard } from "../../components/ship-wizard";
 import type { Ship } from "../../services/ships";
 import { useFleetManager } from "./hooks/useFleetManager";
+import { useRbacPermission } from "../rbac/useRbacPermission";
 
 export function FleetPage() {
+  const { canCreate, canEdit, canDelete } = useRbacPermission("/owner/fleet");
   const {
     rows,
     loading,
@@ -114,8 +116,10 @@ export function FleetPage() {
       render: (r) => (
         <CrudActions
           onDetail={() => openDetail(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() => requestDelete({ id: r.id, name: r.name })}
+          onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+          onDelete={
+            canDelete ? () => requestDelete({ id: r.id, name: r.name }) : undefined
+          }
         />
       ),
     },
@@ -129,8 +133,8 @@ export function FleetPage() {
         searchPlaceholder="Cari armada..."
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Tambah Kapal"
-        onAdd={handleOpenAdd}
+        addLabel={canCreate ? "Tambah Kapal" : undefined}
+        onAdd={canCreate ? handleOpenAdd : undefined}
       />
 
       <AlertBanner

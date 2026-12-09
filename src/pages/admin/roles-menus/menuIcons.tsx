@@ -2,13 +2,17 @@ import type { ReactNode } from "react";
 import {
   Anchor,
   BarChart3,
+  Brain,
   Building2,
   ClipboardList,
   Coins,
   Compass,
+  Cpu,
   Database,
+  FileCheck,
   FileText,
   Fish,
+  KeyRound,
   LayoutDashboard,
   Link2,
   MapPin,
@@ -41,6 +45,10 @@ export const iconMap: Record<string, ReactNode> = {
   FileText: <FileText size={16} />,
   Database: <Database size={16} />,
   Settings: <Settings size={16} />,
+  KeyRound: <KeyRound size={16} />,
+  Cpu: <Cpu size={16} />,
+  FileCheck: <FileCheck size={16} />,
+  Brain: <Brain size={16} />,
 };
 
 export const availableMenuIcons = [

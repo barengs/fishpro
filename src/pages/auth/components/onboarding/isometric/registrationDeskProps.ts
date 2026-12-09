@@ -189,8 +189,8 @@ export function buildRegistrationPier(
 export function buildMooredRegistrationBoat(
   reg: ThemeReactiveMaterials,
   root: THREE.Group,
-  boatBlueMat: THREE.Material,
-  whiteMat: THREE.Material,
+  _boatBlueMat: THREE.Material,
+  _whiteMat: THREE.Material,
   windowMat: THREE.Material,
 ): THREE.Group {
   const boat = new THREE.Group();
@@ -198,46 +198,149 @@ export function buildMooredRegistrationBoat(
   boat.rotation.y = Math.PI * 0.5;
   root.add(boat);
 
-  const hullGeo = new THREE.ExtrudeGeometry(createHullShape(7.6, 2.85), {
-    depth: 0.85,
-    bevelEnabled: true,
-    bevelThickness: 0.12,
-    bevelSize: 0.12,
-    bevelSegments: 4,
-    curveSegments: 16,
+  const hullTealMat = new THREE.MeshStandardMaterial({ color: "#164e63", roughness: 0.78 });
+  const hullRedMat = new THREE.MeshStandardMaterial({ color: "#9a3412", roughness: 0.82 });
+  const deckWoodMat = new THREE.MeshStandardMaterial({ color: "#92400e", roughness: 0.88 });
+  const cabinCreamMat = new THREE.MeshStandardMaterial({ color: "#e8e6df", roughness: 0.84 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", roughness: 0.82 });
+  const mastMat = new THREE.MeshStandardMaterial({ color: "#78350f", roughness: 0.85 });
+  const flagRedMat = new THREE.MeshStandardMaterial({ color: "#dc2626", roughness: 0.7 });
+  const flagWhiteMat = new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.75 });
+  const ropeMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.8 });
+
+  reg.disposables.materials.push(
+    hullTealMat,
+    hullRedMat,
+    deckWoodMat,
+    cabinCreamMat,
+    trimMat,
+    mastMat,
+    flagRedMat,
+    flagWhiteMat,
+    ropeMat,
+  );
+
+  // Crisp lower hull & dark-teal upper hull
+  const lowerHullGeo = new THREE.ExtrudeGeometry(createHullShape(7.6, 2.45), {
+    depth: 0.42,
+    bevelEnabled: false,
+    curveSegments: 14,
+  });
+  lowerHullGeo.rotateX(-Math.PI / 2);
+  const lowerHull = new THREE.Mesh(lowerHullGeo, hullRedMat);
+  lowerHull.position.y = -0.22;
+  lowerHull.castShadow = true;
+  boat.add(lowerHull);
+
+  const hullGeo = new THREE.ExtrudeGeometry(createHullShape(7.9, 2.65), {
+    depth: 0.65,
+    bevelEnabled: false,
+    curveSegments: 14,
   });
   hullGeo.rotateX(-Math.PI / 2);
-  const hull = new THREE.Mesh(hullGeo, boatBlueMat);
-  hull.position.y = -0.15;
+  const hull = new THREE.Mesh(hullGeo, hullTealMat);
+  hull.position.y = 0.14;
   hull.castShadow = true;
   hull.receiveShadow = true;
   boat.add(hull);
 
-  const rimGeo = new THREE.ExtrudeGeometry(createHullShape(7.3, 2.66), {
-    depth: 0.2,
-    bevelEnabled: true,
-    bevelThickness: 0.05,
-    bevelSize: 0.05,
-    bevelSegments: 3,
-    curveSegments: 16,
+  // Deck plank & crisp gunwale rim
+  const deckGeo = new THREE.ExtrudeGeometry(createHullShape(7.35, 2.28), {
+    depth: 0.08,
+    bevelEnabled: false,
+    curveSegments: 14,
+  });
+  deckGeo.rotateX(-Math.PI / 2);
+  const deck = new THREE.Mesh(deckGeo, deckWoodMat);
+  deck.position.y = 0.78;
+  deck.receiveShadow = true;
+  boat.add(deck);
+
+  const rimGeo = new THREE.ExtrudeGeometry(createHullShape(7.95, 2.68), {
+    depth: 0.14,
+    bevelEnabled: false,
+    curveSegments: 14,
   });
   rimGeo.rotateX(-Math.PI / 2);
-  const rim = new THREE.Mesh(rimGeo, whiteMat);
-  rim.position.y = 0.72;
+  const rim = new THREE.Mesh(rimGeo, trimMat);
+  rim.position.y = 0.78;
   rim.castShadow = true;
   boat.add(rim);
 
-  const cabGeo = new RoundedBoxGeometry(1.65, 1.45, 1.75, 4, 0.22);
-  const cab = new THREE.Mesh(cabGeo, whiteMat);
-  cab.position.set(0, 1.5, 1.35);
+  // Anime Wheelhouse Cabin (crisp BoxGeometry + dark-framed windows + roof overhang)
+  const cabGeo = new THREE.BoxGeometry(1.75, 1.32, 1.95);
+  const cab = new THREE.Mesh(cabGeo, cabinCreamMat);
+  cab.position.set(0, 1.5, 1.15);
   cab.castShadow = true;
+  cab.receiveShadow = true;
   boat.add(cab);
 
-  const winGeo = new RoundedBoxGeometry(1.7, 0.3, 1.8, 3, 0.14);
+  const cabRoofGeo = new THREE.BoxGeometry(1.98, 0.14, 2.22);
+  const cabRoof = new THREE.Mesh(cabRoofGeo, ropeMat);
+  cabRoof.position.set(0, 2.22, 1.15);
+  cabRoof.castShadow = true;
+  boat.add(cabRoof);
+
+  const winGeo = new THREE.BoxGeometry(1.8, 0.38, 1.6);
   const win = new THREE.Mesh(winGeo, windowMat);
-  win.position.set(0, 1.76, 1.35);
+  win.position.set(0, 1.72, 1.05);
   boat.add(win);
 
-  reg.disposables.geometries.push(hullGeo, rimGeo, cabGeo, winGeo);
+  // Smokestack & Foredeck Hatch
+  const stackGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.55, 8);
+  const stack = new THREE.Mesh(stackGeo, ropeMat);
+  stack.position.set(0.35, 2.52, 1.65);
+  stack.castShadow = true;
+  boat.add(stack);
+
+  const hatchGeo = new THREE.BoxGeometry(1.15, 0.28, 1.35);
+  const hatch = new THREE.Mesh(hatchGeo, trimMat);
+  hatch.position.set(0, 0.98, -1.25);
+  hatch.castShadow = true;
+  boat.add(hatch);
+
+  // Wooden Mast, Cross Spar, Stay Wire, & Indonesian Pennant
+  const mastGeo = new THREE.CylinderGeometry(0.06, 0.09, 3.2, 8);
+  const mast = new THREE.Mesh(mastGeo, mastMat);
+  mast.position.set(0, 2.45, -0.35);
+  mast.castShadow = true;
+  boat.add(mast);
+
+  const sparGeo = new THREE.CylinderGeometry(0.035, 0.035, 1.35, 6);
+  sparGeo.rotateZ(Math.PI / 2);
+  const spar = new THREE.Mesh(sparGeo, mastMat);
+  spar.position.set(0, 3.35, -0.35);
+  boat.add(spar);
+
+  const stayGeo = new THREE.CylinderGeometry(0.018, 0.018, 3.45, 5);
+  const stay = new THREE.Mesh(stayGeo, ropeMat);
+  stay.position.set(0, 2.45, -1.85);
+  stay.rotation.x = 0.72;
+  boat.add(stay);
+
+  const flagTopGeo = new THREE.BoxGeometry(0.04, 0.22, 0.65);
+  const flagTop = new THREE.Mesh(flagTopGeo, flagRedMat);
+  flagTop.position.set(0, 3.92, -0.02);
+  boat.add(flagTop);
+
+  const flagBot = new THREE.Mesh(flagTopGeo, flagWhiteMat);
+  flagBot.position.set(0, 3.7, -0.02);
+  boat.add(flagBot);
+
+  reg.disposables.geometries.push(
+    lowerHullGeo,
+    hullGeo,
+    deckGeo,
+    rimGeo,
+    cabGeo,
+    cabRoofGeo,
+    winGeo,
+    stackGeo,
+    hatchGeo,
+    mastGeo,
+    sparGeo,
+    stayGeo,
+    flagTopGeo,
+  );
   return boat;
 }

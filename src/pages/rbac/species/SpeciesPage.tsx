@@ -1,8 +1,8 @@
 import { useSearchParams } from "react-router-dom";
 import { Fish, Tag } from "lucide-react";
-import { PageBreadcrumb } from "../../components/layout";
-import { SpeciesListTab } from "./species/SpeciesListTab";
-import { FishListTab } from "./species/FishListTab";
+import { PageBreadcrumb } from "../../../components/layout";
+import { SpeciesListTab } from "./SpeciesListTab";
+import { FishListTab } from "./FishListTab";
 
 type SpeciesTab = "species" | "individual";
 

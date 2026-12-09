@@ -12,8 +12,11 @@ import { ManualQuotaModal } from "./components/ManualQuotaModal";
 import { AiQuotaModal } from "./components/AiQuotaModal";
 import type { Ship } from "../../services/ships";
 import { useQuotaAudit } from "./hooks/useQuotaAudit";
+import { useRbacPermission } from "../rbac/useRbacPermission";
 
 export function QuotaAuditPage() {
+  const { canCreate, canEdit } = useRbacPermission("/regulator/audit");
+  const canAdjustQuota = canCreate || canEdit;
   const {
     ships,
     loading,
@@ -180,13 +183,15 @@ export function QuotaAuditPage() {
             <Brain size={15} aria-hidden="true" />
             <span className="hidden sm:inline">Prediksi AI</span>
           </button>
-          <button
-            type="button"
-            onClick={() => handleOpenOverride(r)}
-            className="h-8 sm:h-auto px-2.5 py-1 sm:py-1.5 rounded-md border border-fco-border bg-white dark:bg-slate-800 hover:surface-page text-fco-blue text-xs font-semibold cursor-pointer transition-colors shrink-0"
-          >
-            Sesuaikan
-          </button>
+          {canAdjustQuota && (
+            <button
+              type="button"
+              onClick={() => handleOpenOverride(r)}
+              className="h-8 sm:h-auto px-2.5 py-1 sm:py-1.5 rounded-md border border-fco-border bg-white dark:bg-slate-800 hover:surface-page text-fco-blue text-xs font-semibold cursor-pointer transition-colors shrink-0"
+            >
+              Sesuaikan
+            </button>
+          )}
         </div>
       ),
     },
@@ -200,8 +205,8 @@ export function QuotaAuditPage() {
         searchPlaceholder="Cari kapal / nomor registrasi..."
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Atur Kuota"
-        onAdd={() => handleOpenOverride()}
+        addLabel={canAdjustQuota ? "Atur Kuota" : undefined}
+        onAdd={canAdjustQuota ? () => handleOpenOverride() : undefined}
       />
 
       {toast && (

@@ -1,5 +1,5 @@
 import { AlertCircle, Download, FileUp } from "lucide-react";
-import { PageToolbar } from "../../components/layout";
+import { PageToolbar } from "../../../components/layout";
 import {
   DataTable,
   type Column,
@@ -7,14 +7,16 @@ import {
   AlertBanner,
   SelectField,
   StatusChip,
-} from "../../components/ui";
-import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../components/modals";
-import { CatchReportWizard } from "../../components/catch-wizard";
-import { CsvImportModal } from "./species/CsvImportModal";
-import { catchesService, type FishCatch } from "../../services/catches";
-import { useCatchesManager } from "./hooks/useCatchesManager";
+} from "../../../components/ui";
+import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { CatchReportWizard } from "../../../components/catch-wizard";
+import { CsvImportModal } from "../shared/CsvImportModal";
+import { catchesService, type FishCatch } from "../../../services/catches";
+import { useRbacPermission } from "../useRbacPermission";
+import { useCatchesManager } from "./useCatchesManager";
 
 export function CatchesPage() {
+  const { canCreate, canDelete } = useRbacPermission("catches");
   const {
     rows,
     ships,
@@ -123,11 +125,14 @@ export function CatchesPage() {
       render: (r) => (
         <CrudActions
           onDetail={() => openDetail(r)}
-          onDelete={() =>
-            requestDelete({
-              id: r.id,
-              name: `Laporan kapal ${r.ship_name || `#${r.ship}`}`,
-            })
+          onDelete={
+            canDelete
+              ? () =>
+                  requestDelete({
+                    id: r.id,
+                    name: `Laporan kapal ${r.ship_name || `#${r.ship}`}`,
+                  })
+              : undefined
           }
         />
       ),
@@ -143,7 +148,7 @@ export function CatchesPage() {
               searchValue={search}
               onSearchChange={setSearch}
               addLabel="Buat Laporan Baru"
-              onAdd={openModal}
+              onAdd={canCreate ? openModal : undefined}
               extraActions={
                   <>
                       <a
@@ -154,14 +159,16 @@ export function CatchesPage() {
                           <Download size={16} className="text-[#2563eb] dark:text-[#5b94ff]" aria-hidden="true" />
                           <span>Unduh Template CSV</span>
                       </a>
-                      <button
-                          type="button"
-                          onClick={openImportModal}
-                          className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                          <FileUp size={16} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                          <span>Impor File CSV</span>
-                      </button>
+                      {canCreate && (
+                          <button
+                              type="button"
+                              onClick={openImportModal}
+                              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                              <FileUp size={16} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                              <span>Impor File CSV</span>
+                          </button>
+                      )}
                   </>
               }
           />

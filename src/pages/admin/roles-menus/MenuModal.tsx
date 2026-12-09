@@ -1,10 +1,19 @@
 import { useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, AlertTriangle } from "lucide-react";
 import { CrudModal } from "../../../components/modals";
 import { LoadingButtonContent, SelectField, TextField, ToggleSwitch } from "../../../components/ui";
 import { menuSchema } from "../../../utils/schemas";
 import { availableMenuIcons } from "./menuIcons";
+import {
+  REGISTERED_MENU_ROUTES,
+  isRegisteredFrontendRoute,
+} from "../../rbac/rbacRegistry";
 import { type CreateMenuPayload, type Menu } from "../../../services/admin";
+
+const routePresetOptions = REGISTERED_MENU_ROUTES.map((r) => ({
+  value: r.url,
+  label: `${r.label} — ${r.url}`,
+}));
 
 interface MenuModalProps {
   open: boolean;
@@ -74,6 +83,28 @@ function MenuFormContent({
         placeholder="Contoh: Logistik Tangkapan"
       />
 
+      <SelectField
+        label="Pilih Rute Halaman Terdaftar"
+        id="mn-preset-route"
+        optional
+        searchable
+        searchPlaceholder="Cari rute halaman frontend..."
+        disabled={submitting}
+        value={isRegisteredFrontendRoute(form.url || "") ? form.url || "" : ""}
+        onChange={(e) => {
+          const matched = REGISTERED_MENU_ROUTES.find((r) => r.url === e.target.value);
+          if (!matched) return;
+          setForm((prev) => ({
+            ...prev,
+            url: matched.url,
+            name: prev.name.trim() ? prev.name : matched.label,
+            icon: prev.icon || matched.icon,
+          }));
+        }}
+        options={routePresetOptions}
+        hint="Menjamin URL menu terhubung langsung ke halaman frontend yang tersedia."
+      />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <TextField
           label="URL Rute"
@@ -82,7 +113,7 @@ function MenuFormContent({
           disabled={submitting}
           value={form.url || ""}
           onChange={(e) => setForm({ ...form, url: e.target.value })}
-          placeholder="/admin/logistik"
+          placeholder="/staff/scales"
         />
         <SelectField
           label="Pilih Ikon Menu"
@@ -96,6 +127,16 @@ function MenuFormContent({
           options={availableMenuIcons}
         />
       </div>
+
+      {form.url?.trim() && !isRegisteredFrontendRoute(form.url) && (
+        <div className="flex items-start gap-2 p-2.5 px-3 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs border border-amber-200 dark:border-amber-500/20">
+          <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            URL <code className="font-mono font-semibold">{form.url}</code> belum
+            terdaftar di router frontend dan dapat mengarah ke halaman 404.
+          </span>
+        </div>
+      )}
 
       <TextField
         label="Urutan Tampil"

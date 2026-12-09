@@ -1,12 +1,14 @@
-import { AlertBanner } from "../../components/ui";
-import { useIotScales } from "./scales/hooks/useIotScales";
-import { ScaleHeader } from "./scales/components/ScaleHeader";
-import { ScaleDisplay } from "./scales/components/ScaleDisplay";
-import { IotSimulator } from "./scales/components/IotSimulator";
-import { ScaleCatchForm } from "./scales/components/ScaleCatchForm";
-import { ScaleReadingsTable } from "./scales/components/ScaleReadingsTable";
+import { AlertBanner } from "../../../components/ui";
+import { useRbacPermission } from "../useRbacPermission";
+import { useIotScales } from "./hooks/useIotScales";
+import { ScaleHeader } from "./components/ScaleHeader";
+import { ScaleDisplay } from "./components/ScaleDisplay";
+import { IotSimulator } from "./components/IotSimulator";
+import { ScaleCatchForm } from "./components/ScaleCatchForm";
+import { ScaleReadingsTable } from "./components/ScaleReadingsTable";
 
 export function IotScalesPage() {
+  const { canCreate } = useRbacPermission("scales");
   const {
     devices,
     selectedDeviceId,
@@ -114,6 +116,7 @@ export function IotScalesPage() {
             onNotesChange={setOperatorNotes}
             saving={saving}
             saveSuccess={saveSuccess}
+            canSaveCatch={canCreate}
             onSubmit={handleSaveCatch}
           />
         </div>
