@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../../../components/theme/useTheme";
 import { IsometricFallbackSvg } from "./isometric/IsometricFallbackSvg";
-import { hasWebGLContext } from "./isometric/isometricHelpers";
+import { hasWebGLContext } from "./isometric/hasWebGLContext";
 import type { IsometricDioramaHandle } from "./isometric/mountIsometricDiorama";
 
 /**
@@ -43,7 +43,6 @@ export function HeroOceanArt() {
 
     let cancelled = false;
     let instance: IsometricDioramaHandle | undefined;
-    let idleId = 0;
     let timerId = 0;
     let loaded = false;
 
@@ -77,25 +76,17 @@ export function HeroOceanArt() {
         });
     };
 
-    // Defer 3D WebGL chunk until after window.load + idle (or first user interaction)
-    // so Hero FCP/LCP paints first without competing for bandwidth or CPU
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    const scheduleIdleLoad = () => {
+    // Wait a deterministic 1500ms after window.load (or load immediately on user interaction)
+    // so Hero FCP/LCP & TBT stay consistently fast and never race with early idle callbacks
+    const scheduleLoad = () => {
       if (cancelled || loaded) return;
-      if (typeof win.requestIdleCallback === "function") {
-        idleId = win.requestIdleCallback(loadDiorama, { timeout: 1600 });
-      } else {
-        timerId = window.setTimeout(loadDiorama, 350);
-      }
+      timerId = window.setTimeout(loadDiorama, 1500);
     };
 
     if (document.readyState === "complete") {
-      scheduleIdleLoad();
+      scheduleLoad();
     } else {
-      window.addEventListener("load", scheduleIdleLoad, { once: true });
+      window.addEventListener("load", scheduleLoad, { once: true });
     }
     window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
     window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
@@ -118,13 +109,10 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", scheduleIdleLoad);
+      window.removeEventListener("load", scheduleLoad);
       window.removeEventListener("scroll", loadDiorama);
       window.removeEventListener("pointerdown", loadDiorama);
       window.removeEventListener("touchstart", loadDiorama);
-      if (idleId && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleId);
-      }
       if (timerId) window.clearTimeout(timerId);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../../components/theme/useTheme";
 import { IsometricFallbackSvg } from "./onboarding/isometric/IsometricFallbackSvg";
-import { hasWebGLContext } from "./onboarding/isometric/isometricHelpers";
+import { hasWebGLContext } from "./onboarding/isometric/hasWebGLContext";
 import type {
   AuthDioramaView,
   IsometricDioramaHandle,

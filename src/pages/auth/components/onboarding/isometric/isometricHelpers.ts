@@ -138,17 +138,7 @@ export function applyDioramaTheme(reg: ThemeReactiveMaterials, isDark: boolean) 
   }
 }
 
-export function hasWebGLContext(): boolean {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return false;
-  }
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
+export { hasWebGLContext } from "./hasWebGLContext";
 
 export function disposeGroupResources(reg: ThemeReactiveMaterials) {
   reg.disposables.geometries.forEach((g) => g.dispose());
