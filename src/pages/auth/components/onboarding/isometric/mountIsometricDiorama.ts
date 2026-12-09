@@ -525,9 +525,9 @@ export function mountIsometricDiorama(
     if (disposed) return;
     const elapsed = reducedMotion ? 0 : (now - startTime) * 0.001;
 
-    currentRouteWeight = THREE.MathUtils.lerp(currentRouteWeight, targetRouteWeight, 0.09);
-    currentHarborWeight = THREE.MathUtils.lerp(currentHarborWeight, targetHarborWeight, 0.09);
-    currentFlowProgress = THREE.MathUtils.lerp(currentFlowProgress, targetFlowProgress, 0.12);
+    currentRouteWeight = THREE.MathUtils.lerp(currentRouteWeight, targetRouteWeight, 0.065);
+    currentHarborWeight = THREE.MathUtils.lerp(currentHarborWeight, targetHarborWeight, 0.055);
+    currentFlowProgress = THREE.MathUtils.lerp(currentFlowProgress, targetFlowProgress, 0.085);
     currentRegisterWeight = THREE.MathUtils.lerp(
       currentRegisterWeight,
       targetRegisterWeight,
@@ -592,8 +592,8 @@ export function mountIsometricDiorama(
       currentLighthouseWeight,
       currentFaqWeight,
     );
-    currentPos.lerp(desiredPos, 0.11);
-    currentLook.lerp(desiredLook, 0.11);
+    currentPos.lerp(desiredPos, 0.07);
+    currentLook.lerp(desiredLook, 0.07);
     camera.position.copy(currentPos);
     camera.lookAt(currentLook);
     camera.updateMatrixWorld();

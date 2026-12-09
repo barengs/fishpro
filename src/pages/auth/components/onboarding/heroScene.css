@@ -386,11 +386,14 @@
   transform: translate3d(0, calc((1 - var(--scroll-dive, 0)) * 90px), 0);
 }
 
-.hero-anime-poster {
+.hero-anime-poster,
+.hero-3d-poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center;
   display: block;
 }
 
@@ -887,10 +890,20 @@
 
 .step-card {
   padding: 26px 24px;
-  transition: border-color 0.35s, background 0.35s, transform 0.35s;
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s,
+    background 0.35s;
 }
 
 .step-card.on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
   border-color: rgba(96, 165, 250, 0.55);
   background: rgba(8, 22, 48, 0.74);
 }
@@ -1153,9 +1166,40 @@
   padding: 8px 26px;
 }
 
+#tanya .section-intro-clean {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#tanya.is-revealed .section-intro-clean {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 .faq-item {
   border-top: 1px solid var(--line);
 }
+
+#tanya .faq-item {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#tanya.is-revealed .faq-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+#tanya.is-revealed .faq-item:nth-child(1) { transition-delay: 80ms; }
+#tanya.is-revealed .faq-item:nth-child(2) { transition-delay: 160ms; }
+#tanya.is-revealed .faq-item:nth-child(3) { transition-delay: 240ms; }
+#tanya.is-revealed .faq-item:nth-child(4) { transition-delay: 320ms; }
 
 .faq-item:first-child {
   border-top: none;
@@ -1267,6 +1311,23 @@
     display: none;
   }
 
+  .steps-cols .step-card.is-current {
+    opacity: 1;
+    pointer-events: auto;
+    animation: stepCardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes stepCardReveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
   .faqs-layout {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -1312,7 +1373,7 @@
   }
 
   .hero {
-    min-height: auto;
+    min-height: 100svh;
     align-items: flex-start;
     padding: 92px 0 48px;
   }
@@ -1572,9 +1633,13 @@
     animation: none !important;
     transition: none !important;
   }
-  .onboarding-page .rv {
+  .onboarding-page .rv,
+  .onboarding-page .step-card,
+  .onboarding-page #tanya .section-intro-clean,
+  .onboarding-page #tanya .faq-item {
     opacity: 1 !important;
     transform: none !important;
+    pointer-events: auto !important;
   }
   [data-parallax] {
     transform: none !important;

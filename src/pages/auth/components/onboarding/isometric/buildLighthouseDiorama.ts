@@ -490,8 +490,10 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   return {
     group: root,
     setNightAmount(nightAmt: number) {
-      beamMat.opacity = THREE.MathUtils.lerp(0.14, 0.36, nightAmt);
-      lanternGlassMat.emissiveIntensity = THREE.MathUtils.lerp(0.35, 1.35, nightAmt);
+      const beamStrength = THREE.MathUtils.smoothstep(nightAmt, 0.25, 0.85);
+      beamPivot.visible = beamStrength > 0.01;
+      beamMat.opacity = beamStrength * 0.36;
+      lanternGlassMat.emissiveIntensity = beamStrength * 1.35;
     },
     update(elapsed: number) {
       beamPivot.rotation.y = elapsed * 0.52;

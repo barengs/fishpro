@@ -1,16 +1,42 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePageTransition } from "../../../../components/layout/usePageTransition";
 
 export function FaqSection() {
   const { navigateWithTransition } = usePageTransition();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsRevealed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.16 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const toggleFaq = (index: number) => {
     setOpenIndex((prev) => (prev === index ? null : index));
   };
 
   return (
-    <section className="onboarding-section" id="tanya" aria-labelledby="tanya-title">
+    <section
+      ref={sectionRef}
+      className={`onboarding-section ${isRevealed ? "is-revealed" : ""}`}
+      id="tanya"
+      aria-labelledby="tanya-title"
+    >
       <div className="onboarding-wrap faqs-layout">
         <div className="section-intro-clean">
           <h2 id="tanya-title">

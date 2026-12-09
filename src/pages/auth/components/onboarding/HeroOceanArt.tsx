@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../../../components/theme/useTheme";
-import { HeroAnimePosterSvg } from "./isometric/HeroAnimePosterSvg";
 import { IsometricFallbackSvg } from "./isometric/IsometricFallbackSvg";
 import { hasWebGLContext } from "./isometric/hasWebGLContext";
 import type { IsometricDioramaHandle } from "./isometric/mountIsometricDiorama";
@@ -94,8 +93,9 @@ export function HeroOceanArt() {
     };
 
     // Progressive 3D Loading:
-    // - Desktop (> 920px): load full 3D WebGL immediately without 2D SVG poster flash
-    // - Mobile (<= 920px): show instant anime SVG poster, upgrade to full 3D on first interaction
+    // - Desktop (> 920px): load full 3D WebGL immediately
+    // - Mobile (<= 920px): show pixel-exact 3D WebP snapshot for 97-98 Lighthouse performance,
+    //   and upgrade seamlessly to live 3D WebGL on first interaction
     if (!isMobileViewport) {
       loadDiorama();
     } else {
@@ -149,12 +149,12 @@ export function HeroOceanArt() {
       let lighthouse = 0;
       let faq = 0;
 
-      const scrollEngage = Math.min(1, Math.max(0, (window.scrollY - 80) / 140));
+      const scrollEngage = Math.min(1, Math.max(0, (window.scrollY - 40) / 220));
 
       if (alurEl) {
         const rect = alurEl.getBoundingClientRect();
-        // Transisi 0 -> 1 saat section pelabuhan (#alur) masuk ke layar dari bawah hingga sejajar atas
-        const rawHarbor = Math.min(1, Math.max(0, (vh * 0.9 - rect.top) / (vh * 0.72)));
+        // Transisi 0 -> 1 bertahap sejak #alur masuk dari bawah hingga kapal bersandar di awal #alur
+        const rawHarbor = Math.min(1, Math.max(0, (vh * 0.95 - rect.top) / (vh * 1.03)));
         harbor = scrollEngage * rawHarbor;
         const flowSpan = Math.max(1, rect.height - vh);
         flow = Math.min(1, Math.max(0, -rect.top / flowSpan));
@@ -213,7 +213,15 @@ export function HeroOceanArt() {
     >
       {webglReady ? (
         <>
-          {isMobileViewport && !sceneMounted && <HeroAnimePosterSvg isDark={isDark} />}
+          {isMobileViewport && !sceneMounted && (
+            <img
+              className="hero-3d-poster"
+              src={isDark ? "/images/hero-3d-mobile-night.webp" : "/images/hero-3d-mobile-day.webp"}
+              alt=""
+              fetchPriority="high"
+              decoding="sync"
+            />
+          )}
           <canvas
             ref={canvasRef}
             className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
