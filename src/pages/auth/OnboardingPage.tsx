@@ -14,7 +14,7 @@ export function OnboardingPage() {
   }, []);
 
   return (
-    <div className="onboarding-page min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-[#3b82f6] selection:text-white">
+    <div className="onboarding-page min-h-screen flex flex-col antialiased overflow-x-clip selection:bg-[#3b82f6] selection:text-white">
       <HeroOceanArt />
       <OnboardingHeader />
       <main className="flex-1">

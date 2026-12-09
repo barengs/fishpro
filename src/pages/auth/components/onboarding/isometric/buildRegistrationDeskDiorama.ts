@@ -90,82 +90,110 @@ export function buildRegistrationDeskDiorama(
     navyMat,
   });
 
-  // 2. Centerpiece Loket Pendaftaran Kiosk / Counter Booth
+  // 2. Centerpiece Loket Pendaftaran Kiosk / Counter Booth (crisp anime BoxGeometry architecture)
   const kioskGroup = new THREE.Group();
   kioskGroup.position.set(1.25, QUAY_TOP_Y, -1.75);
   root.add(kioskGroup);
 
-  // Main rounded booth rear shell (leaves open counter bay in front at +Z)
-  const boothBackGeo = new RoundedBoxGeometry(5.4, 2.55, 1.55, 4, 0.28);
-  const boothBack = new THREE.Mesh(boothBackGeo, whiteMat);
+  const wallAnimeMat = new THREE.MeshStandardMaterial({ color: "#e8e6df", roughness: 0.86 });
+  const mintCanopyMat = new THREE.MeshStandardMaterial({ color: "#59cbb7", roughness: 0.72 });
+  const roofTrimMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", roughness: 0.82 });
+  reg.disposables.materials.push(wallAnimeMat, mintCanopyMat, roofTrimMat);
+
+  // Crisp concrete booth rear shell
+  const boothBackGeo = new THREE.BoxGeometry(5.5, 2.55, 1.55);
+  const boothBack = new THREE.Mesh(boothBackGeo, wallAnimeMat);
   boothBack.position.set(0, 1.28, -0.82);
   boothBack.castShadow = true;
   boothBack.receiveShadow = true;
   kioskGroup.add(boothBack);
 
-  const boothWinGeo = new RoundedBoxGeometry(5.46, 0.48, 1.6, 3, 0.18);
+  // Dark-framed multi-pane rear/side window band
+  const boothWinGeo = new THREE.BoxGeometry(5.56, 0.56, 1.6);
   const boothWin = new THREE.Mesh(boothWinGeo, windowMat);
-  boothWin.position.set(0, 1.78, -0.82);
+  boothWin.position.set(0, 1.76, -0.82);
   kioskGroup.add(boothWin);
 
   // Open Service Counter Desk jutting cleanly in front
-  const counterBaseGeo = new RoundedBoxGeometry(4.4, 0.96, 0.86, 3, 0.14);
+  const counterBaseGeo = new THREE.BoxGeometry(4.4, 0.96, 0.86);
   const counterBase = new THREE.Mesh(counterBaseGeo, navyMat);
   counterBase.position.set(-0.1, 0.48, 0.56);
   counterBase.castShadow = true;
   counterBase.receiveShadow = true;
   kioskGroup.add(counterBase);
 
-  const counterTopGeo = new RoundedBoxGeometry(4.75, 0.14, 1.12, 3, 0.06);
+  const counterTopGeo = new THREE.BoxGeometry(4.75, 0.14, 1.12);
   const counterTop = new THREE.Mesh(counterTopGeo, curbMat);
   counterTop.position.set(-0.1, 1.0, 0.56);
   counterTop.castShadow = true;
   kioskGroup.add(counterTop);
 
-  // Extended Canopy Roof supporting columns + 3 Cyan Skylights + Header Board "LOKET"
-  const canopyGeo = new RoundedBoxGeometry(5.6, 0.32, 3.55, 4, 0.14);
-  const canopy = new THREE.Mesh(canopyGeo, navyMat);
-  canopy.position.set(0, 2.66, 0.18);
+  // Crisp Anime Parapet Roof + Mint-Teal Front Awning Canopy
+  const canopyGeo = new THREE.BoxGeometry(5.7, 0.24, 1.85);
+  const canopy = new THREE.Mesh(canopyGeo, roofTrimMat);
+  canopy.position.set(0, 2.66, -0.68);
   canopy.castShadow = true;
   kioskGroup.add(canopy);
 
-  const skyGeo = new RoundedBoxGeometry(1.15, 0.14, 1.5, 2, 0.05);
-  [-1.6, 0, 1.6].forEach((xPos) => {
+  const mintAwningGeo = new THREE.BoxGeometry(5.76, 0.18, 1.75);
+  const mintAwning = new THREE.Mesh(mintAwningGeo, mintCanopyMat);
+  mintAwning.position.set(0, 2.56, 1.04);
+  mintAwning.rotation.x = 0.12;
+  mintAwning.castShadow = true;
+  kioskGroup.add(mintAwning);
+
+  // Rooftop AC unit & cylindrical mint water tank (anime building signature)
+  const roofAcGeo = new THREE.BoxGeometry(0.85, 0.48, 0.65);
+  const roofAc = new THREE.Mesh(roofAcGeo, roofTrimMat);
+  roofAc.position.set(-1.7, 3.0, -0.75);
+  roofAc.castShadow = true;
+  kioskGroup.add(roofAc);
+
+  const roofTankGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.9, 10);
+  const roofTank = new THREE.Mesh(roofTankGeo, mintCanopyMat);
+  roofTank.position.set(1.85, 3.22, -0.8);
+  roofTank.castShadow = true;
+  kioskGroup.add(roofTank);
+
+  const skyGeo = new THREE.BoxGeometry(1.15, 0.1, 1.15);
+  [-0.55, 0.85].forEach((xPos) => {
     const sk = new THREE.Mesh(skyGeo, skylightMat);
-    sk.position.set(xPos, 2.84, 0.15);
+    sk.position.set(xPos, 2.82, -0.68);
     kioskGroup.add(sk);
   });
 
-  // Front canopy columns framing the open loket window
-  const frontColGeo = new RoundedBoxGeometry(0.24, 1.6, 0.24, 2, 0.05);
+  // Crisp front canopy columns framing the open loket window
+  const frontColGeo = new THREE.BoxGeometry(0.22, 1.6, 0.22);
   [-2.35, 2.15].forEach((xCol) => {
-    const col = new THREE.Mesh(frontColGeo, whiteMat);
+    const col = new THREE.Mesh(frontColGeo, wallAnimeMat);
     col.position.set(xCol, 1.75, 0.56);
     col.castShadow = true;
     kioskGroup.add(col);
   });
 
+  reg.disposables.geometries.push(mintAwningGeo, roofAcGeo, roofTankGeo);
+
   // Circular badge emblem on kiosk roof
   const roofBadgeTex = createRoofRingTexture("REG", "#ffffff", "#38bdf8");
   const roofBadgeMat = new THREE.MeshBasicMaterial({ map: roofBadgeTex, transparent: true });
-  const roofBadgeGeo = new THREE.PlaneGeometry(1.5, 1.5);
+  const roofBadgeGeo = new THREE.PlaneGeometry(1.3, 1.3);
   const roofBadge = new THREE.Mesh(roofBadgeGeo, roofBadgeMat);
-  roofBadge.position.set(0, 2.85, 0.18);
+  roofBadge.position.set(-0.6, 2.81, -0.68);
   roofBadge.rotation.x = -Math.PI / 2;
   kioskGroup.add(roofBadge);
 
-  // Front Signboard "LOKET." mounted clearly on canopy edge
-  const signDayTex = createBrandPlaqueTexture("LOKET", "#f97316", "#f8fafc");
-  const signNightTex = createBrandPlaqueTexture("LOKET", "#fb923c", "#f8fafc");
+  // Front Signboard "LOKET" mounted cleanly on canopy edge
+  const signDayTex = createBrandPlaqueTexture("LOKET", "#0f766e", "#f8fafc");
+  const signNightTex = createBrandPlaqueTexture("LOKET", "#14b8a6", "#f8fafc");
   const signMat = new THREE.MeshBasicMaterial({ map: signDayTex, transparent: true });
   const signGeo = new THREE.PlaneGeometry(2.3, 0.68);
   const signMesh = new THREE.Mesh(signGeo, signMat);
-  signMesh.position.set(0, 2.65, 1.98);
+  signMesh.position.set(0, 2.55, 1.92);
   kioskGroup.add(signMesh);
   reg.labelPlanes.push({ mesh: signMesh, dayTex: signDayTex, nightTex: signNightTex });
 
   // Glowing Registration Monitor sitting visibly on the open counter
-  const monHousingGeo = new RoundedBoxGeometry(1.05, 0.68, 0.16, 2, 0.05);
+  const monHousingGeo = new THREE.BoxGeometry(1.05, 0.68, 0.16);
   const monHousing = new THREE.Mesh(monHousingGeo, slateMat);
   monHousing.position.set(1.05, 1.4, 0.58);
   monHousing.rotation.set(-0.28, -0.35, 0);
@@ -193,7 +221,7 @@ export function buildRegistrationDeskDiorama(
     roughness: 0.78,
     metalness: 0.04,
   });
-  const pylonGeo = new RoundedBoxGeometry(1.35, 4.1, 0.42, 3, 0.08);
+  const pylonGeo = new THREE.BoxGeometry(1.35, 4.1, 0.42);
   const regPylon = new THREE.Mesh(pylonGeo, [
     pylonMat,
     pylonMat,
@@ -209,15 +237,15 @@ export function buildRegistrationDeskDiorama(
   root.add(regPylon);
 
   // 3. Port Registration Gate Arch on Pier Jetty Entrance
-  const gatePillarGeo = new RoundedBoxGeometry(0.32, 2.25, 0.32, 2, 0.06);
+  const gatePillarGeo = new THREE.BoxGeometry(0.32, 2.25, 0.32);
   [-1.0, 1.0].forEach((zOff) => {
     const pillar = new THREE.Mesh(gatePillarGeo, navyMat);
     pillar.position.set(-4.7, QUAY_TOP_Y + 1.12, 0.65 + zOff);
     pillar.castShadow = true;
     root.add(pillar);
   });
-  const gateBeamGeo = new RoundedBoxGeometry(0.42, 0.42, 2.65, 3, 0.08);
-  const gateBeam = new THREE.Mesh(gateBeamGeo, boatBlueMat);
+  const gateBeamGeo = new THREE.BoxGeometry(0.42, 0.42, 2.65);
+  const gateBeam = new THREE.Mesh(gateBeamGeo, mintCanopyMat);
   gateBeam.position.set(-4.7, QUAY_TOP_Y + 2.35, 0.65);
   gateBeam.castShadow = true;
   root.add(gateBeam);

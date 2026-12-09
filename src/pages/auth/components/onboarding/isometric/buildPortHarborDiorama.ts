@@ -8,7 +8,7 @@ import {
 
 export interface PortHarborDioramaHandle {
   group: THREE.Group;
-  update: (elapsed: number) => void;
+  update: (elapsed: number, flowStage?: number) => void;
 }
 
 export { HARBOR_HUB_ORIGIN };
@@ -22,8 +22,8 @@ export function buildPortHarborDiorama(reg: ThemeReactiveMaterials): PortHarborD
 
   return {
     group: root,
-    update(elapsed: number) {
-      animatePortHarborDiorama(elapsed, structures, crew);
+    update(elapsed: number, flowStage?: number) {
+      animatePortHarborDiorama(elapsed, structures, crew, flowStage);
     },
   };
 }

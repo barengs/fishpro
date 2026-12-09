@@ -18,7 +18,7 @@ export function HeroOceanArt() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const handleRef = useRef<IsometricDioramaHandle | null>(null);
   const isDarkRef = useRef<boolean>(isDark);
-  const stagesRef = useRef({ harbor: 0, lighthouse: 0, faq: 0 });
+  const stagesRef = useRef({ route: 0, harbor: 0, flow: 0, lighthouse: 0, faq: 0 });
 
   const [webglReady, setWebglReady] = useState<boolean>(() => hasWebGLContext());
   const [stageState, setStageState] = useState<{
@@ -55,6 +55,8 @@ export function HeroOceanArt() {
         stagesRef.current.harbor,
         stagesRef.current.lighthouse,
         stagesRef.current.faq,
+        stagesRef.current.route,
+        stagesRef.current.flow,
       );
     };
 
@@ -101,17 +103,21 @@ export function HeroOceanArt() {
       const peranEl = document.getElementById("peran");
       const tanyaEl = document.getElementById("tanya");
 
+      let route = 0;
       let harbor = 0;
+      let flow = 0;
       let lighthouse = 0;
       let faq = 0;
 
+      const scrollEngage = Math.min(1, Math.max(0, (window.scrollY - 80) / 140));
+
       if (alurEl) {
         const rect = alurEl.getBoundingClientRect();
-        // Pastikan di puncak halaman (0–80px) tetap 100% di Hero view samping meskipun di layar mobile tinggi
-        const scrollEngage = Math.min(1, Math.max(0, (window.scrollY - 80) / 140));
-        // Transisi 0 -> 1 saat section kedua masuk ke layar dari bawah hingga sejajar atas
+        // Transisi 0 -> 1 saat section pelabuhan (#alur) masuk ke layar dari bawah hingga sejajar atas
         const rawHarbor = Math.min(1, Math.max(0, (vh * 0.9 - rect.top) / (vh * 0.72)));
         harbor = scrollEngage * rawHarbor;
+        const flowSpan = Math.max(1, rect.height - vh);
+        flow = Math.min(1, Math.max(0, -rect.top / flowSpan));
       } else {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
         const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
@@ -121,6 +127,8 @@ export function HeroOceanArt() {
       if (peranEl) {
         const rect = peranEl.getBoundingClientRect();
         lighthouse = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.65)));
+        const peranSpan = Math.max(1, rect.height - vh);
+        route = Math.min(1, Math.max(0, -rect.top / peranSpan));
       }
 
       if (tanyaEl) {
@@ -128,8 +136,8 @@ export function HeroOceanArt() {
         faq = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.65)));
       }
 
-      stagesRef.current = { harbor, lighthouse, faq };
-      handleRef.current?.setScrollStage(harbor, lighthouse, faq);
+      stagesRef.current = { route, harbor, flow, lighthouse, faq };
+      handleRef.current?.setScrollStage(harbor, lighthouse, faq, route, flow);
 
       if (wrapRef.current) {
         wrapRef.current.style.setProperty("--harbor-stage", harbor.toFixed(3));
