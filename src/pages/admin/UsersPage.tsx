@@ -1,8 +1,8 @@
 import { useSearchParams } from "react-router-dom";
 import { Anchor, Building2, UserCog } from "lucide-react";
 import { PageBreadcrumb } from "../../components/layout";
-import { OwnersTab } from "./OwnersTab";
-import { CaptainsTab } from "./CaptainsTab";
+import { OwnersManagementPage } from "../rbac/owners/OwnersManagementPage";
+import { CaptainsManagementPage } from "../rbac/captains/CaptainsManagementPage";
 import { AdminUsersTab } from "./roles-menus/AdminUsersTab";
 
 type UserTab = "staff" | "owners" | "captains";
@@ -88,8 +88,8 @@ export function UsersPage() {
       </div>
 
       {tab === "staff" && <AdminUsersTab />}
-      {tab === "owners" && <OwnersTab hideHeader />}
-      {tab === "captains" && <CaptainsTab hideHeader />}
+      {tab === "owners" && <OwnersManagementPage hideHeader />}
+      {tab === "captains" && <CaptainsManagementPage hideHeader />}
     </div>
   );
 }

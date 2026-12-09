@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
   Anchor,
@@ -98,6 +99,16 @@ const staffSearchItems: QuickSearchItem[] = [
 export function StaffSidebar() {
   const navigate = useNavigate();
   const toast = useToast();
+  const visibleSearchItems = useMemo(
+    () =>
+      staffSearchItems.filter(
+        (item) =>
+          item.to === "/staff" ||
+          item.to.startsWith("/staff/profile") ||
+          authService.hasMenuPermission(item.to),
+      ),
+    [],
+  );
 
   const userRole = authService.getUserRole();
   if (userRole && userRole !== "admin" && userRole !== "superadmin") {
@@ -118,7 +129,7 @@ export function StaffSidebar() {
       brandSublabel="Operasional"
       sidebarAriaLabel="Sidebar Staf Lapangan"
       storageKey="fco-staff-sidebar-open"
-      searchItems={staffSearchItems}
+      searchItems={visibleSearchItems}
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <StaffSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={

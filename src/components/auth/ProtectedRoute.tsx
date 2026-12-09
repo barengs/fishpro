@@ -10,6 +10,7 @@ const LockOverlayContext = createContext(false);
 
 interface ProtectedRouteProps {
   allowedRoles?: string[];
+  requireMenuPermission?: boolean;
   children?: React.ReactNode;
 }
 
@@ -17,12 +18,13 @@ interface ProtectedRouteProps {
  * ProtectedRoute:
  * Melindungi rute privat agar hanya dapat diakses saat sesi aktif.
  * Jika sesi tidak valid, alihkan ke /login dengan replace: true.
- * Jika peran tidak sesuai, alihkan ke dashboard perannya sendiri.
+ * Jika peran atau izin menu RBAC tidak sesuai, alihkan ke dashboard perannya sendiri.
  * Jika layar sedang dikunci, dashboard tetap dirender buram dengan transisi halus
  * di belakang overlay LockScreen.
  */
 export function ProtectedRoute({
   allowedRoles,
+  requireMenuPermission = false,
   children,
 }: ProtectedRouteProps) {
   const isInsideLockOverlay = useContext(LockOverlayContext);
@@ -49,6 +51,10 @@ export function ProtectedRoute({
     if (!allowedRoles.includes(userRole)) {
       return <Navigate to={authService.getDashboardUrl()} replace />;
     }
+  }
+
+  if (requireMenuPermission && !authService.hasMenuPermission(location.pathname)) {
+    return <Navigate to={authService.getDashboardUrl()} replace />;
   }
 
   const content = children ? <>{children}</> : <Outlet />;

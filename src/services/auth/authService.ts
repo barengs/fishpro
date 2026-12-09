@@ -14,6 +14,7 @@ import type {
   ProfileResponse,
   ChangePasswordPayload,
 } from "./types";
+import { checkMenuAccess } from "../../pages/rbac/rbacRegistry";
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
@@ -440,15 +441,7 @@ export const authService = {
   },
 
   hasMenuPermission(urlPath: string): boolean {
-    if (this.isSuperAdmin()) return true;
-    const menus = this.getUserMenus();
-    if (!menus || menus.length === 0) return true;
-    return menus.some((m) => {
-      if (m.can_view === false) return false;
-      const cleanMenuUrl = (m.url || "").replace(/\/+$/, "");
-      const cleanPath = urlPath.replace(/\/+$/, "");
-      return cleanPath === cleanMenuUrl || cleanPath.startsWith(cleanMenuUrl + "/");
-    });
+    return checkMenuAccess(urlPath, this.getUserMenus(), this.isSuperAdmin());
   },
 
   getDashboardUrl(): string {

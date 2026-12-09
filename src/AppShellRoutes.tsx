@@ -28,7 +28,40 @@ const StaffDashboard = lazy(() =>
   })),
 );
 
-// Lazy-loaded Admin pages
+// Lazy-loaded RBAC-managed modules (izin akses dikontrol dinamis via RoleMenu)
+const IotScalesPage = lazy(() =>
+  import("./pages/rbac/scales/IotScalesPage").then((m) => ({
+    default: m.IotScalesPage,
+  })),
+);
+const ShipsPage = lazy(() =>
+  import("./pages/rbac/ships/ShipsPage").then((m) => ({ default: m.ShipsPage })),
+);
+const OwnersManagementPage = lazy(() =>
+  import("./pages/rbac/owners/OwnersManagementPage").then((m) => ({
+    default: m.OwnersManagementPage,
+  })),
+);
+const CaptainsManagementPage = lazy(() =>
+  import("./pages/rbac/captains/CaptainsManagementPage").then((m) => ({
+    default: m.CaptainsManagementPage,
+  })),
+);
+const CatchesPage = lazy(() =>
+  import("./pages/rbac/catches/CatchesPage").then((m) => ({
+    default: m.CatchesPage,
+  })),
+);
+const SpeciesPage = lazy(() =>
+  import("./pages/rbac/species/SpeciesPage").then((m) => ({
+    default: m.SpeciesPage,
+  })),
+);
+const AreasPage = lazy(() =>
+  import("./pages/rbac/areas/AreasPage").then((m) => ({ default: m.AreasPage })),
+);
+
+// Lazy-loaded Admin pages (tata kelola eksklusif Super Admin)
 const AdminLayout = lazy(() =>
   import("./pages/admin/components/AdminSidebar").then((m) => ({
     default: m.AdminLayout,
@@ -39,32 +72,8 @@ const AdminDashboard = lazy(() =>
     default: m.AdminDashboard,
   })),
 );
-const ShipsPage = lazy(() =>
-  import("./pages/admin/ShipsPage").then((m) => ({ default: m.ShipsPage })),
-);
 const UsersPage = lazy(() =>
   import("./pages/admin/UsersPage").then((m) => ({ default: m.UsersPage })),
-);
-const OwnersTab = lazy(() =>
-  import("./pages/admin/OwnersTab").then((m) => ({ default: m.OwnersTab })),
-);
-const CaptainsTab = lazy(() =>
-  import("./pages/admin/CaptainsTab").then((m) => ({
-    default: m.CaptainsTab,
-  })),
-);
-const CatchesPage = lazy(() =>
-  import("./pages/admin/CatchesPage").then((m) => ({
-    default: m.CatchesPage,
-  })),
-);
-const SpeciesPage = lazy(() =>
-  import("./pages/admin/SpeciesPage").then((m) => ({
-    default: m.SpeciesPage,
-  })),
-);
-const AreasPage = lazy(() =>
-  import("./pages/admin/AreasPage").then((m) => ({ default: m.AreasPage })),
 );
 const QuotaPnbpPage = lazy(() =>
   import("./pages/admin/QuotaPnbpPage").then((m) => ({
@@ -106,11 +115,6 @@ const QuotaAuditPage = lazy(() =>
 const PredictQuotaPage = lazy(() =>
   import("./pages/regulator/PredictQuotaPage").then((m) => ({
     default: m.PredictQuotaPage,
-  })),
-);
-const IotScalesPage = lazy(() =>
-  import("./pages/regulator/IotScalesPage").then((m) => ({
-    default: m.IotScalesPage,
   })),
 );
 const VerifyBlockchainPage = lazy(() =>
@@ -211,13 +215,62 @@ export function AppShellRoutes() {
           }
         >
           <Route index element={<StaffDashboard />} />
-          <Route path="scales" element={<IotScalesPage />} />
-          <Route path="catches" element={<CatchesPage />} />
-          <Route path="ships" element={<ShipsPage />} />
-          <Route path="owners" element={<OwnersTab />} />
-          <Route path="captains" element={<CaptainsTab />} />
-          <Route path="species" element={<SpeciesPage />} />
-          <Route path="areas" element={<AreasPage />} />
+          <Route
+            path="scales"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <IotScalesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="catches"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <CatchesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ships"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <ShipsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="owners"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <OwnersManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="captains"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <CaptainsManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="species"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <SpeciesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="areas"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <AreasPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
 
@@ -241,8 +294,8 @@ export function AppShellRoutes() {
               </ProtectedRoute>
             }
           />
-          <Route path="owners" element={<OwnersTab />} />
-          <Route path="captains" element={<CaptainsTab />} />
+          <Route path="owners" element={<OwnersManagementPage />} />
+          <Route path="captains" element={<CaptainsManagementPage />} />
           <Route path="catches" element={<CatchesPage />} />
           <Route path="species" element={<SpeciesPage />} />
           <Route path="areas" element={<AreasPage />} />
@@ -293,7 +346,14 @@ export function AppShellRoutes() {
           <Route index element={<RegulatorDashboard />} />
           <Route path="audit" element={<QuotaAuditPage />} />
           <Route path="predict-quota" element={<PredictQuotaPage />} />
-          <Route path="scales" element={<IotScalesPage />} />
+          <Route
+            path="scales"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <IotScalesPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="manual-quota"
             element={<Navigate to="/regulator/audit" replace />}

@@ -1,17 +1,19 @@
-import { PageToolbar } from "../../components/layout";
+import { PageToolbar } from "../../../components/layout";
 import {
   DataTable,
   type Column,
   CrudActions,
   StatusChip,
   AlertBanner,
-} from "../../components/ui";
-import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../components/modals";
-import { ShipFormWizard } from "../../components/ship-wizard";
-import type { Ship } from "../../services/ships";
-import { useAdminShips } from "./hooks/useAdminShips";
+} from "../../../components/ui";
+import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { ShipFormWizard } from "../../../components/ship-wizard";
+import type { Ship } from "../../../services/ships";
+import { useRbacPermission } from "../useRbacPermission";
+import { useShipsManager } from "./useShipsManager";
 
 export function ShipsPage() {
+  const { canCreate, canEdit, canDelete } = useRbacPermission("ships");
   const {
     rows,
     loading,
@@ -37,7 +39,7 @@ export function ShipsPage() {
     requestDelete,
     cancelDelete,
     handleConfirmDelete,
-  } = useAdminShips();
+  } = useShipsManager();
 
   const columns: Column<Ship>[] = [
     {
@@ -117,8 +119,8 @@ export function ShipsPage() {
       render: (r) => (
         <CrudActions
           onDetail={() => openDetail(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() => requestDelete({ id: r.id, name: r.name })}
+          onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+          onDelete={canDelete ? () => requestDelete({ id: r.id, name: r.name }) : undefined}
         />
       ),
     },
@@ -133,7 +135,7 @@ export function ShipsPage() {
         searchValue={search}
         onSearchChange={setSearch}
         addLabel="Tambah kapal"
-        onAdd={handleOpenAdd}
+        onAdd={canCreate ? handleOpenAdd : undefined}
       />
 
       <AlertBanner

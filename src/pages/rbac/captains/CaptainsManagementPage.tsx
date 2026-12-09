@@ -1,19 +1,23 @@
-import { PageToolbar } from "../../components/layout";
-import { DataTable, type Column, CrudActions, AlertBanner } from "../../components/ui";
-import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
-import { CaptainModal } from "../../components/modals/CaptainModal";
+import { PageToolbar } from "../../../components/layout";
+import { DataTable, type Column, CrudActions, AlertBanner } from "../../../components/ui";
+import { ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { CaptainModal } from "../../../components/modals/CaptainModal";
 import {
   AccountQuickToggleButton,
   AccountStatusCell,
   AccountStatusFilterBar,
   getAccountStatusDisplay,
-} from "../../components/account";
-import { authService } from "../../services/auth";
-import type { Captain } from "../../services/captains";
-import { useCaptainsManager } from "./hooks/useCaptainsManager";
+} from "../../../components/account";
+import { authService } from "../../../services/auth";
+import type { Captain } from "../../../services/captains";
+import { useRbacPermission } from "../useRbacPermission";
+import { useCaptainsManager } from "./useCaptainsManager";
 
-export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {}) {
+export function CaptainsManagementPage({
+  hideHeader = false,
+}: { hideHeader?: boolean } = {}) {
   const isSuperAdmin = authService.isSuperAdmin();
+  const { canCreate, canEdit, canDelete } = useRbacPermission("captains");
   const {
     rows,
     filteredRows,
@@ -137,8 +141,8 @@ export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {
           )}
           <CrudActions
             onDetail={() => openDetail(r)}
-            onEdit={() => handleOpenEdit(r)}
-            onDelete={() => requestDelete({ id: r.id, name: r.full_name })}
+            onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+            onDelete={canDelete ? () => requestDelete({ id: r.id, name: r.full_name }) : undefined}
           />
         </div>
       ),
@@ -158,7 +162,7 @@ export function CaptainsTab({ hideHeader = false }: { hideHeader?: boolean } = {
         searchValue={search}
         onSearchChange={setSearch}
         addLabel="Tambah nahkoda"
-        onAdd={handleOpenAdd}
+        onAdd={canCreate ? handleOpenAdd : undefined}
       />
 
       <AlertBanner

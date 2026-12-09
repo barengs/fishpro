@@ -20,6 +20,13 @@ import {
   resolveSafeRedirect,
 } from "./formatters.ts";
 import { loginSchema, catchStep1Schema } from "./schemas.ts";
+import {
+  checkMenuAccess,
+  isRegisteredFrontendRoute,
+  resolveCrudPermissions,
+  resolveRbacModuleKey,
+} from "../pages/rbac/rbacRegistry.ts";
+import type { UserPermittedMenu } from "../services/auth/types.ts";
 import type { FishCatch } from "../services/catches/types.ts";
 import type { Ship } from "../services/ships/types.ts";
 
@@ -149,4 +156,37 @@ assertEqual(
   "External redirect rejected",
 );
 
-console.log("All 16 unit assertions passed.");
+// 4. RBAC registry & prefix-agnostic permission resolution tests
+assertEqual(resolveRbacModuleKey("/staff/species?tab=individual"), "species");
+assertEqual(resolveRbacModuleKey("/admin/scales"), "scales");
+assertEqual(resolveRbacModuleKey("/regulator/scales"), "scales");
+assertEqual(resolveRbacModuleKey("/owner/catches"), null, "Owner familiar catches stay isolated");
+assertEqual(resolveRbacModuleKey("/captain/catches"), null, "Captain familiar catches stay isolated");
+assertEqual(isRegisteredFrontendRoute("/staff/scales"), true);
+assertEqual(isRegisteredFrontendRoute("/admin/tidak-ada"), false);
+
+const staffMenus: UserPermittedMenu[] = [
+  { name: "Dashboard", url: "/staff", can_view: true },
+  { name: "Kapal", url: "/admin/ships", can_view: true, can_create: true, can_edit: false, can_delete: false },
+  { name: "Timbangan", url: "/staff/scales", can_view: true, can_create: false },
+  { name: "Spesies", url: "/admin/species", can_view: false },
+];
+
+// Portal root (/staff) must NOT automatically grant permission to /staff/areas!
+assertEqual(checkMenuAccess("/staff", staffMenus, false), true, "Staff dashboard allowed");
+assertEqual(checkMenuAccess("/staff/areas", staffMenus, false), false, "Staff /staff/areas denied even when /staff is in menus");
+assertEqual(checkMenuAccess("/staff/ships", staffMenus, false), true, "/admin/ships in RBAC unlocks /staff/ships");
+assertEqual(checkMenuAccess("/staff/species", staffMenus, false), false, "can_view=false denies /staff/species");
+assertEqual(checkMenuAccess("/staff/areas", staffMenus, true), true, "SuperAdmin always bypasses");
+
+const shipsPerms = resolveCrudPermissions("/staff/ships", staffMenus, false);
+assertEqual(shipsPerms.canView, true);
+assertEqual(shipsPerms.canCreate, true);
+assertEqual(shipsPerms.canEdit, false);
+assertEqual(shipsPerms.canDelete, false);
+
+const scalesPerms = resolveCrudPermissions("scales", staffMenus, false);
+assertEqual(scalesPerms.canView, true);
+assertEqual(scalesPerms.canCreate, false);
+
+console.log("All 29 unit assertions passed.");

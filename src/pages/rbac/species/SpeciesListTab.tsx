@@ -8,12 +8,14 @@ import {
 } from "../../../components/ui";
 import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../../components/modals";
 import { PageToolbar } from "../../../components/layout";
-import { CsvImportModal } from "./CsvImportModal";
+import { CsvImportModal } from "../shared/CsvImportModal";
 import { fishSpeciesService, type FishSpecies } from "../../../services/fish";
 import { Download, FileUp } from "lucide-react";
+import { useRbacPermission } from "../useRbacPermission";
 import { useSpeciesList } from "./hooks/useSpeciesList";
 
 export function SpeciesListTab() {
+  const { canCreate, canEdit, canDelete } = useRbacPermission("species");
   const {
     speciesList,
     search,
@@ -84,8 +86,8 @@ export function SpeciesListTab() {
       render: (r) => (
         <CrudActions
           onDetail={() => openDetail(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() => requestDelete({ id: r.id, name: r.name })}
+          onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+          onDelete={canDelete ? () => requestDelete({ id: r.id, name: r.name }) : undefined}
         />
       ),
     },
@@ -98,7 +100,7 @@ export function SpeciesListTab() {
         searchValue={search}
         onSearchChange={setSearch}
         addLabel="Tambah Spesies"
-        onAdd={handleOpenAdd}
+        onAdd={canCreate ? handleOpenAdd : undefined}
         extraActions={
           <>
             <a
@@ -113,18 +115,20 @@ export function SpeciesListTab() {
               />
               <span>Unduh Template CSV</span>
             </a>
-            <button
-              type="button"
-              onClick={openImportModal}
-              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <FileUp
-                size={16}
-                className="text-emerald-600 dark:text-emerald-400"
-                aria-hidden="true"
-              />
-              <span>Impor Spesies</span>
-            </button>
+            {canCreate && (
+              <button
+                type="button"
+                onClick={openImportModal}
+                className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-lg text-sm font-semibold border border-[#d9dee8] dark:border-[#2a3753] bg-white dark:bg-[#0f1729] hover:bg-[#f1f4f9] dark:hover:bg-[#141d33] text-[#0f172a] dark:text-[#e8edf7] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <FileUp
+                  size={16}
+                  className="text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>Impor Spesies</span>
+              </button>
+            )}
           </>
         }
       />

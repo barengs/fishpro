@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { PageToolbar } from "../../components/layout";
-import { DataTable, type Column, CrudActions, AlertBanner } from "../../components/ui";
-import { useCrudModal, useConfirmDelete, useDetailModal } from "../../hooks";
-import { ConfirmDeleteModal, DetailModal } from "../../components/modals";
-import { OwnerModal } from "../../components/modals/OwnerModal";
+import { PageToolbar } from "../../../components/layout";
+import { DataTable, type Column, CrudActions, AlertBanner } from "../../../components/ui";
+import { useCrudModal, useConfirmDelete, useDetailModal } from "../../../hooks";
+import { ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { OwnerModal } from "../../../components/modals/OwnerModal";
 import {
   AccountQuickToggleButton,
   AccountStatusCell,
@@ -11,15 +11,19 @@ import {
   filterRowsByAccountStatus,
   getAccountStatusDisplay,
   type AccountFilterValue,
-} from "../../components/account";
-import { authService } from "../../services/auth";
+} from "../../../components/account";
+import { authService } from "../../../services/auth";
 import {
   ownersService,
   type Owner,
   type CreateOwnerPayload,
-} from "../../services/owners";
+} from "../../../services/owners";
+import { useRbacPermission } from "../useRbacPermission";
 
-export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {}) {
+export function OwnersManagementPage({
+  hideHeader = false,
+}: { hideHeader?: boolean } = {}) {
+  const { canCreate, canEdit, canDelete } = useRbacPermission("owners");
   const [rows, setRows] = useState<Owner[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -236,8 +240,8 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
           )}
           <CrudActions
             onDetail={() => openDetail(r)}
-            onEdit={() => handleOpenEdit(r)}
-            onDelete={() => requestDelete({ id: r.id, name: r.full_name })}
+            onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+            onDelete={canDelete ? () => requestDelete({ id: r.id, name: r.full_name }) : undefined}
           />
         </div>
       ),
@@ -257,7 +261,7 @@ export function OwnersTab({ hideHeader = false }: { hideHeader?: boolean } = {})
         searchValue={search}
         onSearchChange={setSearch}
         addLabel="Tambah pemilik"
-        onAdd={handleOpenAdd}
+        onAdd={canCreate ? handleOpenAdd : undefined}
       />
 
       <AlertBanner
