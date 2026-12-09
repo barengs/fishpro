@@ -21,6 +21,9 @@ export function HeroOceanArt() {
   const isDarkRef = useRef<boolean>(isDark);
   const stagesRef = useRef({ route: 0, harbor: 0, flow: 0, lighthouse: 0, faq: 0 });
 
+  const [isMobileViewport] = useState<boolean>(
+    () => typeof window !== "undefined" && window.innerWidth <= 920,
+  );
   const [webglReady, setWebglReady] = useState<boolean>(true);
   const [sceneMounted, setSceneMounted] = useState<boolean>(false);
   const [stageState, setStageState] = useState<{
@@ -45,7 +48,6 @@ export function HeroOceanArt() {
 
     let cancelled = false;
     let instance: IsometricDioramaHandle | undefined;
-    let timerId = 0;
     let revealRaf = 0;
     let loaded = false;
 
@@ -92,25 +94,16 @@ export function HeroOceanArt() {
     };
 
     // Progressive 3D Loading:
-    // - Desktop (> 920px): auto-load full 3D WebGL right after window.load
+    // - Desktop (> 920px): load full 3D WebGL immediately without 2D SVG poster flash
     // - Mobile (<= 920px): show instant anime SVG poster, upgrade to full 3D on first interaction
-    const isMobileViewport = window.innerWidth <= 920;
-    const scheduleDesktopLoad = () => {
-      if (cancelled || loaded || isMobileViewport) return;
-      timerId = window.setTimeout(loadDiorama, 300);
-    };
-
     if (!isMobileViewport) {
-      if (document.readyState === "complete") {
-        scheduleDesktopLoad();
-      } else {
-        window.addEventListener("load", scheduleDesktopLoad, { once: true });
-      }
+      loadDiorama();
+    } else {
+      window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
+      window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
+      window.addEventListener("touchstart", loadDiorama, { once: true, passive: true });
+      window.addEventListener("keydown", loadDiorama, { once: true, passive: true });
     }
-    window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
-    window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
-    window.addEventListener("touchstart", loadDiorama, { once: true, passive: true });
-    window.addEventListener("keydown", loadDiorama, { once: true, passive: true });
 
     const onHmr = (ev: Event) => {
       const mountFn = (ev as CustomEvent).detail;
@@ -129,12 +122,10 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", scheduleDesktopLoad);
       window.removeEventListener("scroll", loadDiorama);
       window.removeEventListener("pointerdown", loadDiorama);
       window.removeEventListener("touchstart", loadDiorama);
       window.removeEventListener("keydown", loadDiorama);
-      if (timerId) window.clearTimeout(timerId);
       if (revealRaf) window.cancelAnimationFrame(revealRaf);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {
@@ -143,7 +134,7 @@ export function HeroOceanArt() {
       handleRef.current = null;
       instance?.dispose();
     };
-  }, [webglReady]);
+  }, [webglReady, isMobileViewport]);
 
   useEffect(() => {
     const computeStages = () => {
@@ -212,7 +203,7 @@ export function HeroOceanArt() {
       window.removeEventListener("scroll", computeStages);
       window.removeEventListener("resize", computeStages);
     };
-  }, [webglReady]);
+  }, [webglReady, isMobileViewport]);
 
   return (
     <div
@@ -222,7 +213,7 @@ export function HeroOceanArt() {
     >
       {webglReady ? (
         <>
-          {!sceneMounted && <HeroAnimePosterSvg isDark={isDark} />}
+          {isMobileViewport && !sceneMounted && <HeroAnimePosterSvg isDark={isDark} />}
           <canvas
             ref={canvasRef}
             className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
