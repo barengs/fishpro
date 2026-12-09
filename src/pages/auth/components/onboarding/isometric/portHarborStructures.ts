@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import {
   createBrandPlaqueTexture,
   createGroundLabelTexture,
-  createIotScreenTexture,
+  createIotScreenDisplay,
   createRoofRingTexture,
   createRoundedRectShape,
   createVerticalPylonTexture,
@@ -34,6 +34,7 @@ export interface PortHarborStructuresResult {
   weighedFishCrate: THREE.Group;
   vessel1: THREE.Group;
   vessel2: THREE.Group;
+  setIotWeight: (weightKg: number, locked: boolean) => void;
   materials: PortHarborMaterials;
 }
 
@@ -412,7 +413,8 @@ export function buildPortHarborStructures(
   housing.castShadow = true;
   scaleStation.add(housing);
 
-  const iotTex = createIotScreenTexture();
+  const iotDisplay = createIotScreenDisplay();
+  const iotTex = iotDisplay.texture;
   const iotScreenMat = new THREE.MeshStandardMaterial({
     map: iotTex,
     emissiveMap: iotTex,
@@ -643,6 +645,7 @@ export function buildPortHarborStructures(
     weighedFishCrate,
     vessel1,
     vessel2,
+    setIotWeight: iotDisplay.setReading,
     materials: {
       pylonMat,
       slateMat,

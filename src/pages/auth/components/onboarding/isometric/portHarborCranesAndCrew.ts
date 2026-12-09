@@ -218,6 +218,7 @@ export function animatePortHarborDiorama(
         carriedCrate.visible = s1 > 0.22;
         weighedFishCrate.visible = false;
         iotScreenMat.emissiveIntensity = 0.42;
+        structures.setIotWeight(0, false);
       } else if (s1 < 0.82) {
         const walkT = (s1 - 0.35) / 0.47;
         const xPos = THREE.MathUtils.lerp(-7.25, -5.25, walkT);
@@ -230,7 +231,9 @@ export function animatePortHarborDiorama(
         carriedCrate.visible = true;
         weighedFishCrate.visible = false;
         iotScreenMat.emissiveIntensity = 0.48;
+        structures.setIotWeight(0, false);
       } else {
+        const weighRamp = Math.min(1, (s1 - 0.82) / 0.16);
         carrierWorker.position.set(-5.25, QUAY_TOP_Y, -0.46);
         carrierWorker.rotation.y = Math.PI * 0.5;
         carrierWorker.rotation.x = 0;
@@ -239,6 +242,7 @@ export function animatePortHarborDiorama(
         weighedFishCrate.visible = true;
         weighedFishCrate.position.y = 0.27;
         iotScreenMat.emissiveIntensity = 0.92;
+        structures.setIotWeight(38.2 * weighRamp, weighRamp >= 0.99);
       }
 
       // Officer waits by IoT scale inspecting reading
@@ -264,6 +268,7 @@ export function animatePortHarborDiorama(
       animateCrewStride(carrierWorker, 0);
 
       iotScreenMat.emissiveIntensity = 0.8 + Math.sin(elapsed * 4.5) * 0.25;
+      structures.setIotWeight(38.2, true);
 
       // Officer walks from IoT scale (-3.35, -0.35) to TPI office (-1.9, -1.05) to process quota & PNBP
       const offWalk = Math.min(1, s2 / 0.72);
@@ -303,6 +308,7 @@ export function animatePortHarborDiorama(
       southCarriedCrate.visible = true;
 
       iotScreenMat.emissiveIntensity = 1.0;
+      structures.setIotWeight(38.2, true);
     }
     return;
   }
@@ -335,6 +341,7 @@ export function animatePortHarborDiorama(
     carriedCrate.visible = cycle > 0.12;
     weighedFishCrate.visible = false;
     iotScreenMat.emissiveIntensity = 0.42;
+    structures.setIotWeight(0, false);
     officer.rotation.z = 0;
   } else if (cycle < 0.56) {
     const walkT = (cycle - 0.22) / 0.34;
@@ -348,9 +355,11 @@ export function animatePortHarborDiorama(
     carriedCrate.visible = true;
     weighedFishCrate.visible = false;
     iotScreenMat.emissiveIntensity = 0.44;
+    structures.setIotWeight(0, false);
     officer.rotation.z = 0;
   } else if (cycle < 0.86) {
     const weighT = (cycle - 0.56) / 0.3;
+    const weighRamp = Math.min(1, weighT / 0.45);
     const settle = Math.sin(weighT * Math.PI) * 0.04;
     carrierWorker.position.set(-5.25, QUAY_TOP_Y, -0.46);
     carrierWorker.rotation.y = Math.PI * 0.5;
@@ -360,6 +369,7 @@ export function animatePortHarborDiorama(
     weighedFishCrate.visible = true;
     weighedFishCrate.position.y = 0.27 - settle;
     iotScreenMat.emissiveIntensity = 0.52 + Math.sin(weighT * Math.PI * 3) * 0.35;
+    structures.setIotWeight(38.2 * weighRamp, weighRamp >= 0.99);
     officer.rotation.z = Math.sin(weighT * Math.PI * 2) * 0.07;
   } else {
     const backT = (cycle - 0.86) / 0.14;
@@ -373,6 +383,7 @@ export function animatePortHarborDiorama(
     carriedCrate.visible = false;
     weighedFishCrate.visible = false;
     iotScreenMat.emissiveIntensity = 0.45;
+    structures.setIotWeight(0, false);
     officer.rotation.z = 0;
   }
 

@@ -265,43 +265,69 @@ export function createVerticalPylonTexture(lines: string[]): THREE.CanvasTexture
 }
 
 
-export function createIotScreenTexture(): THREE.CanvasTexture {
+export interface IotScreenDisplay {
+  texture: THREE.CanvasTexture;
+  setReading: (weightKg: number, locked: boolean) => void;
+}
+
+export function createIotScreenDisplay(): IotScreenDisplay {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
 
-  if (ctx) {
-    ctx.fillStyle = "#061529";
-    ctx.fillRect(0, 0, 512, 256);
-
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 10;
-    ctx.strokeRect(10, 10, 492, 236);
-
-    ctx.fillStyle = "#22c55e";
-    ctx.beginPath();
-    ctx.arc(458, 46, 12, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#7dd3fc";
-    ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("TIMBANGAN IoT", 34, 56);
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "800 108px ui-monospace, Menlo, Consolas, monospace";
-    ctx.fillText("38.2kg", 36, 178);
-
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("OTOMATIS · TERKUNCI", 34, 222);
-  }
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
+
+  let lastLabel = "";
+  let lastLocked: boolean | null = null;
+
+  const draw = (weightKg: number, locked: boolean) => {
+    const label = `${Math.max(0, weightKg).toFixed(1)}kg`;
+    if (label === lastLabel && locked === lastLocked) return;
+    lastLabel = label;
+    lastLocked = locked;
+
+    if (ctx) {
+      ctx.fillStyle = "#061529";
+      ctx.fillRect(0, 0, 512, 256);
+
+      ctx.strokeStyle = locked ? "#38bdf8" : "#0284c7";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 492, 236);
+
+      ctx.fillStyle = locked ? "#22c55e" : weightKg > 0 ? "#facc15" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(458, 46, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("TIMBANGAN IoT", 34, 56);
+
+      ctx.fillStyle = weightKg > 0 ? "#f8fafc" : "#94a3b8";
+      ctx.font = "800 108px ui-monospace, Menlo, Consolas, monospace";
+      ctx.fillText(label, 36, 178);
+
+      ctx.fillStyle = locked ? "#38bdf8" : "#7dd3fc";
+      ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(
+        locked ? "OTOMATIS · TERKUNCI" : weightKg > 0 ? "MENIMBANG..." : "SIAP TIMBANG",
+        34,
+        222,
+      );
+    }
+
+    tex.needsUpdate = true;
+  };
+
+  draw(0, false);
+
+  return {
+    texture: tex,
+    setReading: draw,
+  };
 }
 
 
