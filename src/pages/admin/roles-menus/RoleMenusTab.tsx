@@ -1,43 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronRight, Eye, SlidersHorizontal } from "lucide-react";
 import {
-  DataTable,
-  type Column,
-  CrudActions,
   AlertBanner,
+  DataTable,
+  RoleBadge,
+  type Column,
 } from "../../../components/ui";
-import { useCrudModal, useConfirmDelete } from "../../../hooks";
-import { ConfirmDeleteModal } from "../../../components/modals";
 import { PageToolbar } from "../../../components/layout";
-import { AssignRoleMenuModal } from "./AssignRoleMenuModal";
+import {
+  buildEffectiveRoleAccessProfiles,
+  doesRoleNameMatch,
+  type RoleEffectiveAccessProfile,
+} from "../../rbac/rbacRegistry";
 import {
   menusService,
   roleMenusService,
   rolesService,
-  type AssignMenuPayload,
   type Menu,
   type Role,
   type RoleMenu,
 } from "../../../services/admin";
+import { RoleAccessEditorWorkspace } from "./RoleAccessEditorWorkspace";
 
 export function RoleMenusTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [roleMenus, setRoleMenus] = useState<RoleMenu[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [menus, setMenus] = useState<Menu[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const {
-    target: deleteTarget,
-    open: isDeleteOpen,
-    requestDelete,
-    cancelDelete,
-  } = useConfirmDelete<{ id: number; name: string }>();
+  const [search, setSearch] = useState("");
 
-  const assignMenuModal = useCrudModal();
+  const selectedRoleParam = searchParams.get("role")?.trim() || "";
 
   const fetchData = async () => {
-    setLoading(true);
     setErrorMsg(null);
     try {
       const [rmData, rData, mData] = await Promise.all([
@@ -50,7 +48,7 @@ export function RoleMenusTab() {
       setMenus(mData);
     } catch (err: unknown) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Gagal memuat relasi peran-menu",
+        err instanceof Error ? err.message : "Gagal memuat data hak akses peran",
       );
     } finally {
       setLoading(false);
@@ -76,7 +74,7 @@ export function RoleMenusTab() {
           setErrorMsg(
             err instanceof Error
               ? err.message
-              : "Gagal memuat relasi peran-menu",
+              : "Gagal memuat data hak akses peran",
           );
         }
       } finally {
@@ -89,107 +87,242 @@ export function RoleMenusTab() {
     };
   }, []);
 
-  const handleAssignMenuSubmit = async (payload: AssignMenuPayload) => {
-    await roleMenusService.assignMenu(payload);
-    setToastMsg("Hak akses menu untuk peran berhasil ditetapkan.");
-    setTimeout(() => setToastMsg(null), 3000);
-    fetchData();
+  const roleProfiles = useMemo(
+    () => buildEffectiveRoleAccessProfiles({ roles, menus, roleMenus }),
+    [roles, menus, roleMenus],
+  );
+
+  const selectedProfile = useMemo(() => {
+    if (!selectedRoleParam) return null;
+    return (
+      roleProfiles.find((p) =>
+        doesRoleNameMatch(p.roleName, selectedRoleParam),
+      ) || null
+    );
+  }, [roleProfiles, selectedRoleParam]);
+
+  const filteredRoles = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return roleProfiles;
+    return roleProfiles.filter(
+      (p) =>
+        p.roleName.toLowerCase().includes(q) ||
+        p.roleLabel.toLowerCase().includes(q) ||
+        p.summaryModeLabel.toLowerCase().includes(q) ||
+        p.entries.some(
+          (e) =>
+            e.menuName.toLowerCase().includes(q) ||
+            (e.moduleKey || "").toLowerCase().includes(q),
+        ),
+    );
+  }, [roleProfiles, search]);
+
+  const openRoleEditor = (roleName: string) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("role", roleName);
+        return next;
+      },
+      { replace: false },
+    );
   };
 
-  const handleConfirmDelete = async () => {
-    if (!deleteTarget) return;
-    setDeleting(true);
-    const targetId = deleteTarget.id;
-    try {
-      await roleMenusService.delete(targetId);
-      setRoleMenus((prev) => prev.filter((r) => r.id !== targetId));
-      setToastMsg("Relasi menu berhasil dihapus.");
-      setTimeout(() => setToastMsg(null), 3000);
-      cancelDelete();
-      fetchData();
-    } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Gagal menghapus relasi menu",
-      );
-    } finally {
-      setDeleting(false);
-    }
+  const closeRoleEditor = () => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("role");
+        return next;
+      },
+      { replace: true },
+    );
   };
 
-  const rmCols: Column<RoleMenu>[] = [
+  const handleSaved = async (message: string) => {
+    setToastMsg(message);
+    setTimeout(() => setToastMsg(null), 3500);
+    await fetchData();
+  };
+
+  const roleCols: Column<RoleEffectiveAccessProfile>[] = [
     {
       key: "role",
-      header: "Peran / Menu",
-      flex: 3,
-      render: (r) => (
-        <div>
-          <div className="text-sm font-bold text-strong">{r.role}</div>
-          <div className="sm:hidden text-xs text-soft font-medium">
-            Menu: {r.menu}
+      header: "Peran",
+      flex: 1.8,
+      minWidth: 165,
+      render: (p) => {
+        const isSuperAdmin = p.canonicalRole === "superadmin";
+        const activeCount = p.entries.filter((e) => e.canView).length;
+        return (
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <RoleBadge
+                role={p.roleName}
+                label={p.roleLabel}
+                size="sm"
+                variant="subtle"
+              />
+              {p.roleLabel.toLowerCase() !== p.roleName.toLowerCase() && (
+                <code className="text-[11px] font-mono text-soft">
+                  {p.roleName}
+                </code>
+              )}
+            </div>
+            <div className="sm:hidden mt-1.5 text-xs text-soft">
+              {isSuperAdmin
+                ? `Kendali Penuh Sistem · ${activeCount} akses`
+                : activeCount > 0
+                  ? `${activeCount} menu aktif`
+                  : "Kosong (0 menu)"}
+            </div>
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
-      key: "menu",
-      header: "Menu",
-      flex: 2,
+      key: "mode",
+      header: "Status & Mode Akses",
+      flex: 1.6,
+      minWidth: 165,
       hideOnMobile: true,
-      render: (r) => <span className="text-sm font-semibold">{r.menu}</span>,
+      render: (p) => {
+        const isSuperAdmin = p.canonicalRole === "superadmin";
+        const activeCount = p.entries.filter((e) => e.canView).length;
+
+        const badgeCls = isSuperAdmin
+          ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20"
+          : activeCount > 0
+            ? "bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20"
+            : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20";
+
+        return (
+          <div className="space-y-1">
+            <span
+              className={`inline-block text-[11px] leading-4 font-semibold px-2 py-0.5 rounded whitespace-nowrap ${badgeCls}`}
+            >
+              {p.summaryModeLabel}
+            </span>
+          </div>
+        );
+      },
     },
     {
-      key: "permissions",
-      header: "Izin Akses",
+      key: "menus",
+      header: "Menu yang Dapat Diakses",
       flex: 3,
+      minWidth: 230,
       hideOnMobile: true,
-      render: (r) => (
-        <div className="flex gap-1.5 flex-wrap">
-          {r.can_view && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-              Lihat
+      render: (p) => {
+        const isSuperAdmin = p.canonicalRole === "superadmin";
+        const activeEntries = p.entries.filter((e) => e.canView);
+
+        if (isSuperAdmin) {
+          return (
+            <span className="text-xs text-soft">
+              Seluruh {activeEntries.length} halaman tata kelola &amp; modul
+              operasional (otomatis oleh sistem)
             </span>
-          )}
-          {r.can_create && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Buat
+          );
+        }
+
+        if (activeEntries.length === 0) {
+          return (
+            <span className="text-xs text-soft italic">
+              Belum ada menu yang dibuka — klik baris untuk mengatur
             </span>
-          )}
-          {r.can_edit && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              Ubah
-            </span>
-          )}
-          {r.can_delete && (
-            <span className="text-2xs font-bold px-2.5 py-0.5 rounded-sm bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
-              Hapus
-            </span>
-          )}
-        </div>
-      ),
+          );
+        }
+
+        const previewSlice = activeEntries.slice(0, 3);
+        const remaining = activeEntries.length - previewSlice.length;
+
+        return (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {previewSlice.map((entry) => (
+              <span
+                key={entry.key}
+                className="text-[11px] leading-4 font-medium px-2 py-0.5 rounded surface-inset border border-fco-border dark:border-fco-border-dark text-strong whitespace-nowrap"
+              >
+                {entry.menuName}
+              </span>
+            ))}
+            {remaining > 0 && (
+              <span className="text-[11px] font-semibold text-fco-blue whitespace-nowrap">
+                +{remaining} lainnya
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "aksi",
       header: "Aksi",
-      flex: 1,
+      minWidth: 145,
       align: "right",
-      render: (r) => (
-        <CrudActions
-          onDelete={() =>
-            requestDelete({
-              id: r.id,
-              name: `Hak akses "${r.menu}" untuk peran "${r.role}"`,
-            })
-          }
-        />
-      ),
+      render: (p) => {
+        const isSuperAdmin = p.canonicalRole === "superadmin";
+        return (
+          <div
+            className="flex justify-end"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => openRoleEditor(p.roleName)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                isSuperAdmin
+                  ? "border-purple-300 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-100/80 dark:hover:bg-purple-500/20"
+                  : "border-fco-border dark:border-slate-700 surface-card hover:border-fco-blue text-strong hover:text-fco-blue"
+              }`}
+            >
+              {isSuperAdmin ? (
+                <Eye size={13} aria-hidden="true" />
+              ) : (
+                <SlidersHorizontal size={13} aria-hidden="true" />
+              )}
+              <span>{isSuperAdmin ? "Lihat Sistem" : "Atur Akses"}</span>
+              <ChevronRight size={13} aria-hidden="true" />
+            </button>
+          </div>
+        );
+      },
     },
   ];
+
+  if (selectedProfile) {
+    return (
+      <div>
+        <AlertBanner
+          variant="success"
+          message={toastMsg || ""}
+          onDismiss={() => setToastMsg(null)}
+        />
+        <AlertBanner
+          variant="error"
+          message={errorMsg || ""}
+          onDismiss={() => setErrorMsg(null)}
+        />
+        <RoleAccessEditorWorkspace
+          key={`${selectedProfile.roleName}-${menus.length}-${roleMenus.length}`}
+          profile={selectedProfile}
+          menus={menus}
+          roleMenus={roleMenus}
+          onBack={closeRoleEditor}
+          onSaved={handleSaved}
+          onCatalogUpdated={fetchData}
+        />
+      </div>
+    );
+  }
 
   return (
     <div>
       <PageToolbar
-        addLabel="Tetapkan Hak Akses Menu"
-        onAdd={assignMenuModal.openModal}
+        searchPlaceholder="Cari peran (admin, regulator, owner, nahkoda)..."
+        searchValue={search}
+        onSearchChange={setSearch}
       />
 
       <AlertBanner
@@ -204,29 +337,13 @@ export function RoleMenusTab() {
       />
 
       <DataTable
-        columns={rmCols}
-        rows={roleMenus}
-        rowKey={(r) => String(r.id)}
+        columns={roleCols}
+        rows={filteredRoles}
+        rowKey={(p) => p.roleName}
         loading={loading}
-        emptyText="Belum ada hak akses menu yang diatur."
-      />
-
-      <AssignRoleMenuModal
-        open={assignMenuModal.open}
-        roles={roles}
-        menus={menus}
-        onClose={assignMenuModal.closeModal}
-        onSubmit={handleAssignMenuSubmit}
-      />
-
-      <ConfirmDeleteModal
-        open={isDeleteOpen}
-        title="Hapus Hak Akses Menu"
-        itemName={deleteTarget?.name}
-        message="Apakah Anda yakin ingin menghapus hak akses menu ini untuk peran terkait?"
-        loading={deleting}
-        onClose={cancelDelete}
-        onConfirm={handleConfirmDelete}
+        pagination={false}
+        onRowClick={(p) => openRoleEditor(p.roleName)}
+        emptyText="Belum ada peran pengguna yang terdaftar."
       />
     </div>
   );

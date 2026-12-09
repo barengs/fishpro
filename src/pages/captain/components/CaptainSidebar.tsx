@@ -1,7 +1,9 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ClipboardList, LayoutDashboard, Ship } from "lucide-react";
 import {
   RoleShellLayout,
+  filterPermittedNavGroups,
   type QuickSearchItem,
   SidebarNavGroups,
   type SidebarNavGroup,
@@ -65,9 +67,23 @@ const captainNavGroups: SidebarNavGroup[] = [
 ];
 
 export function CaptainSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      captainNavGroups,
+      (path) => authService.hasMenuPermission(path),
+      authService.isSuperAdmin(),
+    );
+  }, [userSnapshot]);
+
   return (
     <SidebarNavGroups
-      groups={captainNavGroups}
+      groups={visibleGroups}
       ariaLabel="Navigasi Nahkoda"
       onNavigate={onNavigate}
     />
@@ -81,6 +97,19 @@ export function CaptainLayout() {
   const navigate = useNavigate();
   const toast = useToast();
   const userInfo = getUserDisplayInfo();
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return captainSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/captain/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;
@@ -109,7 +138,7 @@ export function CaptainLayout() {
       brandSublabel="Operasional Laut"
       sidebarAriaLabel="Navigasi Nahkoda"
       storageKey="fco-captain-sidebar-open"
-      searchItems={captainSearchItems}
+      searchItems={visibleSearchItems}
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <CaptainSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={

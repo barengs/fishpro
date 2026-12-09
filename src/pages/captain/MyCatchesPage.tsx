@@ -46,8 +46,7 @@ export function MyCatchesPage() {
           });
           setRows(catchesData);
         } else {
-          const allCatches = await catchesService.getAll({ search: query });
-          setRows(allCatches);
+          setRows([]);
         }
       } catch (err: unknown) {
         setErrorMsg(

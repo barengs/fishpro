@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   Anchor,
   BarChart3,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   SidebarNavGroups,
+  filterPermittedNavGroups,
   type SidebarNavGroup,
   createAccountNavGroup,
 } from "../../../components/layout";
@@ -202,21 +203,20 @@ const navGroups: SidebarNavGroup[] = [
 ];
 
 export function AdminSidebarNav({ onNavigate }: AdminSidebarNavProps) {
-  const isSuperAdmin = authService.isSuperAdmin();
-  const visibleGroups = useMemo(
-    () =>
-      navGroups
-        .filter((group) => !group.superAdminOnly || isSuperAdmin)
-        .map((group) => ({
-          ...group,
-          items: group.items.filter(
-            (item) =>
-              item.alwaysVisible || authService.hasMenuPermission(item.to),
-          ),
-        }))
-        .filter((group) => group.items.length > 0),
-    [isSuperAdmin],
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
   );
+  const isSuperAdmin = authService.isSuperAdmin();
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      navGroups,
+      (path) => authService.hasMenuPermission(path),
+      isSuperAdmin,
+    );
+  }, [isSuperAdmin, userSnapshot]);
 
   return (
     <SidebarNavGroups

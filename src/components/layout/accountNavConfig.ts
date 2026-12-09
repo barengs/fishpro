@@ -70,3 +70,22 @@ export function createAccountSearchItems(basePath: string): QuickSearchItem[] {
     },
   ];
 }
+
+/**
+ * Filters sidebar navigation groups against the active user's RBAC permissions.
+ */
+export function filterPermittedNavGroups(
+  groups: readonly SidebarNavGroup[],
+  hasPermission: (urlPath: string) => boolean,
+  isSuperAdmin = false,
+): SidebarNavGroup[] {
+  return groups
+    .filter((group) => !group.superAdminOnly || isSuperAdmin)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => item.alwaysVisible || hasPermission(item.to),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}

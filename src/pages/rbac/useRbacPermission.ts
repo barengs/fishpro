@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 import { authService } from "../../services/auth";
 import {
@@ -8,13 +9,20 @@ import {
 
 /**
  * Resolves RBAC CRUD permission flags (`canView`, `canCreate`, `canEdit`, `canDelete`)
- * for the active route or an explicit RBAC module key.
+ * reactively for the active route or an explicit RBAC module key.
  */
 export function useRbacPermission(
   moduleKeyOrPath?: RbacModuleKey | string,
 ): RbacCrudPermissions {
   const { pathname } = useLocation();
-  const target = moduleKeyOrPath ? `/${moduleKeyOrPath.replace(/^\/+/, "")}` : pathname;
+  useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const target = moduleKeyOrPath
+    ? `/${moduleKeyOrPath.replace(/^\/+/, "")}`
+    : pathname;
   return resolveCrudPermissions(
     target,
     authService.getUserMenus(),

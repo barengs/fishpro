@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   Anchor,
   Building2,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import {
   SidebarNavGroups,
+  filterPermittedNavGroups,
   type SidebarNavGroup,
   createAccountNavGroup,
 } from "../../../components/layout";
@@ -29,7 +30,6 @@ const staffNavGroups: SidebarNavGroup[] = [
         to: "/staff",
         end: true,
         Icon: LayoutDashboard,
-        alwaysVisible: true,
         prefetch: () => import("../StaffDashboard"),
       },
     ],
@@ -108,19 +108,19 @@ const staffNavGroups: SidebarNavGroup[] = [
 ];
 
 export function StaffSidebarNav({ onNavigate }: StaffSidebarNavProps) {
-  const visibleGroups = useMemo(
-    () =>
-      staffNavGroups
-        .map((group) => ({
-          ...group,
-          items: group.items.filter(
-            (item) =>
-              item.alwaysVisible || authService.hasMenuPermission(item.to),
-          ),
-        }))
-        .filter((group) => group.items.length > 0),
-    [],
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
   );
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      staffNavGroups,
+      (path) => authService.hasMenuPermission(path),
+      authService.isSuperAdmin(),
+    );
+  }, [userSnapshot]);
 
   return (
     <SidebarNavGroups

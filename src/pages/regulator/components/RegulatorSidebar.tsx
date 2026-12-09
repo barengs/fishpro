@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Brain, FileCheck, LayoutDashboard, Link2, Scale } from "lucide-react";
 import {
   RoleShellLayout,
+  filterPermittedNavGroups,
   type QuickSearchItem,
   SidebarNavGroups,
   type SidebarNavGroup,
@@ -81,7 +82,6 @@ const regulatorNavGroups: SidebarNavGroup[] = [
         to: "/regulator",
         end: true,
         Icon: LayoutDashboard,
-        alwaysVisible: true,
         prefetch: () => import("../RegulatorDashboard"),
       },
       {
@@ -89,14 +89,12 @@ const regulatorNavGroups: SidebarNavGroup[] = [
         to: "/regulator/audit",
         end: true,
         Icon: FileCheck,
-        alwaysVisible: true,
         prefetch: () => import("../QuotaAuditPage"),
       },
       {
         label: "Prediksi Kuota AI",
         to: "/regulator/predict-quota",
         Icon: Brain,
-        alwaysVisible: true,
         prefetch: () => import("../PredictQuotaPage"),
       },
       {
@@ -109,7 +107,6 @@ const regulatorNavGroups: SidebarNavGroup[] = [
         label: "Verifikasi Blockchain",
         to: "/regulator/verify",
         Icon: Link2,
-        alwaysVisible: true,
         prefetch: () => import("../VerifyBlockchainPage"),
       },
     ],
@@ -122,19 +119,19 @@ export function RegulatorSidebarNav({
 }: {
   onNavigate?: () => void;
 }) {
-  const visibleGroups = useMemo(
-    () =>
-      regulatorNavGroups
-        .map((group) => ({
-          ...group,
-          items: group.items.filter(
-            (item) =>
-              item.alwaysVisible || authService.hasMenuPermission(item.to),
-          ),
-        }))
-        .filter((group) => group.items.length > 0),
-    [],
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
   );
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      regulatorNavGroups,
+      (path) => authService.hasMenuPermission(path),
+      authService.isSuperAdmin(),
+    );
+  }, [userSnapshot]);
 
   return (
     <SidebarNavGroups
@@ -152,14 +149,19 @@ export function RegulatorLayout() {
   const navigate = useNavigate();
   const toast = useToast();
   const userInfo = getUserDisplayInfo();
-  const visibleSearchItems = useMemo(
-    () =>
-      regulatorSearchItems.filter(
-        (item) =>
-          item.to !== "/regulator/scales" || authService.hasMenuPermission(item.to),
-      ),
-    [],
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
   );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return regulatorSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/regulator/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;

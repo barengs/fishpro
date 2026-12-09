@@ -78,6 +78,7 @@ export const authService = {
           username: data.username,
           role: detectedRole,
           roles: data.roles || [detectedRole],
+          is_superuser: Boolean(data.is_superuser || detectedRole === "superadmin"),
           profile: syncedProfile,
           menus: data.menus || [],
         }),
@@ -225,7 +226,15 @@ export const authService = {
       };
       localStorage.setItem(
         "user",
-        JSON.stringify({ ...stored, profile: normalizedProfile }),
+        JSON.stringify({
+          ...stored,
+          ...(res.roles !== undefined ? { roles: res.roles } : {}),
+          ...(res.is_superuser !== undefined
+            ? { is_superuser: Boolean(res.is_superuser) }
+            : {}),
+          ...(res.menus !== undefined ? { menus: res.menus } : {}),
+          profile: normalizedProfile,
+        }),
       );
       window.dispatchEvent(new Event("fishpro:user-updated"));
     }
@@ -261,7 +270,15 @@ export const authService = {
       };
       localStorage.setItem(
         "user",
-        JSON.stringify({ ...stored, profile: normalizedProfile }),
+        JSON.stringify({
+          ...stored,
+          ...(res.roles !== undefined ? { roles: res.roles } : {}),
+          ...(res.is_superuser !== undefined
+            ? { is_superuser: Boolean(res.is_superuser) }
+            : {}),
+          ...(res.menus !== undefined ? { menus: res.menus } : {}),
+          profile: normalizedProfile,
+        }),
       );
       window.dispatchEvent(new Event("fishpro:user-updated"));
     }
@@ -434,6 +451,14 @@ export const authService = {
 
   isAuthenticated(): boolean {
     return Boolean(this.getToken());
+  },
+
+  subscribeUserChange(listener: () => void): () => void {
+    return authService.subscribeAutoLockMinutes(listener);
+  },
+
+  getUserMenusSnapshot(): string {
+    return localStorage.getItem("user") || "";
   },
 
   getUserMenus(): import("./types").UserPermittedMenu[] {

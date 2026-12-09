@@ -30,6 +30,11 @@ export function ProtectedRoute({
   const isInsideLockOverlay = useContext(LockOverlayContext);
   const location = useLocation();
   const isAuthenticated = authService.isAuthenticated();
+  useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
   const isLocked = useSyncExternalStore(
     authService.subscribeLockChange,
     () => authService.isScreenLocked(),

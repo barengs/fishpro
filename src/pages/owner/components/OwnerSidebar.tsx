@@ -1,7 +1,9 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Anchor, ClipboardList, LayoutDashboard, Ship } from "lucide-react";
 import {
   RoleShellLayout,
+  filterPermittedNavGroups,
   type QuickSearchItem,
   SidebarNavGroups,
   type SidebarNavGroup,
@@ -86,9 +88,23 @@ const ownerNavGroups: SidebarNavGroup[] = [
 ];
 
 export function OwnerSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleGroups = useMemo(() => {
+    void userSnapshot;
+    return filterPermittedNavGroups(
+      ownerNavGroups,
+      (path) => authService.hasMenuPermission(path),
+      authService.isSuperAdmin(),
+    );
+  }, [userSnapshot]);
+
   return (
     <SidebarNavGroups
-      groups={ownerNavGroups}
+      groups={visibleGroups}
       ariaLabel="Navigasi Pemilik"
       onNavigate={onNavigate}
     />
@@ -102,6 +118,19 @@ export function OwnerLayout() {
   const navigate = useNavigate();
   const toast = useToast();
   const userInfo = getUserDisplayInfo();
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
+  );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return ownerSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/owner/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   if (!authService.isAuthenticated()) {
     return <Navigate to="/login" replace />;
@@ -130,7 +159,7 @@ export function OwnerLayout() {
       brandSublabel="Armada"
       sidebarAriaLabel="Navigasi Pemilik"
       storageKey="fco-owner-sidebar-open"
-      searchItems={ownerSearchItems}
+      searchItems={visibleSearchItems}
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <OwnerSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={

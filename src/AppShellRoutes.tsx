@@ -4,6 +4,7 @@ import {
   PublicRoute,
   ProtectedRoute,
   BackButtonGuard,
+  PortalHomeGuard,
 } from "./components/auth";
 
 // Lazy-loaded auth pages
@@ -214,7 +215,25 @@ export function AppShellRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<StaffDashboard />} />
+          <Route
+            index
+            element={
+              <PortalHomeGuard
+                portalHome="/staff"
+                fallbackRoutes={[
+                  "/staff/scales",
+                  "/staff/catches",
+                  "/staff/ships",
+                  "/staff/owners",
+                  "/staff/captains",
+                  "/staff/species",
+                  "/staff/areas",
+                ]}
+              >
+                <StaffDashboard />
+              </PortalHomeGuard>
+            }
+          />
           <Route
             path="scales"
             element={
@@ -283,9 +302,30 @@ export function AppShellRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<AdminDashboard />} />
-          <Route path="scales" element={<IotScalesPage />} />
-          <Route path="ships" element={<ShipsPage />} />
+          <Route
+            index
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="scales"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <IotScalesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ships"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <ShipsPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="users"
             element={
@@ -294,11 +334,46 @@ export function AppShellRoutes() {
               </ProtectedRoute>
             }
           />
-          <Route path="owners" element={<OwnersManagementPage />} />
-          <Route path="captains" element={<CaptainsManagementPage />} />
-          <Route path="catches" element={<CatchesPage />} />
-          <Route path="species" element={<SpeciesPage />} />
-          <Route path="areas" element={<AreasPage />} />
+          <Route
+            path="owners"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <OwnersManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="captains"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <CaptainsManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="catches"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <CatchesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="species"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <SpeciesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="areas"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <AreasPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="quota"
             element={
@@ -343,9 +418,38 @@ export function AppShellRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<RegulatorDashboard />} />
-          <Route path="audit" element={<QuotaAuditPage />} />
-          <Route path="predict-quota" element={<PredictQuotaPage />} />
+          <Route
+            index
+            element={
+              <PortalHomeGuard
+                portalHome="/regulator"
+                fallbackRoutes={[
+                  "/regulator/audit",
+                  "/regulator/predict-quota",
+                  "/regulator/scales",
+                  "/regulator/verify",
+                ]}
+              >
+                <RegulatorDashboard />
+              </PortalHomeGuard>
+            }
+          />
+          <Route
+            path="audit"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <QuotaAuditPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="predict-quota"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <PredictQuotaPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="scales"
             element={
@@ -358,7 +462,14 @@ export function AppShellRoutes() {
             path="manual-quota"
             element={<Navigate to="/regulator/audit" replace />}
           />
-          <Route path="verify" element={<VerifyBlockchainPage />} />
+          <Route
+            path="verify"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <VerifyBlockchainPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
 
@@ -371,10 +482,45 @@ export function AppShellRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<OwnerDashboard />} />
-          <Route path="fleet" element={<FleetPage />} />
-          <Route path="captains" element={<CaptainsPage />} />
-          <Route path="catches" element={<OwnerCatchesPage />} />
+          <Route
+            index
+            element={
+              <PortalHomeGuard
+                portalHome="/owner"
+                fallbackRoutes={[
+                  "/owner/fleet",
+                  "/owner/captains",
+                  "/owner/catches",
+                ]}
+              >
+                <OwnerDashboard />
+              </PortalHomeGuard>
+            }
+          />
+          <Route
+            path="fleet"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <FleetPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="captains"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <CaptainsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="catches"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <OwnerCatchesPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
 
@@ -387,9 +533,33 @@ export function AppShellRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<CaptainDashboard />} />
-          <Route path="catches" element={<MyCatchesPage />} />
-          <Route path="ship" element={<MyShipPage />} />
+          <Route
+            index
+            element={
+              <PortalHomeGuard
+                portalHome="/captain"
+                fallbackRoutes={["/captain/catches", "/captain/ship"]}
+              >
+                <CaptainDashboard />
+              </PortalHomeGuard>
+            }
+          />
+          <Route
+            path="catches"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <MyCatchesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="ship"
+            element={
+              <ProtectedRoute requireMenuPermission>
+                <MyShipPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
 

@@ -11,8 +11,10 @@ import {
 } from "../../services/captains";
 import { shipsService } from "../../services/ships";
 import { authService } from "../../services/auth";
+import { useRbacPermission } from "../rbac/useRbacPermission";
 
 export function CaptainsPage() {
+  const { canCreate, canEdit, canDelete } = useRbacPermission("/owner/captains");
   const [rows, setRows] = useState<Captain[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -214,8 +216,12 @@ export function CaptainsPage() {
       render: (r) => (
         <CrudActions
           onDetail={() => openDetail(r)}
-          onEdit={() => handleOpenEdit(r)}
-          onDelete={() => requestDelete({ id: r.id, name: r.full_name })}
+          onEdit={canEdit ? () => handleOpenEdit(r) : undefined}
+          onDelete={
+            canDelete
+              ? () => requestDelete({ id: r.id, name: r.full_name })
+              : undefined
+          }
         />
       ),
     },
@@ -229,8 +235,8 @@ export function CaptainsPage() {
         searchPlaceholder="Cari nahkoda / lisensi..."
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Tambah Nahkoda"
-        onAdd={handleOpenAdd}
+        addLabel={canCreate ? "Tambah Nahkoda" : undefined}
+        onAdd={canCreate ? handleOpenAdd : undefined}
       />
 
       <AlertBanner

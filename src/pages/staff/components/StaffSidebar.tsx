@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
   Anchor,
@@ -99,16 +99,19 @@ const staffSearchItems: QuickSearchItem[] = [
 export function StaffSidebar() {
   const navigate = useNavigate();
   const toast = useToast();
-  const visibleSearchItems = useMemo(
-    () =>
-      staffSearchItems.filter(
-        (item) =>
-          item.to === "/staff" ||
-          item.to.startsWith("/staff/profile") ||
-          authService.hasMenuPermission(item.to),
-      ),
-    [],
+  const userSnapshot = useSyncExternalStore(
+    authService.subscribeUserChange,
+    () => authService.getUserMenusSnapshot(),
+    () => "",
   );
+  const visibleSearchItems = useMemo(() => {
+    void userSnapshot;
+    return staffSearchItems.filter(
+      (item) =>
+        item.to.startsWith("/staff/profile") ||
+        authService.hasMenuPermission(item.to),
+    );
+  }, [userSnapshot]);
 
   const userRole = authService.getUserRole();
   if (userRole && userRole !== "admin" && userRole !== "superadmin") {
