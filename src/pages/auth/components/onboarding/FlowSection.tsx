@@ -47,21 +47,33 @@ export function FlowSection() {
           <div className="steps" id="steps" ref={stepsRef}>
             <div className="steps-line" aria-hidden="true" />
             <div className="steps-cols">
-              <div className={`glass-panel step-card ${progress >= 0.02 ? "on" : ""}`}>
+              <div
+                className={`glass-panel step-card ${progress >= 0.02 ? "on" : ""} ${
+                  progress < 0.34 ? "is-current" : ""
+                }`}
+              >
                 <div className="steps-num">1</div>
                 <h3>Timbang saat bongkar muat</h3>
                 <p>
                   Berat ikan dari timbangan digital di pelabuhan masuk ke sistem secara otomatis.
                 </p>
               </div>
-              <div className={`glass-panel step-card ${progress >= 0.34 ? "on" : ""}`}>
+              <div
+                className={`glass-panel step-card ${progress >= 0.34 ? "on" : ""} ${
+                  progress >= 0.34 && progress < 0.68 ? "is-current" : ""
+                }`}
+              >
                 <div className="steps-num">2</div>
                 <h3>Kuota dan PNBP dihitung</h3>
                 <p>
                   Sisa kuota diperbarui, dan PNBP dihitung dari berat ikan serta GT kapal.
                 </p>
               </div>
-              <div className={`glass-panel step-card ${progress >= 0.68 ? "on" : ""}`}>
+              <div
+                className={`glass-panel step-card ${progress >= 0.68 ? "on" : ""} ${
+                  progress >= 0.68 ? "is-current" : ""
+                }`}
+              >
                 <div className="steps-num">3</div>
                 <h3>Data tidak bisa diubah</h3>
                 <p>

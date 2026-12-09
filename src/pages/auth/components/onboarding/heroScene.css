@@ -1260,7 +1260,11 @@
 
   .steps-cols {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 0;
+  }
+
+  .steps-cols .step-card:not(.is-current) {
+    display: none;
   }
 
   .faqs-layout {
@@ -1327,6 +1331,14 @@
     min-height: calc(100svh - 102px);
     gap: 16px;
   }
+
+  .steps {
+    margin-top: 0;
+  }
+
+  .steps-line {
+    margin-bottom: 12px;
+  }
   .hero-copy {
     padding: 4px 0;
   }
@@ -1371,13 +1383,21 @@
   }
 
   .step-card {
-    padding: 20px 18px;
+    padding: 16px 16px;
+  }
+  .steps-num {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    margin-bottom: 10px;
   }
   .steps-cols h3 {
-    font-size: 17px;
+    font-size: 16px;
+    margin-bottom: 4px;
   }
   .steps-cols p {
-    font-size: 14px;
+    font-size: 13.5px;
+    line-height: 1.48;
   }
 
   .roles-panel {
