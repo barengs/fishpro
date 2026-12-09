@@ -372,4 +372,25 @@ assertEqual(batchDiff.toAssign[0].menu_id, 6);
 assertEqual(batchDiff.toAssign[0].permissions.can_create, true);
 assertEqual(batchDiff.toDeleteIds.length, 2, "Removing Kapal deletes primary + sibling duplicate RoleMenu");
 
+// RoleAvatar mapping & fallback checks
+const { resolveRoleAvatarKey, ROLE_AVATAR_META } = await import(
+  "../components/ui/roleAvatarUtils.ts"
+);
+assertEqual(Object.keys(ROLE_AVATAR_META).length, 5, "Five canonical role avatars defined");
+assertEqual(resolveRoleAvatarKey("superadmin"), "superadmin");
+assertEqual(resolveRoleAvatarKey("super_admin"), "superadmin");
+assertEqual(resolveRoleAvatarKey("Super Admin · IT Governance"), "superadmin");
+assertEqual(resolveRoleAvatarKey("admin"), "admin");
+assertEqual(resolveRoleAvatarKey("staff"), "admin");
+assertEqual(resolveRoleAvatarKey("Staf · Operasional"), "admin");
+assertEqual(resolveRoleAvatarKey("regulator"), "regulator");
+assertEqual(resolveRoleAvatarKey("Pengawas Kuota KKP"), "regulator");
+assertEqual(resolveRoleAvatarKey("owner"), "owner");
+assertEqual(resolveRoleAvatarKey("Pemilik Kapal"), "owner");
+assertEqual(resolveRoleAvatarKey("captain"), "captain");
+assertEqual(resolveRoleAvatarKey("nahkoda"), "captain");
+assertEqual(resolveRoleAvatarKey("Nahkoda (CAP-101)"), "captain");
+assertEqual(resolveRoleAvatarKey("guest"), "admin", "Unknown/guest falls back to default admin avatar");
+assertEqual(resolveRoleAvatarKey(undefined), "admin", "Empty role falls back cleanly");
+
 console.log(`All ${assertionCount} unit assertions passed.`);

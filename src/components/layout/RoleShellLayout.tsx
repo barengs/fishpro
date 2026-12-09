@@ -24,6 +24,7 @@ interface RoleShellLayoutProps {
     role: string;
     email?: string;
     rawRole?: string;
+    avatarUrl?: string | null;
   };
   avatarBg?: string;
   footerLeft: string;
@@ -218,6 +219,7 @@ export function RoleShellLayout({
               role={userInfo.role}
               email={userInfo.email}
               rawRole={userInfo.rawRole}
+              avatarUrl={userInfo.avatarUrl}
               avatarBg={avatarBg}
               bordered
               onLogout={onLogout}

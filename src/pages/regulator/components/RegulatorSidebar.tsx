@@ -10,6 +10,7 @@ import {
   createAccountNavGroup,
   createAccountSearchItems,
 } from "../../../components/layout";
+import { RoleAvatar } from "../../../components/ui";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 
@@ -192,16 +193,25 @@ export function RegulatorLayout() {
       searchPlaceholder="Cari audit / menu... (Ctrl+K)"
       renderNav={(onNavigate) => <RegulatorSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
-        <div className="flex items-center justify-between p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="min-w-0">
-            <p className="text-[10px] font-medium text-subtext leading-none">
-              Otoritas
-            </p>
-            <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
-              Pengawasan KKP
-            </p>
+        <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
+          <div className="flex items-center gap-2 min-w-0">
+            <RoleAvatar
+              role={userInfo.rawRole || "regulator"}
+              avatarUrl={userInfo.avatarUrl}
+              name={userInfo.name}
+              size="sm"
+              decorative
+            />
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium text-subtext leading-none">
+                Otoritas
+              </p>
+              <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
+                Pengawasan KKP
+              </p>
+            </div>
           </div>
-          <span className="text-[9.5px] font-mono text-subtext px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700">
+          <span className="text-[9.5px] font-mono text-subtext px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 shrink-0">
             v1.0.0
           </span>
         </div>
@@ -212,6 +222,7 @@ export function RegulatorLayout() {
         role: userInfo.roleLabel,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       avatarBg="#0284C7"
       footerLeft="FishPro Pengawasan"

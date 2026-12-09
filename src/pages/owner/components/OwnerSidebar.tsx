@@ -10,6 +10,7 @@ import {
   createAccountNavGroup,
   createAccountSearchItems,
 } from "../../../components/layout";
+import { RoleAvatar } from "../../../components/ui";
 import { authService, getUserDisplayInfo } from "../../../services/auth";
 import { useToast } from "../../../components/toast";
 
@@ -164,9 +165,13 @@ export function OwnerLayout() {
       renderNav={(onNavigate) => <OwnerSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
         <div className="flex items-center gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="w-7 h-7 rounded-md bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-            OWN
-          </div>
+          <RoleAvatar
+            role={userInfo.rawRole || "owner"}
+            avatarUrl={userInfo.avatarUrl}
+            name={userInfo.name}
+            size="sm"
+            decorative
+          />
           <div className="min-w-0">
             <p className="text-[10px] font-medium text-subtext leading-none">
               Armada
@@ -183,6 +188,7 @@ export function OwnerLayout() {
         role: userInfo.roleLabel,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       footerLeft="FishPro Armada"
       footerRight="Manajemen Pemilik Kapal"

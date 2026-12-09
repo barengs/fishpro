@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
+import { RoleAvatar } from "../ui";
 import { authService, getUserDisplayInfo } from "../../services/auth";
 
 interface UserProfileBadgeProps {
@@ -17,6 +18,7 @@ interface UserProfileBadgeProps {
   role: string;
   email?: string;
   rawRole?: string;
+  avatarUrl?: string | null;
   avatarBg?: string;
   bordered?: boolean;
   onLogout?: () => void | Promise<void>;
@@ -52,7 +54,8 @@ export function UserProfileBadge({
   name,
   role,
   email,
-  avatarBg,
+  rawRole,
+  avatarUrl,
   bordered = false,
   onLogout,
   isLoggingOut: externalLoggingOut,
@@ -77,6 +80,13 @@ export function UserProfileBadge({
   const resolvedName = displayInfo.name || name;
   const resolvedInitials = displayInfo.initials || initials;
   const resolvedEmail = displayInfo.email || email || "";
+  const resolvedAvatarUrl = displayInfo.avatarUrl ?? avatarUrl ?? null;
+  const resolvedAvatarRole =
+    (displayInfo.rawRole && displayInfo.rawRole !== "guest"
+      ? displayInfo.rawRole
+      : null) ||
+    rawRole ||
+    role;
   const basePath = resolveProfileBasePath(
     location.pathname,
     displayInfo.rawRole,
@@ -116,16 +126,6 @@ export function UserProfileBadge({
     };
   }, [dropdownOpen]);
 
-  const avatarStyle =
-    avatarBg && avatarBg.startsWith("#")
-      ? { backgroundColor: avatarBg }
-      : { background: "linear-gradient(135deg, #6366F1 0%, #06B6D4 100%)" };
-
-  const avatarClass =
-    avatarBg && !avatarBg.startsWith("#") && avatarBg !== "bg-[#2563EB]"
-      ? avatarBg
-      : "";
-
   return (
     <div ref={rootRef} className="relative">
       <button
@@ -140,12 +140,14 @@ export function UserProfileBadge({
             : "border-none bg-transparent hover:bg-gray-100/70 dark:hover:bg-slate-800"
         }`}
       >
-        <div
-          style={avatarClass ? undefined : avatarStyle}
-          className={`w-7 h-7 rounded-sm ${avatarClass} text-white text-[11px] font-bold flex items-center justify-center shrink-0 shadow-subtle`}
-        >
-          {resolvedInitials}
-        </div>
+        <RoleAvatar
+          role={resolvedAvatarRole}
+          avatarUrl={resolvedAvatarUrl}
+          name={resolvedName}
+          size="sm"
+          className="shadow-subtle"
+          decorative
+        />
         <div className="min-w-0 text-left hidden sm:block leading-tight">
           <div className="text-[12.5px] font-semibold text-ink dark:text-white truncate max-w-36">
             {resolvedName}
@@ -173,12 +175,21 @@ export function UserProfileBadge({
           role="menu"
           className="absolute right-0 top-full mt-2 w-60 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-slate-800 rounded-xl shadow-popover z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
         >
-          <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-slate-800">
-            <div className="text-[14px] font-bold text-ink dark:text-white truncate">
-              {resolvedName}
-            </div>
-            <div className="text-[12px] text-subtext dark:text-slate-400 truncate mt-0.5">
-              {resolvedEmail}
+          <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-slate-800 flex items-center gap-3">
+            <RoleAvatar
+              role={resolvedAvatarRole}
+              avatarUrl={resolvedAvatarUrl}
+              name={resolvedName}
+              size="md"
+              decorative
+            />
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-ink dark:text-white truncate">
+                {resolvedName}
+              </div>
+              <div className="text-[12px] text-subtext dark:text-slate-400 truncate mt-0.5">
+                {resolvedEmail}
+              </div>
             </div>
           </div>
 

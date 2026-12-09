@@ -149,6 +149,7 @@ export function StaffSidebar() {
         role: userInfo.roleLabel,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       footerLeft="FishPro Operasional"
       footerRight="Staf Pelabuhan & Dermaga"

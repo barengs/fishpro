@@ -21,6 +21,8 @@ export interface UserProfile {
   license_number?: string;
   years_of_experience?: number;
   auto_lock_minutes?: number;
+  avatar?: string | null;
+  avatar_url?: string | null;
 }
 
 export interface UserPermittedMenu {
@@ -42,6 +44,8 @@ export interface LoginResponse {
   roles: string[];
   is_superuser?: boolean;
   auto_lock_minutes?: number;
+  avatar?: string | null;
+  avatar_url?: string | null;
   profile?: UserProfile;
   menus?: UserPermittedMenu[];
 }
@@ -80,6 +84,8 @@ export interface StoredUser {
   role: string;
   roles?: string[];
   is_superuser?: boolean;
+  avatar?: string | null;
+  avatar_url?: string | null;
   profile?: UserProfile;
   menus?: UserPermittedMenu[];
 }
@@ -136,6 +142,8 @@ export interface UpdateProfilePayload {
   contact_info?: string;
   years_of_experience?: number;
   auto_lock_minutes?: number;
+  avatar?: string | null;
+  avatar_url?: string | null;
 }
 
 export interface ProfileResponse {

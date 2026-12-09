@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Clock, Eye, EyeOff } from "lucide-react";
-import { LoadingButtonContent, Logo } from "../ui";
+import { LoadingButtonContent, Logo, RoleAvatar } from "../ui";
 import { useToast } from "../toast";
 import { authService, getUserDisplayInfo } from "../../services/auth";
 import { isReducedMotionPreferred } from "../../utils/lenis";
@@ -160,10 +160,14 @@ export function LockScreenOverlay() {
           </span>
         </div>
 
-        {/* Circular Initials Avatar */}
-        <div className="w-20 h-20 rounded-full bg-[#E0E7FF]/90 dark:bg-indigo-500/25 text-[#4F46E5] dark:text-indigo-300 font-bold text-2xl flex items-center justify-center shadow-subtle backdrop-blur-md">
-          {userInfo.initials}
-        </div>
+        {/* Circular Role Avatar */}
+        <RoleAvatar
+          role={userInfo.rawRole}
+          avatarUrl={userInfo.avatarUrl}
+          name={userInfo.name}
+          size="xl"
+          className="shadow-subtle ring-2 ring-white/40 dark:ring-white/15"
+        />
 
         <h1 className="m-0 mt-5 text-[22px] font-bold text-ink dark:text-white tracking-tight">
           {userInfo.name}

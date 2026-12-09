@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageBreadcrumb } from "../../components/layout";
+import { RoleAvatar } from "../../components/ui";
 import {
   authService,
   getUserDisplayInfo,
@@ -62,6 +63,7 @@ export function ProfilePage() {
   const p = liveProfile || authService.getStoredUser()?.profile;
   const shownName = p?.full_name || p?.name || displayInfo.name;
   const shownEmail = p?.email || liveEmail;
+  const shownAvatarUrl = p?.avatar_url || p?.avatar || displayInfo.avatarUrl;
 
   const ownerTypeLabel = getOwnerTypeLabel(p?.owner_type);
   const roleSubtitle =
@@ -104,9 +106,13 @@ export function ProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Avatar Summary Card */}
         <section className="lg:col-span-4 bg-white dark:bg-[#0f1729] border border-[#E5E7EB] dark:border-[#1f2a42] rounded-xl px-6 py-8 shadow-subtle flex flex-col items-center text-center">
-          <div className="w-20 h-20 rounded-full bg-[#E0E7FF] dark:bg-indigo-500/20 text-[#4F46E5] dark:text-indigo-300 font-bold text-2xl flex items-center justify-center mb-4">
-            {displayInfo.initials}
-          </div>
+          <RoleAvatar
+            role={roleKey}
+            avatarUrl={shownAvatarUrl}
+            name={shownName}
+            size="xl"
+            className="mb-4 shadow-subtle"
+          />
           <h2 className="m-0 text-[17px] font-bold text-ink dark:text-white leading-snug">
             {shownName}
           </h2>

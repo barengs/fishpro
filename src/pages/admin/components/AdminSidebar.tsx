@@ -13,7 +13,7 @@ import {
   Scale,
   Ship,
 } from "lucide-react";
-import { RoleBadge } from "../../../components/ui";
+import { RoleAvatar, RoleBadge } from "../../../components/ui";
 import {
   RoleShellLayout,
   type QuickSearchItem,
@@ -196,9 +196,13 @@ export function AdminLayout() {
       renderNav={(onNavigate) => <AdminSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
         <div className="flex items-center gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <div className="w-7 h-7 rounded-md bg-brand-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-            ADM
-          </div>
+          <RoleAvatar
+            role={userInfo.rawRole}
+            avatarUrl={userInfo.avatarUrl}
+            name={userInfo.name}
+            size="sm"
+            decorative
+          />
           <div className="min-w-0">
             <p className="text-[10px] font-medium text-subtext leading-none">
               Akses
@@ -211,7 +215,7 @@ export function AdminLayout() {
       }
       mobileBottomSlot={
         <div className="flex items-center justify-between p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700 text-xs">
-          <RoleBadge role="superadmin" size="sm" />
+          <RoleBadge role={isSuperAdmin ? "superadmin" : "admin"} size="sm" />
           <span className="text-[10px] font-mono text-subtext">Tata Kelola</span>
         </div>
       }
@@ -221,6 +225,7 @@ export function AdminLayout() {
         role: userInfo.shortRole,
         email: userInfo.email,
         rawRole: userInfo.rawRole,
+        avatarUrl: userInfo.avatarUrl,
       }}
       footerLeft="FishPro Admin"
       footerRight="Tata Kelola Perikanan Nasional"

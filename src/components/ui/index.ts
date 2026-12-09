@@ -8,6 +8,8 @@ export * from "./KpiCard";
 export * from "./LoadingButtonContent";
 export * from "./Logo";
 export * from "./ProgressBar";
+export * from "./RoleAvatar";
+export * from "./roleAvatarUtils";
 export * from "./RoleBadge";
 export * from "./SelectField";
 export * from "./Skeleton";
