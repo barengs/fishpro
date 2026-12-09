@@ -4,7 +4,7 @@ import { DetailModal } from "../../components/modals";
 import { BlockchainGraphCanvas } from "./components/BlockchainGraphCanvas";
 import type { FishCatchTransaction } from "../../services/blockchain";
 import { formatShortHash } from "../../utils";
-import { Check, ShieldCheck } from "lucide-react";
+import { Check, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useBlockchainViewer } from "./hooks/useBlockchainViewer";
 
 function formatJsonPayload(data: unknown): React.ReactNode {
@@ -176,10 +176,15 @@ export function BlockchainPage() {
         title="Catatan Blockchain"
         desc="Riwayat tangkapan yang dikunci di blockchain agar tidak berubah."
         actions={
-          statusValid !== null ? (
+          statusValid === true ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
               <ShieldCheck size={15} aria-hidden="true" />
               <span>Blockchain Valid</span>
+            </div>
+          ) : statusValid === false ? (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold">
+              <ShieldAlert size={15} aria-hidden="true" />
+              <span>Rantai Blok Bermasalah</span>
             </div>
           ) : null
         }
