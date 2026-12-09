@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import { CrudModal } from "../../../components/modals";
-import { LoadingButtonContent, RoleBadge } from "../../../components/ui";
+import { LoadingButtonContent, RoleAvatar } from "../../../components/ui";
 import {
   type RegisterAdminPayload,
   type RegisterRegulatorPayload,
@@ -33,6 +33,11 @@ const WIZARD_STEPS: AdminUserStepItem[] = [
   { num: 3, title: "Konfirmasi" },
 ];
 
+const LOCKED_ROLE_WIZARD_STEPS: AdminUserStepItem[] = [
+  { num: 1, title: "Data Akun" },
+  { num: 2, title: "Konfirmasi" },
+];
+
 interface AdminUserModalProps {
   open: boolean;
   onClose: () => void;
@@ -43,23 +48,35 @@ interface AdminUserModalProps {
     roleLabel?: string,
   ) => Promise<void>;
   roles: Role[];
+  /** When set, locks the modal to this role and hides the role-selection step */
+  lockedRoleType?: UserRegisterType;
 }
 
 function AdminUserModalContent({
   onClose,
   onSubmit,
   roles,
+  lockedRoleType,
 }: Omit<AdminUserModalProps, "open">) {
   const roleChoices = useMemo(() => buildRoleChoices(roles), [roles]);
+  const isRoleLocked = Boolean(lockedRoleType);
+  const wizardSteps = isRoleLocked ? LOCKED_ROLE_WIZARD_STEPS : WIZARD_STEPS;
+  const totalSteps = wizardSteps.length;
 
   const [{ step, direction }, setStepState] = useState<{
     step: number;
     direction: number;
   }>({ step: 1, direction: 1 });
 
-  const [selectedRoleKey, setSelectedRoleKey] = useState<string>(
-    () => roleChoices[0]?.key || "fallback:staff",
-  );
+  const [selectedRoleKey, setSelectedRoleKey] = useState<string>(() => {
+    if (lockedRoleType) {
+      const matched = roleChoices.find(
+        (choice) => choice.submitType === lockedRoleType,
+      );
+      if (matched) return matched.key;
+    }
+    return roleChoices[0]?.key || "fallback:staff";
+  });
 
   const selectedChoice =
     roleChoices.find((choice) => choice.key === selectedRoleKey) || roleChoices[0];
@@ -115,14 +132,24 @@ function AdminUserModalContent({
     }));
   };
 
+  const activePhase: "role" | "account" | "review" = isRoleLocked
+    ? step === 1
+      ? "account"
+      : "review"
+    : step === 1
+      ? "role"
+      : step === 2
+        ? "account"
+        : "review";
+
   const handleNext = () => {
     setErrorMsg(null);
-    if (step === 1) {
+    if (activePhase === "role") {
       goToStep(2);
       return;
     }
 
-    if (step === 2) {
+    if (activePhase === "account") {
       const parsed = adminUserSchema.safeParse(form);
       if (!parsed.success) {
         setErrorMsg(
@@ -130,7 +157,7 @@ function AdminUserModalContent({
         );
         return;
       }
-      goToStep(3);
+      goToStep(step + 1);
     }
   };
 
@@ -192,18 +219,25 @@ function AdminUserModalContent({
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    if (step < 3) {
+    if (step < totalSteps) {
       handleNext();
       return;
     }
     void handleFinalSubmit();
   };
 
+  const modalTitle = isRoleLocked
+    ? `Tambah Akun ${selectedChoice.label}`
+    : "Daftarkan Staf & Pengguna Sistem";
+  const modalSubtitle = isRoleLocked
+    ? `2 langkah: lengkapi data akun ${selectedChoice.label}, lalu konfirmasi.`
+    : "3 langkah: pilih peran akses, lengkapi data akun, lalu konfirmasi.";
+
   return (
     <CrudModal
       open
-      title="Daftarkan Staf & Pengguna Sistem"
-      subtitle="3 langkah: pilih peran akses, lengkapi data akun, lalu konfirmasi."
+      title={modalTitle}
+      subtitle={modalSubtitle}
       onClose={onClose}
       loading={submitting}
       hideFooter
@@ -211,7 +245,7 @@ function AdminUserModalContent({
     >
       <form onSubmit={handleFormSubmit} className="flex flex-col">
         <AdminUserStepper
-          steps={WIZARD_STEPS}
+          steps={wizardSteps}
           currentStep={step}
           onStepClick={(target) => {
             if (!submitting && target < step) {
@@ -239,7 +273,7 @@ function AdminUserModalContent({
             animate="center"
             exit="exit"
           >
-            {step === 1 && (
+            {activePhase === "role" && (
               <StepRoleCards
                 choices={roleChoices}
                 selectedKey={selectedChoice.key}
@@ -248,28 +282,34 @@ function AdminUserModalContent({
               />
             )}
 
-            {step === 2 && (
+            {activePhase === "account" && (
               <div className="flex flex-col gap-3.5">
                 <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-fco-border-subtle dark:border-fco-border-dark">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs font-medium text-soft">
-                      Peran dipilih:
-                    </span>
-                    <RoleBadge
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <RoleAvatar
                       role={selectedChoice.badgeRole}
-                      label={selectedChoice.label}
                       size="sm"
-                      variant="subtle"
+                      decorative
                     />
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-medium text-soft block leading-none">
+                        Peran Akun
+                      </span>
+                      <span className="text-sm font-semibold text-strong truncate block mt-0.5">
+                        {selectedChoice.label}
+                      </span>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => goToStep(1)}
-                    className="text-xs font-semibold text-fco-blue hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0 disabled:opacity-50"
-                  >
-                    Ubah Peran
-                  </button>
+                  {!isRoleLocked && (
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => goToStep(1)}
+                      className="text-xs font-semibold text-fco-blue hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0 disabled:opacity-50"
+                    >
+                      Ubah Peran
+                    </button>
+                  )}
                 </div>
 
                 <AdminRegisterForm
@@ -281,7 +321,7 @@ function AdminUserModalContent({
               </div>
             )}
 
-            {step === 3 && (
+            {activePhase === "review" && (
               <StepUserReview selectedChoice={selectedChoice} form={form} />
             )}
           </motion.div>
@@ -308,7 +348,7 @@ function AdminUserModalContent({
             </button>
           )}
 
-          {step < 3 ? (
+          {step < totalSteps ? (
             <motion.button
               type="submit"
               whileTap={buttonTapVariants}

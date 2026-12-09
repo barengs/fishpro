@@ -197,9 +197,7 @@ export function AdminLayout() {
       desktopBottomSlot={
         <div className="flex items-center gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
           <RoleAvatar
-            role={userInfo.rawRole}
-            avatarUrl={userInfo.avatarUrl}
-            name={userInfo.name}
+            role={isSuperAdmin ? "superadmin" : "admin"}
             size="sm"
             decorative
           />

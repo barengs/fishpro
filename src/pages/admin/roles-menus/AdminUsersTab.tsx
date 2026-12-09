@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   DataTable,
   type Column,
   StatusChip,
-  RoleBadge,
+  RoleAvatar,
   AlertBanner,
 } from "../../../components/ui";
 import { useCrudModal } from "../../../hooks";
@@ -18,7 +18,58 @@ import {
   type Role,
 } from "../../../services/admin";
 
-export function AdminUsersTab() {
+export type SystemUserRoleFilter = "superadmin" | "admin" | "regulator";
+
+interface AdminUsersTabProps {
+  roleFilter?: SystemUserRoleFilter;
+}
+
+const ROLE_COPY: Record<
+  SystemUserRoleFilter,
+  {
+    label: string;
+    searchPlaceholder: string;
+    addLabel: string;
+    emptyText: string;
+    defaultRegisterType: UserRegisterType;
+  }
+> = {
+  superadmin: {
+    label: "Super Admin",
+    searchPlaceholder: "Cari akun Super Admin...",
+    addLabel: "Tambah Super Admin",
+    emptyText: "Belum ada akun Super Admin yang terdaftar.",
+    defaultRegisterType: "superadmin",
+  },
+  admin: {
+    label: "Staf Lapangan",
+    searchPlaceholder: "Cari akun Staf Lapangan...",
+    addLabel: "Tambah Staf Lapangan",
+    emptyText: "Belum ada akun Staf Lapangan yang terdaftar.",
+    defaultRegisterType: "staff",
+  },
+  regulator: {
+    label: "Regulator",
+    searchPlaceholder: "Cari akun Regulator...",
+    addLabel: "Tambah Regulator",
+    emptyText: "Belum ada akun Regulator yang terdaftar.",
+    defaultRegisterType: "regulator",
+  },
+};
+
+function resolveAdminUserRole(r: AdminUser): SystemUserRoleFilter {
+  const roleStr = (r.role || "").toLowerCase();
+  const posStr = (r.admin_profile?.position || "").toLowerCase();
+  if (r.is_superuser || roleStr === "superadmin" || posStr.includes("super")) {
+    return "superadmin";
+  }
+  if (roleStr === "regulator") {
+    return "regulator";
+  }
+  return "admin";
+}
+
+export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [search, setSearch] = useState("");
@@ -27,32 +78,39 @@ export function AdminUsersTab() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const userModal = useCrudModal();
+  const activeCopy = roleFilter ? ROLE_COPY[roleFilter] : null;
 
-  const fetchData = async (query?: string) => {
-    setLoading(true);
-    setErrorMsg(null);
-    try {
-      const [userData, rData] = await Promise.all([
-        adminUsersService.getAll(query),
-        rolesService.getAll(),
-      ]);
-      setAdminUsers(userData);
-      setRoles(rData);
-    } catch (err: unknown) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Gagal memuat pengguna admin",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchData = useCallback(
+    async (query?: string) => {
+      setLoading(true);
+      setErrorMsg(null);
+      try {
+        const [userData, rData] = await Promise.all([
+          adminUsersService.getAll(query, roleFilter),
+          rolesService.getAll(),
+        ]);
+        const filtered = roleFilter
+          ? userData.filter((u) => resolveAdminUserRole(u) === roleFilter)
+          : userData;
+        setAdminUsers(filtered);
+        setRoles(rData);
+      } catch (err: unknown) {
+        setErrorMsg(
+          err instanceof Error ? err.message : "Gagal memuat daftar pengguna",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [roleFilter],
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchData(search);
     }, 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, fetchData]);
 
   const handleUserSubmit = async (
     type: UserRegisterType,
@@ -119,21 +177,17 @@ export function AdminUsersTab() {
     {
       key: "role",
       header: "Peran",
-      flex: 1.5,
-      minWidth: 148,
-      align: "center",
+      flex: 1.6,
+      minWidth: 156,
       render: (r) => {
-        const roleStr = (r.role || "").toLowerCase();
-        const posStr = (r.admin_profile?.position || "").toLowerCase();
-        const isSuper = roleStr === "superadmin" || posStr.includes("super");
+        const resolvedRole = resolveAdminUserRole(r);
         return (
-          <RoleBadge
-            role={isSuper ? "superadmin" : "admin"}
-            label={isSuper ? "Super Admin" : "Staf Lapangan"}
-            size="md"
-            variant="solid"
-            fixedWidth
-          />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <RoleAvatar role={resolvedRole} size="sm" decorative />
+            <span className="text-sm font-semibold text-strong truncate">
+              {ROLE_COPY[resolvedRole].label}
+            </span>
+          </div>
         );
       },
     },
@@ -181,10 +235,12 @@ export function AdminUsersTab() {
   return (
     <div>
       <PageToolbar
-        searchPlaceholder="Cari pengguna admin..."
+        searchPlaceholder={
+          activeCopy?.searchPlaceholder || "Cari pengguna sistem..."
+        }
         searchValue={search}
         onSearchChange={setSearch}
-        addLabel="Daftarkan Pengguna"
+        addLabel={activeCopy?.addLabel || "Daftarkan Pengguna"}
         onAdd={() => {
           userModal.openModal();
         }}
@@ -206,7 +262,9 @@ export function AdminUsersTab() {
         rows={adminUsers}
         rowKey={(r) => String(r.id)}
         loading={loading}
-        emptyText="Belum ada akun admin yang terdaftar."
+        emptyText={
+          activeCopy?.emptyText || "Belum ada akun petugas yang terdaftar."
+        }
       />
 
       <AdminUserModal
@@ -214,6 +272,7 @@ export function AdminUsersTab() {
         onClose={userModal.closeModal}
         onSubmit={handleUserSubmit}
         roles={roles}
+        lockedRoleType={activeCopy?.defaultRegisterType}
       />
     </div>
   );

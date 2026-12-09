@@ -196,9 +196,7 @@ export function RegulatorLayout() {
         <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
           <div className="flex items-center gap-2 min-w-0">
             <RoleAvatar
-              role={userInfo.rawRole || "regulator"}
-              avatarUrl={userInfo.avatarUrl}
-              name={userInfo.name}
+              role="regulator"
               size="sm"
               decorative
             />

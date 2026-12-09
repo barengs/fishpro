@@ -19,11 +19,22 @@ export interface PendingAccountItem {
 
 export const adminUsersService = {
   /**
-   * GET /api/admin/admin-users/ - Daftar semua pengguna admin
+   * GET /api/admin/admin-users/ - Daftar pengguna sistem (superadmin, admin/staf, regulator)
    */
-  async getAll(search?: string): Promise<AdminUser[]> {
-    const url = search
-      ? `${API_ENDPOINTS.ADMIN.ADMIN_USERS}?search=${encodeURIComponent(search)}`
+  async getAll(
+    search?: string,
+    role?: "superadmin" | "admin" | "regulator",
+  ): Promise<AdminUser[]> {
+    const params = new URLSearchParams();
+    if (search && search.trim()) {
+      params.set("search", search.trim());
+    }
+    if (role) {
+      params.set("role", role);
+    }
+    const qs = params.toString();
+    const url = qs
+      ? `${API_ENDPOINTS.ADMIN.ADMIN_USERS}?${qs}`
       : API_ENDPOINTS.ADMIN.ADMIN_USERS;
     const data = await apiClient<PaginatedResponse<AdminUser> | AdminUser[]>(
       url,

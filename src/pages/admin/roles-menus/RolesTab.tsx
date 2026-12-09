@@ -8,6 +8,7 @@ import {
   AlertBanner,
   TextField,
   TextareaField,
+  RoleAvatar,
   RoleBadge,
 } from "../../../components/ui";
 import { CrudModal, ConfirmDeleteModal, DetailModal } from "../../../components/modals";
@@ -162,14 +163,17 @@ export function RolesTab() {
           ? profile.entries.filter((e) => e.canView).length
           : 0;
         return (
-          <div>
-            <span className="text-sm font-bold text-strong tracking-tight">
-              {r.name}
-            </span>
-            <div className="sm:hidden text-2xs text-soft mt-0.5 line-clamp-1">
-              {profile
-                ? `${profile.roleLabel} · ${activeCount} akses aktif`
-                : r.description || "Akses terbatas"}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <RoleAvatar role={r.name} size="sm" decorative />
+            <div className="min-w-0">
+              <span className="text-sm font-bold text-strong tracking-tight truncate block">
+                {profile?.roleLabel || r.name}
+              </span>
+              <div className="sm:hidden text-2xs text-soft mt-0.5 line-clamp-1">
+                {profile
+                  ? `${activeCount} akses aktif`
+                  : r.description || "Akses terbatas"}
+              </div>
             </div>
           </div>
         );

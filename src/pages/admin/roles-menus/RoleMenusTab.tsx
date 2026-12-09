@@ -4,7 +4,7 @@ import { ChevronRight, Eye, SlidersHorizontal } from "lucide-react";
 import {
   AlertBanner,
   DataTable,
-  RoleBadge,
+  RoleAvatar,
   StatusChip,
   type Column,
 } from "../../../components/ui";
@@ -165,16 +165,15 @@ export function RoleMenusTab() {
         const activeCount = p.entries.filter((e) => e.canView).length;
         const statusLabel = getRoleAccessStatusLabel(isSuperAdmin, activeCount);
         return (
-          <div className="min-w-0">
-            <RoleBadge
-              role={p.roleName}
-              label={p.roleLabel}
-              size="md"
-              variant="solid"
-              fixedWidth={p.canonicalRole === "custom" ? "min-w-[136px]" : true}
-            />
-            <div className="sm:hidden mt-2">
-              <StatusChip size="sm" label={statusLabel} />
+          <div className="flex items-center gap-3 min-w-0">
+            <RoleAvatar role={p.roleName} size="md" decorative />
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-strong truncate">
+                {p.roleLabel}
+              </div>
+              <div className="sm:hidden mt-1.5">
+                <StatusChip size="sm" label={statusLabel} />
+              </div>
             </div>
           </div>
         );

@@ -152,10 +152,20 @@ const navGroups: SidebarNavGroup[] = [
         prefetch: () => import("../UsersPage"),
         children: [
           {
-            label: "Staf & Petugas",
-            to: "/admin/users?tab=staff",
-            tabKey: "staff",
+            label: "Super Admin",
+            to: "/admin/users?tab=superadmin",
+            tabKey: "superadmin",
             isDefault: true,
+          },
+          {
+            label: "Staf Lapangan",
+            to: "/admin/users?tab=admin",
+            tabKey: "admin",
+          },
+          {
+            label: "Regulator",
+            to: "/admin/users?tab=regulator",
+            tabKey: "regulator",
           },
           {
             label: "Pemilik Kapal",

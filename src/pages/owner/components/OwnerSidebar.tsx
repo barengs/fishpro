@@ -166,9 +166,7 @@ export function OwnerLayout() {
       desktopBottomSlot={
         <div className="flex items-center gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
           <RoleAvatar
-            role={userInfo.rawRole || "owner"}
-            avatarUrl={userInfo.avatarUrl}
-            name={userInfo.name}
+            role="owner"
             size="sm"
             decorative
           />
