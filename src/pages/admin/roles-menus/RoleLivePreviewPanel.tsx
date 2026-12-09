@@ -10,6 +10,7 @@ import {
   Trash2,
   User,
 } from "lucide-react";
+import { StatusChip } from "../../../components/ui";
 import {
   getCanonicalRoleLabel,
   type CanonicalRoleKey,
@@ -87,19 +88,23 @@ export function RoleLivePreviewPanel({
             Live Preview Portal · {roleLabel}
           </span>
         </div>
-        <span
-          className={`text-[11px] font-semibold px-2 py-0.5 rounded whitespace-nowrap ${
+        <StatusChip
+          size="sm"
+          label={
+            isSuperAdmin
+              ? `${activeItems.length} Menu`
+              : activeItems.length > 0
+                ? `${activeItems.length} Menu Aktif`
+                : "Belum Diatur"
+          }
+          bg={
             activeItems.length === 0
-              ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20"
+              ? undefined
               : isSuperAdmin
-                ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20"
-                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"
-          }`}
-        >
-          {isSuperAdmin
-            ? `${activeItems.length} menu (Sistem)`
-            : `${activeItems.length} menu aktif`}
-        </span>
+                ? "#9333EA"
+                : "#059669"
+          }
+        />
       </div>
 
       {/* Simulated Shell: Left Sidebar + Right Viewport */}

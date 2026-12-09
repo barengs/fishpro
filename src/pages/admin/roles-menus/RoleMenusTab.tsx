@@ -5,6 +5,7 @@ import {
   AlertBanner,
   DataTable,
   RoleBadge,
+  StatusChip,
   type Column,
 } from "../../../components/ui";
 import { PageToolbar } from "../../../components/layout";
@@ -22,6 +23,14 @@ import {
   type RoleMenu,
 } from "../../../services/admin";
 import { RoleAccessEditorWorkspace } from "./RoleAccessEditorWorkspace";
+
+function getRoleAccessStatusLabel(
+  isSuperAdmin: boolean,
+  activeCount: number,
+): string {
+  if (isSuperAdmin) return "Kendali Sistem";
+  return activeCount > 0 ? "Aktif" : "Belum Diatur";
+}
 
 export function RoleMenusTab() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -149,32 +158,23 @@ export function RoleMenusTab() {
     {
       key: "role",
       header: "Peran",
-      flex: 1.8,
+      flex: 1.6,
       minWidth: 165,
       render: (p) => {
         const isSuperAdmin = p.canonicalRole === "superadmin";
         const activeCount = p.entries.filter((e) => e.canView).length;
+        const statusLabel = getRoleAccessStatusLabel(isSuperAdmin, activeCount);
         return (
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <RoleBadge
-                role={p.roleName}
-                label={p.roleLabel}
-                size="sm"
-                variant="subtle"
-              />
-              {p.roleLabel.toLowerCase() !== p.roleName.toLowerCase() && (
-                <code className="text-[11px] font-mono text-soft">
-                  {p.roleName}
-                </code>
-              )}
-            </div>
-            <div className="sm:hidden mt-1.5 text-xs text-soft">
-              {isSuperAdmin
-                ? `Kendali Penuh Sistem · ${activeCount} akses`
-                : activeCount > 0
-                  ? `${activeCount} menu aktif`
-                  : "Kosong (0 menu)"}
+            <RoleBadge
+              role={p.roleName}
+              label={p.roleLabel}
+              size="md"
+              variant="solid"
+              fixedWidth={p.canonicalRole === "custom" ? "min-w-[136px]" : true}
+            />
+            <div className="sm:hidden mt-2">
+              <StatusChip size="sm" label={statusLabel} />
             </div>
           </div>
         );
@@ -183,27 +183,18 @@ export function RoleMenusTab() {
     {
       key: "mode",
       header: "Status & Mode Akses",
-      flex: 1.6,
-      minWidth: 165,
+      flex: 1.5,
+      minWidth: 160,
+      align: "center",
       hideOnMobile: true,
       render: (p) => {
         const isSuperAdmin = p.canonicalRole === "superadmin";
         const activeCount = p.entries.filter((e) => e.canView).length;
-
-        const badgeCls = isSuperAdmin
-          ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20"
-          : activeCount > 0
-            ? "bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20"
-            : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20";
-
         return (
-          <div className="space-y-1">
-            <span
-              className={`inline-block text-[11px] leading-4 font-semibold px-2 py-0.5 rounded whitespace-nowrap ${badgeCls}`}
-            >
-              {p.summaryModeLabel}
-            </span>
-          </div>
+          <StatusChip
+            label={getRoleAccessStatusLabel(isSuperAdmin, activeCount)}
+            fixedWidth="w-[136px]"
+          />
         );
       },
     },

@@ -58,6 +58,10 @@ const statusColorMap: Record<string, string> = {
   selesai: "bg-blue-600 text-white",
   terkirim: "bg-blue-600 text-white",
 
+  // Purple / System Governance
+  "kendali sistem": "bg-purple-600 text-white",
+  "akses penuh": "bg-purple-600 text-white",
+
   // Slate / Neutral (Belum Diatur)
   "belum diatur": "bg-slate-500 text-white",
 };
