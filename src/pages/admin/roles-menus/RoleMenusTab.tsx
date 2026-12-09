@@ -22,7 +22,7 @@ import {
   type Role,
   type RoleMenu,
 } from "../../../services/admin";
-import { RoleAccessEditorWorkspace } from "./RoleAccessEditorWorkspace";
+import { RoleAccessMatrixModal } from "./RoleAccessMatrixModal";
 
 function getRoleAccessStatusLabel(
   isSuperAdmin: boolean,
@@ -281,32 +281,6 @@ export function RoleMenusTab() {
     },
   ];
 
-  if (selectedProfile) {
-    return (
-      <div>
-        <AlertBanner
-          variant="success"
-          message={toastMsg || ""}
-          onDismiss={() => setToastMsg(null)}
-        />
-        <AlertBanner
-          variant="error"
-          message={errorMsg || ""}
-          onDismiss={() => setErrorMsg(null)}
-        />
-        <RoleAccessEditorWorkspace
-          key={`${selectedProfile.roleName}-${menus.length}-${roleMenus.length}`}
-          profile={selectedProfile}
-          menus={menus}
-          roleMenus={roleMenus}
-          onBack={closeRoleEditor}
-          onSaved={handleSaved}
-          onCatalogUpdated={fetchData}
-        />
-      </div>
-    );
-  }
-
   return (
     <div>
       <PageToolbar
@@ -334,6 +308,15 @@ export function RoleMenusTab() {
         pagination={false}
         onRowClick={(p) => openRoleEditor(p.roleName)}
         emptyText="Belum ada peran pengguna yang terdaftar."
+      />
+
+      <RoleAccessMatrixModal
+        open={Boolean(selectedProfile)}
+        profile={selectedProfile}
+        menus={menus}
+        roleMenus={roleMenus}
+        onClose={closeRoleEditor}
+        onSaved={handleSaved}
       />
     </div>
   );

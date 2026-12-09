@@ -2,12 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import {
   DataTable,
   type Column,
+  CrudActions,
   StatusChip,
   RoleAvatar,
   AlertBanner,
 } from "../../../components/ui";
-import { useCrudModal } from "../../../hooks";
+import { ConfirmDeleteModal, DetailModal } from "../../../components/modals";
+import { useConfirmDelete, useCrudModal, useDetailModal } from "../../../hooks";
 import { PageToolbar } from "../../../components/layout";
+import { authService } from "../../../services/auth";
+import { AdminUserEditModal } from "./AdminUserEditModal";
 import { AdminUserModal, type UserRegisterType } from "./AdminUserModal";
 import {
   adminUsersService,
@@ -16,6 +20,7 @@ import {
   type RegisterAdminPayload,
   type RegisterRegulatorPayload,
   type Role,
+  type UpdateAdminUserPayload,
 } from "../../../services/admin";
 
 export type SystemUserRoleFilter = "superadmin" | "admin" | "regulator";
@@ -76,8 +81,14 @@ export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const userModal = useCrudModal();
+  const detailModal = useDetailModal<AdminUser>();
+  const deleteConfirm = useConfirmDelete<AdminUser>();
+  const isSuperAdmin = authService.isSuperAdmin();
+  const currentUserId = authService.getStoredUser()?.id ?? null;
   const activeCopy = roleFilter ? ROLE_COPY[roleFilter] : null;
 
   const fetchData = useCallback(
@@ -149,6 +160,40 @@ export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
     }
   };
 
+  const handleUpdateUser = async (
+    id: number,
+    payload: UpdateAdminUserPayload,
+  ) => {
+    const updated = await adminUsersService.update(id, payload);
+    setToastMsg(
+      `Akun "${updated.admin_profile?.full_name || updated.username}" berhasil diperbarui.`,
+    );
+    setTimeout(() => setToastMsg(null), 3500);
+    await fetchData(search);
+  };
+
+  const handleConfirmDelete = async () => {
+    const target = deleteConfirm.target;
+    if (!target) return;
+    setDeleting(true);
+    setErrorMsg(null);
+    try {
+      await adminUsersService.delete(target.id);
+      setToastMsg(
+        `Akun "${target.admin_profile?.full_name || target.username}" berhasil dihapus.`,
+      );
+      setTimeout(() => setToastMsg(null), 3500);
+      deleteConfirm.cancelDelete();
+      await fetchData(search);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Gagal menghapus akun pengguna",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const userCols: Column<AdminUser>[] = [
     {
       key: "user",
@@ -177,8 +222,8 @@ export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
     {
       key: "role",
       header: "Peran",
-      flex: 1.6,
-      minWidth: 156,
+      flex: 1.5,
+      minWidth: 145,
       render: (r) => {
         const resolvedRole = resolveAdminUserRole(r);
         return (
@@ -194,12 +239,15 @@ export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
     {
       key: "dept",
       header: "Departemen / Posisi",
-      flex: 3,
+      flex: 2.2,
+      minWidth: 155,
       hideOnMobile: true,
       render: (r) => (
-        <div>
-          <div className="text-sm">{r.admin_profile?.department || "—"}</div>
-          <div className="text-xs text-soft">
+        <div className="min-w-0">
+          <div className="text-sm truncate">
+            {r.admin_profile?.department || "—"}
+          </div>
+          <div className="text-xs text-soft line-clamp-1">
             {r.admin_profile?.position || "—"}
           </div>
         </div>
@@ -208,10 +256,11 @@ export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
     {
       key: "phone",
       header: "Telepon",
-      flex: 2,
+      flex: 1.3,
+      minWidth: 110,
       hideOnMobile: true,
       render: (r) => (
-        <span className="text-sm tabular-nums">
+        <span className="text-sm tabular-nums truncate">
           {r.admin_profile?.phone || "—"}
         </span>
       ),
@@ -219,18 +268,47 @@ export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
     {
       key: "status",
       header: "Status",
-      flex: 1,
-      minWidth: 136,
+      flex: 0.9,
+      minWidth: 96,
       align: "center",
       hideOnMobile: true,
       render: (r) =>
         r.is_active ? (
-          <StatusChip label="Aktif" fixedWidth />
+          <StatusChip label="Aktif" fixedWidth="w-[84px]" />
         ) : (
-          <StatusChip label="Nonaktif" fixedWidth />
+          <StatusChip label="Nonaktif" fixedWidth="w-[84px]" />
         ),
     },
+    {
+      key: "actions",
+      header: "Aksi",
+      flex: 1.2,
+      minWidth: 136,
+      align: "right",
+      render: (r) => {
+        const isSelf = currentUserId !== null && r.id === currentUserId;
+        return (
+          <CrudActions
+            onDetail={() => detailModal.openDetail(r)}
+            onEdit={isSuperAdmin ? () => setEditingUser(r) : undefined}
+            onDelete={
+              isSuperAdmin && !isSelf
+                ? () => deleteConfirm.requestDelete(r)
+                : undefined
+            }
+          />
+        );
+      },
+    },
   ];
+
+  const selectedDetailUser = detailModal.selected;
+  const selectedDetailRole = selectedDetailUser
+    ? resolveAdminUserRole(selectedDetailUser)
+    : "admin";
+  const editingRoleKey = editingUser
+    ? resolveAdminUserRole(editingUser)
+    : "admin";
 
   return (
     <div>
@@ -273,6 +351,133 @@ export function AdminUsersTab({ roleFilter }: AdminUsersTabProps) {
         onSubmit={handleUserSubmit}
         roles={roles}
         lockedRoleType={activeCopy?.defaultRegisterType}
+      />
+
+      <AdminUserEditModal
+        open={Boolean(editingUser)}
+        user={editingUser}
+        roleKey={editingRoleKey}
+        roleLabel={ROLE_COPY[editingRoleKey].label}
+        isSelf={
+          Boolean(editingUser) &&
+          currentUserId !== null &&
+          editingUser?.id === currentUserId
+        }
+        onClose={() => setEditingUser(null)}
+        onSave={handleUpdateUser}
+      />
+
+      <DetailModal
+        open={detailModal.open}
+        onClose={detailModal.closeDetail}
+        title={
+          selectedDetailUser?.admin_profile?.full_name ||
+          selectedDetailUser?.username ||
+          "Detail Akun"
+        }
+        subtitle={
+          selectedDetailUser
+            ? `@${selectedDetailUser.username} · ${ROLE_COPY[selectedDetailRole].label}`
+            : undefined
+        }
+        badge={
+          selectedDetailUser ? (
+            <StatusChip
+              label={selectedDetailUser.is_active ? "Aktif" : "Nonaktif"}
+              size="sm"
+            />
+          ) : undefined
+        }
+        actions={
+          selectedDetailUser && isSuperAdmin ? (
+            <button
+              type="button"
+              onClick={() => {
+                const target = selectedDetailUser;
+                detailModal.closeDetail();
+                setEditingUser(target);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-fco-blue hover:bg-blue-700 text-white text-xs font-semibold border-0 cursor-pointer transition-colors"
+            >
+              <span>Ubah Akun</span>
+            </button>
+          ) : undefined
+        }
+        fields={
+          selectedDetailUser
+            ? [
+                {
+                  label: "Peran",
+                  value: (
+                    <div className="inline-flex items-center gap-2">
+                      <RoleAvatar
+                        role={selectedDetailRole}
+                        size="sm"
+                        decorative
+                      />
+                      <span className="font-semibold text-strong">
+                        {ROLE_COPY[selectedDetailRole].label}
+                      </span>
+                    </div>
+                  ),
+                },
+                {
+                  label: "Username",
+                  value: `@${selectedDetailUser.username}`,
+                },
+                {
+                  label: "Nama Lengkap",
+                  value:
+                    selectedDetailUser.admin_profile?.full_name ||
+                    selectedDetailUser.username,
+                },
+                {
+                  label: "Email",
+                  value:
+                    selectedDetailUser.email ||
+                    selectedDetailUser.admin_profile?.email ||
+                    "—",
+                },
+                {
+                  label: "Departemen",
+                  value: selectedDetailUser.admin_profile?.department || "—",
+                },
+                {
+                  label: "Posisi / Jabatan",
+                  value: selectedDetailUser.admin_profile?.position || "—",
+                },
+                {
+                  label: "Telepon",
+                  value: selectedDetailUser.admin_profile?.phone || "—",
+                },
+                {
+                  label: "Terdaftar Sejak",
+                  value: selectedDetailUser.date_joined
+                    ? new Date(
+                        selectedDetailUser.date_joined,
+                      ).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })
+                    : "—",
+                },
+              ]
+            : []
+        }
+      />
+
+      <ConfirmDeleteModal
+        open={deleteConfirm.open}
+        title={`Hapus Akun ${deleteConfirm.target ? ROLE_COPY[resolveAdminUserRole(deleteConfirm.target)].label : "Pengguna"}`}
+        itemName={
+          deleteConfirm.target
+            ? `${deleteConfirm.target.admin_profile?.full_name || deleteConfirm.target.username} (@${deleteConfirm.target.username})`
+            : ""
+        }
+        loading={deleting}
+        onClose={deleteConfirm.cancelDelete}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

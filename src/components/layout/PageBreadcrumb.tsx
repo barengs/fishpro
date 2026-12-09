@@ -78,9 +78,12 @@ const TAB_LABELS: Record<string, { defaultTab: string; labels: Record<string, st
     },
   },
   users: {
-    defaultTab: "staff",
+    defaultTab: "superadmin",
     labels: {
-      staff: "Staf & Petugas",
+      superadmin: "Super Admin",
+      admin: "Staf Lapangan",
+      staff: "Staf Lapangan",
+      regulator: "Regulator",
       owners: "Pemilik Kapal",
       captains: "Nahkoda",
     },

@@ -38,21 +38,22 @@ export function TextField({
   onChange,
   ...inputProps
 }: TextFieldProps) {
+  const safeId = (id ?? "").toLowerCase();
   const isYearField =
-    id.toLowerCase().includes("year") ||
-    id.toLowerCase().includes("yr") ||
+    safeId.includes("year") ||
+    safeId.includes("yr") ||
     Boolean(inputProps.name?.toLowerCase().includes("year"));
 
   const isDecimalDimensionOrCoord =
-    id.toLowerCase().includes("length") ||
-    id.toLowerCase().includes("width") ||
-    id.toLowerCase().includes("panjang") ||
-    id.toLowerCase().includes("lebar") ||
-    id.toLowerCase().includes("gt") ||
-    id.toLowerCase().includes("tonnage") ||
-    id.toLowerCase().includes("lat") ||
-    id.toLowerCase().includes("lng") ||
-    id.toLowerCase().includes("coord") ||
+    safeId.includes("length") ||
+    safeId.includes("width") ||
+    safeId.includes("panjang") ||
+    safeId.includes("lebar") ||
+    safeId.includes("gt") ||
+    safeId.includes("tonnage") ||
+    safeId.includes("lat") ||
+    safeId.includes("lng") ||
+    safeId.includes("coord") ||
     Boolean(inputProps.name?.toLowerCase().includes("length")) ||
     Boolean(inputProps.name?.toLowerCase().includes("width")) ||
     Boolean(inputProps.name?.toLowerCase().includes("gt"));

@@ -118,3 +118,13 @@ export interface RegisterRegulatorPayload {
   department?: string;
   position?: string;
 }
+
+export interface UpdateAdminUserPayload {
+  email?: string;
+  password?: string;
+  is_active?: boolean;
+  full_name?: string;
+  phone?: string;
+  department?: string;
+  position?: string;
+}
