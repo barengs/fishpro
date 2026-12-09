@@ -18,7 +18,7 @@ import {
 
 export { buildFishCrate, buildMooredVessel };
 
-export const HARBOR_HUB_ORIGIN = new THREE.Vector3(28, 0, -32);
+export const HARBOR_HUB_ORIGIN = new THREE.Vector3(58, 0, -48);
 export const QUAY_TOP_Y = 0.91;
 
 export interface PortHarborMaterials {

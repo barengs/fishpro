@@ -552,11 +552,11 @@ export function mountIsometricDiorama(
         const invT = 1 - sailT;
         const shipX =
           invT * invT * 1.2 +
-          2 * invT * sailT * 7.8 +
+          2 * invT * sailT * 22.0 +
           sailT * sailT * (HARBOR_HUB_ORIGIN.x - 12.7);
         const shipZ =
           invT * invT * 0.8 +
-          2 * invT * sailT * -14.5 +
+          2 * invT * sailT * -24.0 +
           sailT * sailT * (HARBOR_HUB_ORIGIN.z - 1.6);
         shipPosVec.set(shipX, 0, shipZ);
         heroShip.group.position.set(shipX, 0, shipZ);

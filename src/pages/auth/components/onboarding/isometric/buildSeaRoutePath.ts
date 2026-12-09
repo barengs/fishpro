@@ -33,7 +33,8 @@ export function buildSeaRoutePath(
   const curve = new THREE.CatmullRomCurve3(
     [
       berthPos,
-      new THREE.Vector3(12.2, 0, -40.5),
+      new THREE.Vector3(berthPos.x - 3.2, 0, berthPos.z - 8.5),
+      new THREE.Vector3(16.0, 0, -42.0),
       new THREE.Vector3(-2.0, 0, -36.5),
       new THREE.Vector3(-15.5, 0, -42.5),
       lighthouseApproachPos,
