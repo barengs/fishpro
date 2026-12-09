@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createGridTexture, createOceanSurfaceTexture } from "./isometricTextures";
+import { createGridTexture, createOceanBumpTexture, createOceanSurfaceTexture } from "./isometricTextures";
 
 export * from "./isometricTextures";
 export * from "./isometricFigures";
@@ -44,23 +44,28 @@ export function createMaterialRegistry(): ThemeReactiveMaterials {
   oceanGridNightTex.repeat.set(16, 16);
 
   const concreteDayTex = createGridTexture(
-    "#edf2f7",
-    "rgba(148, 163, 184, 0.34)",
-    "rgba(203, 213, 225, 0.18)",
+    "#94a3b8",
+    "rgba(71, 85, 105, 0.36)",
+    "rgba(100, 116, 139, 0.20)",
   );
-  concreteDayTex.repeat.set(14, 14);
+  concreteDayTex.repeat.set(16, 16);
   const concreteNightTex = createGridTexture(
-    "#1d2b44",
-    "rgba(71, 85, 105, 0.42)",
-    "rgba(51, 65, 85, 0.22)",
+    "#1e293b",
+    "rgba(51, 65, 85, 0.45)",
+    "rgba(30, 41, 59, 0.25)",
   );
-  concreteNightTex.repeat.set(14, 14);
+  concreteNightTex.repeat.set(16, 16);
+
+  const oceanBumpTex = createOceanBumpTexture();
 
   const oceanMat = new THREE.MeshStandardMaterial({
     color: "#ffffff",
     map: oceanGridDayTex,
-    roughness: 0.28,
-    metalness: 0.12,
+    bumpMap: oceanBumpTex,
+    bumpScale: 0.14,
+    roughness: 0.16,
+    metalness: 0.22,
+    envMapIntensity: 1.15,
   });
 
   return {
@@ -81,7 +86,7 @@ export function createMaterialRegistry(): ThemeReactiveMaterials {
     disposables: {
       geometries: [],
       materials: [oceanMat],
-      textures: [oceanGridDayTex, oceanGridNightTex, concreteDayTex, concreteNightTex],
+      textures: [oceanGridDayTex, oceanGridNightTex, oceanBumpTex, concreteDayTex, concreteNightTex],
     },
   };
 }
@@ -92,7 +97,7 @@ export function applyDioramaTheme(reg: ThemeReactiveMaterials, isDark: boolean) 
 
   for (const m of reg.concreteMats) {
     m.map = isDark ? reg.concreteNightTex : reg.concreteDayTex;
-    m.color.set(isDark ? "#cfd8e3" : "#ffffff");
+    m.color.set(isDark ? "#94a3b8" : "#cbd5e1");
     m.needsUpdate = true;
   }
   for (const m of reg.whiteWallMats) {

@@ -107,8 +107,11 @@ export function HeroOceanArt() {
 
       if (alurEl) {
         const rect = alurEl.getBoundingClientRect();
+        // Pastikan di puncak halaman (0–80px) tetap 100% di Hero view samping meskipun di layar mobile tinggi
+        const scrollEngage = Math.min(1, Math.max(0, (window.scrollY - 80) / 140));
         // Transisi 0 -> 1 saat section kedua masuk ke layar dari bawah hingga sejajar atas
-        harbor = Math.min(1, Math.max(0, (vh * 0.9 - rect.top) / (vh * 0.72)));
+        const rawHarbor = Math.min(1, Math.max(0, (vh * 0.9 - rect.top) / (vh * 0.72)));
+        harbor = scrollEngage * rawHarbor;
       } else {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
         const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
