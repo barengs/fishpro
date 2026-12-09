@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePageTransition } from "../../../../components/layout";
+import { usePageTransition } from "../../../../components/layout/usePageTransition";
 
 export function FaqSection() {
   const { navigateWithTransition } = usePageTransition();

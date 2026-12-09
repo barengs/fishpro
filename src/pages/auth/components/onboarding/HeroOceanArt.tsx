@@ -43,6 +43,9 @@ export function HeroOceanArt() {
 
     let cancelled = false;
     let instance: IsometricDioramaHandle | undefined;
+    let idleId = 0;
+    let timerId = 0;
+    let loaded = false;
 
     const mountScene = (
       mountFn: typeof import("./isometric/mountIsometricDiorama").mountIsometricDiorama,
@@ -60,15 +63,43 @@ export function HeroOceanArt() {
       );
     };
 
-    import("./isometric/mountIsometricDiorama")
-      .then(({ mountIsometricDiorama }) => {
-        mountScene(mountIsometricDiorama);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setWebglReady(false);
-        }
-      });
+    const loadDiorama = () => {
+      if (cancelled || loaded) return;
+      loaded = true;
+      import("./isometric/mountIsometricDiorama")
+        .then(({ mountIsometricDiorama }) => {
+          mountScene(mountIsometricDiorama);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setWebglReady(false);
+          }
+        });
+    };
+
+    // Defer 3D WebGL chunk until after window.load + idle (or first user interaction)
+    // so Hero FCP/LCP paints first without competing for bandwidth or CPU
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const scheduleIdleLoad = () => {
+      if (cancelled || loaded) return;
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(loadDiorama, { timeout: 1600 });
+      } else {
+        timerId = window.setTimeout(loadDiorama, 350);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleIdleLoad();
+    } else {
+      window.addEventListener("load", scheduleIdleLoad, { once: true });
+    }
+    window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
+    window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
+    window.addEventListener("touchstart", loadDiorama, { once: true, passive: true });
 
     const onHmr = (ev: Event) => {
       const mountFn = (ev as CustomEvent).detail;
@@ -87,6 +118,14 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener("load", scheduleIdleLoad);
+      window.removeEventListener("scroll", loadDiorama);
+      window.removeEventListener("pointerdown", loadDiorama);
+      window.removeEventListener("touchstart", loadDiorama);
+      if (idleId && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId) window.clearTimeout(timerId);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {
         window.removeEventListener("fishpro:diorama-hmr", onHmr);

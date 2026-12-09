@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { usePageTransition } from "../../../../components/layout";
+import { usePageTransition } from "../../../../components/layout/usePageTransition";
 
 const ROLE_ITEMS = [
   {
@@ -148,6 +148,8 @@ export function RolesSection() {
                 <button
                   type="button"
                   className="role-link"
+                  tabIndex={isActive ? 0 : -1}
+                  disabled={!isActive}
                   onClick={() => navigateWithTransition("/login")}
                 >
                   {role.cta}

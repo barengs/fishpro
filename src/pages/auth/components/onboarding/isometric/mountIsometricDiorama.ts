@@ -17,7 +17,6 @@ import {
   applyDioramaTheme,
   createMaterialRegistry,
   disposeGroupResources,
-  sampleOceanWaveHeight,
 } from "./isometricHelpers";
 
 export type AuthDioramaView = "masuk" | "daftar" | "lupa";
@@ -79,13 +78,22 @@ export function mountIsometricDiorama(
     powerPreference: "high-performance",
     alpha: false,
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  const gl = renderer.getContext();
+  const debugExt = gl.getExtension("WEBGL_debug_renderer_info");
+  const gpuRenderer = debugExt
+    ? String(gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) || "")
+    : String(gl.getParameter(gl.RENDERER) || "");
+  const isSoftwareWebGL = /swiftshader|llvmpipe|software/i.test(gpuRenderer);
+
+  renderer.setPixelRatio(
+    isSoftwareWebGL ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2),
+  );
   renderer.setSize(initW, initH, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping =
     cameraMode === "onboarding" ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = cameraMode === "onboarding" ? 1.0 : 1.06;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !isSoftwareWebGL;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const handleContextLost = (ev: Event) => {
@@ -99,25 +107,31 @@ export function mountIsometricDiorama(
   scene.fog = fog;
   scene.background = fog.color.clone();
 
-  // Load maritime HDRI for realistic PBR reflections on water, glass, and hull
-  const pmremGenerator = new THREE.PMREMGenerator(renderer);
-  pmremGenerator.compileEquirectangularShader();
+  // Load maritime HDRI only for PBR authPanel mode (onboarding uses MeshToonMaterial which ignores IBL)
+  const pmremGenerator =
+    cameraMode === "authPanel" && !isSoftwareWebGL ? new THREE.PMREMGenerator(renderer) : null;
+  if (pmremGenerator) pmremGenerator.compileEquirectangularShader();
   let envRT: THREE.WebGLRenderTarget | null = null;
-  new HDRLoader()
-    .loadAsync("/textures/ocean_day_sky.hdr")
-    .then((hdrTex) => {
-      if (disposed) {
-        hdrTex.dispose();
-        return;
-      }
-      hdrTex.mapping = THREE.EquirectangularReflectionMapping;
-      envRT = pmremGenerator.fromEquirectangular(hdrTex);
-      scene.environment = envRT.texture;
-      hdrTex.dispose();
-    })
-    .catch(() => {
-      // Fallback gracefully to directional/hemisphere lighting
-    });
+  const hdrTimer = pmremGenerator
+    ? window.setTimeout(() => {
+        if (disposed) return;
+        new HDRLoader()
+          .loadAsync("/textures/ocean_day_sky.hdr")
+          .then((hdrTex) => {
+            if (disposed) {
+              hdrTex.dispose();
+              return;
+            }
+            hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+            envRT = pmremGenerator.fromEquirectangular(hdrTex);
+            scene.environment = envRT.texture;
+            hdrTex.dispose();
+          })
+          .catch(() => {
+            // Fallback gracefully to directional/hemisphere lighting
+          });
+      }, 600)
+    : 0;
 
   const initAspect = initW / initH;
   const resolveOnboardingFov = (aspect: number, harborW: number) => {
@@ -199,7 +213,7 @@ export function mountIsometricDiorama(
   scene.add(hemiLight);
 
   const sunLight = new THREE.DirectionalLight(DAY_SUN_COL, 2.3);
-  sunLight.castShadow = true;
+  sunLight.castShadow = !isSoftwareWebGL;
   const shadowSize = isMobile ? 512 : 1024;
   sunLight.shadow.mapSize.set(shadowSize, shadowSize);
   sunLight.shadow.camera.near = 2;
@@ -217,7 +231,7 @@ export function mountIsometricDiorama(
   fillLight.position.set(16, 12, 18);
   scene.add(fillLight);
 
-  // Build isometric diorama hubs: Hero ship, Hero Origin-style sky/cliff environment, Onboarding TPI harbor, Registration Loket, Lighthouse
+  // Build initial Hero hubs immediately; lazy-build Harbor & Lighthouse on scroll/idle
   const heroEnvironment =
     cameraMode === "onboarding" ? buildHeroEnvironment(reg) : null;
   const seaRoutePath =
@@ -225,28 +239,48 @@ export function mountIsometricDiorama(
       ? buildSeaRoutePath(reg, HARBOR_HUB_ORIGIN, LIGHTHOUSE_HUB_ORIGIN)
       : null;
   const heroShip = buildHeroShipDiorama(reg);
-  const portHarbor = buildPortHarborDiorama(reg);
   const registrationDesk =
     cameraMode === "authPanel" ? buildRegistrationDeskDiorama(reg) : null;
-  const lighthouse = buildLighthouseDiorama(reg);
   if (heroEnvironment) scene.add(heroEnvironment.group);
   if (seaRoutePath) scene.add(seaRoutePath.group);
   scene.add(heroShip.group);
-  scene.add(portHarbor.group);
   if (registrationDesk) scene.add(registrationDesk.group);
-  lighthouse.group.visible = cameraMode === "authPanel" && initialAuthView === "lupa";
-  scene.add(lighthouse.group);
 
-  // Apply anime/manga cel-shading & dark ink border outlines to all 3D models
+  // Apply anime/manga cel-shading & dark ink border outlines to initial 3D models
   applyAnimeCelStyle(
     [
       heroShip.group,
-      portHarbor.group,
-      lighthouse.group,
       ...(registrationDesk ? [registrationDesk.group] : []),
     ],
     reg,
   );
+
+  let portHarbor: ReturnType<typeof buildPortHarborDiorama> | null = null;
+  let lighthouse: ReturnType<typeof buildLighthouseDiorama> | null = null;
+
+  const ensurePortHarbor = () => {
+    if (portHarbor || cameraMode === "authPanel") return portHarbor;
+    portHarbor = buildPortHarborDiorama(reg);
+    scene.add(portHarbor.group);
+    applyAnimeCelStyle([portHarbor.group], reg);
+    applyDioramaTheme(reg, currentNight >= 0.5);
+    return portHarbor;
+  };
+
+  const ensureLighthouse = () => {
+    if (lighthouse) return lighthouse;
+    lighthouse = buildLighthouseDiorama(reg);
+    lighthouse.group.visible = cameraMode === "authPanel" && initialAuthView === "lupa";
+    scene.add(lighthouse.group);
+    applyAnimeCelStyle([lighthouse.group], reg);
+    applyDioramaTheme(reg, currentNight >= 0.5);
+    lighthouse.setNightAmount(currentNight);
+    return lighthouse;
+  };
+
+  if (cameraMode === "authPanel" && initialAuthView === "lupa") {
+    ensureLighthouse();
+  }
 
   let targetNight = initialDark ? 1 : 0;
   let currentNight = targetNight;
@@ -457,7 +491,7 @@ export function mountIsometricDiorama(
     scaleNightGlow.intensity = nightAmt * 3.2;
     lighthouseNightGlow.intensity = nightAmt * 6.8;
     registerNightGlow.intensity = nightAmt * 5.2;
-    lighthouse.setNightAmount(nightAmt);
+    lighthouse?.setNightAmount(nightAmt);
 
     // Subtle twilight toning for Sections 3 & 4 without hiding the lighthouse
     const depthDim = 1 - currentLighthouseWeight * 0.14;
@@ -489,17 +523,7 @@ export function mountIsometricDiorama(
       Math.round(currentLook.z / oceanTileStep) * oceanTileStep,
     );
 
-    const pos = oceanGeo.attributes.position as THREE.BufferAttribute;
-    const ox = oceanMesh.position.x;
-    const oz = oceanMesh.position.z;
-    for (let i = 0; i < pos.count; i++) {
-      const wx = ox + pos.getX(i);
-      const wz = oz + pos.getZ(i);
-      pos.setY(i, sampleOceanWaveHeight(wx, wz, elapsed));
-    }
-    pos.needsUpdate = true;
-    oceanGeo.computeVertexNormals();
-
+    // Wave motion is driven cleanly by animated map/bumpMap UV offsets without heavy CPU vertex normal recomputation
     if (reg.oceanMat.map) {
       reg.oceanMat.map.offset.set(elapsed * 0.008, elapsed * 0.005);
     }
@@ -630,28 +654,41 @@ export function mountIsometricDiorama(
     }
 
     const isMobileNow = window.innerWidth <= 920 || camera.aspect < 0.95;
-    const showHarbor =
+    const needHarbor =
       cameraMode === "authPanel"
         ? false
         : isMobileNow
-          ? currentHarborWeight > 0.04
-          : true;
-    portHarbor.group.visible = showHarbor;
-    if (showHarbor && !reducedMotion) {
-      portHarbor.update(
-        elapsed,
-        cameraMode === "onboarding" ? currentFlowProgress : undefined,
-      );
+          ? currentHarborWeight > 0.04 || targetHarborWeight > 0.01
+          : currentHarborWeight > 0.01 || targetHarborWeight > 0.01;
+    if (needHarbor) ensurePortHarbor();
+    if (portHarbor) {
+      const showHarbor =
+        cameraMode === "authPanel"
+          ? false
+          : isMobileNow
+            ? currentHarborWeight > 0.04
+            : true;
+      portHarbor.group.visible = showHarbor;
+      if (showHarbor && !reducedMotion) {
+        portHarbor.update(
+          elapsed,
+          cameraMode === "onboarding" ? currentFlowProgress : undefined,
+        );
+      }
     }
 
     const showLighthouse =
       cameraMode === "authPanel"
-        ? currentLighthouseWeight > 0.02
+        ? currentLighthouseWeight > 0.02 || targetLighthouseWeight > 0.02
         : (currentLighthouseWeight > 0.06 && currentRouteWeight > 0.72) ||
-          currentFaqWeight > 0.06;
-    lighthouse.group.visible = showLighthouse;
-    if (showLighthouse && !reducedMotion) {
-      lighthouse.update(elapsed);
+          currentFaqWeight > 0.06 ||
+          targetFaqWeight > 0.06;
+    if (showLighthouse) ensureLighthouse();
+    if (lighthouse) {
+      lighthouse.group.visible = showLighthouse;
+      if (showLighthouse && !reducedMotion) {
+        lighthouse.update(elapsed);
+      }
     }
 
     renderer.render(scene, camera);
@@ -725,11 +762,12 @@ export function mountIsometricDiorama(
     },
     dispose() {
       disposed = true;
+      if (hdrTimer) window.clearTimeout(hdrTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       envRT?.dispose();
-      pmremGenerator.dispose();
+      pmremGenerator?.dispose();
       disposeGroupResources(reg);
       renderer.dispose();
     },

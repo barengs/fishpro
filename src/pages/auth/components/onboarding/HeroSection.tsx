@@ -1,4 +1,4 @@
-import { usePageTransition } from "../../../../components/layout";
+import { usePageTransition } from "../../../../components/layout/usePageTransition";
 
 export function HeroSection() {
   const { navigateWithTransition } = usePageTransition();

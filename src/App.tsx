@@ -2,19 +2,16 @@ import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./components/theme";
 import { ToastProvider } from "./components/toast";
-import { PageTransitionProvider } from "./components/layout";
+import { PageTransitionProvider } from "./components/layout/PageTransitionContext";
 import {
   PublicRoute,
   ProtectedRoute,
   BackButtonGuard,
 } from "./components/auth";
 
+import { OnboardingPage } from "./pages/auth/OnboardingPage";
+
 // Lazy-loaded auth pages
-const OnboardingPage = lazy(() =>
-  import("./pages/auth/OnboardingPage").then((m) => ({
-    default: m.OnboardingPage,
-  })),
-);
 const AuthPage = lazy(() =>
   import("./pages/auth/AuthPage").then((m) => ({ default: m.AuthPage })),
 );
