@@ -206,6 +206,7 @@ function RoleAccessMatrixModalContent({
     return draft.filter(
       (item) =>
         item.menuName.toLowerCase().includes(q) ||
+        (item.capabilities.view || "").toLowerCase().includes(q) ||
         (item.moduleKey || "").toLowerCase().includes(q) ||
         item.scopeLabel.toLowerCase().includes(q) ||
         (item.url || "").toLowerCase().includes(q),
@@ -572,6 +573,11 @@ function RoleAccessMatrixModalContent({
                                 <div className="text-[13.5px] font-medium text-[#1e293b] dark:text-[#e2e8f0] truncate">
                                   {item.menuName}
                                 </div>
+                                {item.capabilities.view && (
+                                  <p className="text-[11.5px] leading-snug text-[#64748b] dark:text-[#94a3b8] line-clamp-1 mt-0.5">
+                                    {item.capabilities.view}
+                                  </p>
+                                )}
                               </div>
 
                               {/* Akses (can_view) */}

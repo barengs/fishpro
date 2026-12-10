@@ -47,7 +47,7 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Ship",
     routes: ["/staff/ships", "/admin/ships"],
     capabilities: {
-      view: "Lihat daftar kapal, spesifikasi teknis & kuota tahunan",
+      view: "Semua data kapal di sistem, spesifikasi teknis & kuota tahunan",
       create: "Daftarkan kapal baru lewat wizard 3 langkah",
       edit: "Ubah data teknis, dimensi, pemilik, dan pelabuhan kapal",
       delete: "Hapus data kapal dari sistem",
@@ -59,7 +59,7 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Building2",
     routes: ["/staff/owners", "/admin/owners"],
     capabilities: {
-      view: "Lihat daftar pemilik perorangan & perusahaan armada",
+      view: "Semua data pemilik kapal perorangan & perusahaan armada",
       create: "Tambah profil pemilik kapal baru",
       edit: "Perbarui identitas, tipe usaha & kontak pemilik",
       delete: "Hapus data pemilik kapal",
@@ -71,7 +71,7 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Anchor",
     routes: ["/staff/captains", "/admin/captains"],
     capabilities: {
-      view: "Lihat daftar nahkoda, nomor izin & penugasan kapal",
+      view: "Semua data nahkoda, nomor izin & penugasan kapal",
       create: "Tambah profil & lisensi nahkoda baru",
       edit: "Perbarui data lisensi & pengalaman nahkoda",
       delete: "Hapus data nahkoda",
@@ -270,7 +270,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Ship",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat daftar kapal, spesifikasi, & sisa kuota armada sendiri",
+      view: "Daftar kapal, spesifikasi & sisa kuota milik sendiri",
       create: "Mendaftarkan kapal baru milik sendiri",
       edit: "Memperbarui data kapal & menugaskan nahkoda",
       delete: "Menghapus kapal dari armada sendiri",
@@ -283,7 +283,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Anchor",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat daftar nahkoda pada armada sendiri",
+      view: "Daftar & penugasan nahkoda khusus di kapal milik sendiri",
       create: "Menambahkan akun/profil nahkoda armada sendiri",
       edit: "Memperbarui data & lisensi nahkoda armada",
       delete: "Menghapus nahkoda armada",
