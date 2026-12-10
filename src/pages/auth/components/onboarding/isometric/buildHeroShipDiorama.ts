@@ -3,6 +3,7 @@ import {
   sampleOceanWaveHeight,
   type ThemeReactiveMaterials,
 } from "./isometricHelpers";
+import { createHeroCrewBuilder } from "./buildHeroCrewFigure";
 
 export interface HeroShipDioramaHandle {
   group: THREE.Group;
@@ -390,79 +391,56 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
     stick(n, 0.77, 0.8, s, 0.015);
   });
 
-  /* ---------- 3 Stylized Crew Figures ---------- */
-  const person = (
-    x: number,
-    y: number,
-    z: number,
-    ry: number,
-    shirt: number,
-    o: { sit?: boolean; hat?: boolean; raise?: boolean },
-  ) => {
-    const g = new THREE.Group();
-    const sk = makeMat(0xc08a62, 0.8);
-    const pant = makeMat(0x2a3340, 0.9);
-    const sh = makeMat(shirt, 0.9);
-    const cyl = (a: number, b: number, h: number) => {
-      const geo = new THREE.CylinderGeometry(a, b, h, 10);
-      reg.disposables.geometries.push(geo);
-      return geo;
-    };
-    const add = (
-      geo: THREE.BufferGeometry,
-      mat: THREE.Material,
-      px: number,
-      py: number,
-      pz: number,
-      rx = 0,
-      rz = 0,
-    ) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(px, py, pz);
-      m.rotation.x = rx;
-      m.rotation.z = rz;
-      g.add(m);
-      return m;
-    };
+  /* ---------- 3 Lifelike Stylized Crew Figures ---------- */
+  const crewBuilder = createHeroCrewBuilder(reg);
+  const crewHandles = [
+    // Aft deck crewman standing watch in terracotta shirt + work vest
+    crewBuilder.buildFigure({
+      x: -3.9,
+      y: deckY(0.105),
+      z: -0.5,
+      ry: -0.6,
+      shirtColor: 0xb5532f,
+      vestColor: 0x2a3d4f,
+      pantsColor: 0x263241,
+      skinColor: 0xc2865e,
+      hatType: "sailor-cap",
+      hatColor: 0x1f3a5a,
+      pose: "stand-watch",
+      mustache: true,
+      phase: 0.4,
+    }),
+    // Aft deck crewman seated on fish crate in navy-blue jacket
+    crewBuilder.buildFigure({
+      x: -3.4,
+      y: deckY(0.16) + 0.4,
+      z: 0.2,
+      ry: -1.2,
+      shirtColor: 0x3f6f8a,
+      pantsColor: 0x25303d,
+      skinColor: 0xc9926b,
+      hatType: "sailor-cap",
+      hatColor: 0x1b324e,
+      pose: "sit-rest",
+      phase: 1.7,
+    }),
+    // Bow fisherman wearing woven bamboo caping, pointing toward harbor
+    crewBuilder.buildFigure({
+      x: 2.9,
+      y: deckY(0.79),
+      z: 0.15,
+      ry: 0.15,
+      shirtColor: 0xd9d4c4,
+      pantsColor: 0x283442,
+      skinColor: 0xc0855c,
+      hatType: "caping",
+      pose: "bow-spotter",
+      mustache: true,
+      phase: 2.9,
+    }),
+  ];
 
-    let hy: number;
-    if (o.sit) {
-      [-0.1, 0.1].forEach((dz) => {
-        add(cyl(0.075, 0.07, 0.5), pant, 0.25, 0.08, dz, 0, PI / 2);
-        add(cyl(0.065, 0.055, 0.5), pant, 0.5, -0.17, dz);
-      });
-      add(cyl(0.2, 0.18, 0.55), sh, 0, 0.4, 0);
-      hy = 0.88;
-      [-0.26, 0.26].forEach((dz) => add(cyl(0.05, 0.045, 0.45), sh, 0.1, 0.38, dz, 0, 0.6));
-    } else {
-      [-0.1, 0.1].forEach((dz) => add(cyl(0.08, 0.07, 0.8), pant, 0, 0.4, dz));
-      add(cyl(0.2, 0.17, 0.6), sh, 0, 1.1, 0);
-      hy = 1.55;
-      add(cyl(0.05, 0.045, 0.55), sh, 0, 1.08, -0.26, 0, 0.15);
-      if (o.raise) add(cyl(0.05, 0.045, 0.55), sh, 0.256, 1.45, 0.26, 0, -1.2);
-      else add(cyl(0.05, 0.045, 0.55), sh, 0, 1.08, 0.26, 0, 0.15);
-    }
-    const headGeo = new THREE.SphereGeometry(0.13, 14, 12);
-    reg.disposables.geometries.push(headGeo);
-    add(headGeo, sk, 0, hy, 0);
-
-    if (o.hat) {
-      const hatGeo = new THREE.ConeGeometry(0.3, 0.17, 16);
-      reg.disposables.geometries.push(hatGeo);
-      add(hatGeo, makeMat(0xd8c27a, 0.9), 0, hy + 0.14, 0);
-    } else {
-      add(cyl(0.14, 0.14, 0.06), makeMat(0x1f3a5a, 0.9), 0, hy + 0.1, 0);
-    }
-
-    g.position.set(x, y, z);
-    g.rotation.y = ry;
-    g.scale.setScalar(0.95);
-    boat.add(g);
-  };
-
-  person(-3.9, deckY(0.105), -0.5, -0.6, 0xb5532f, {});
-  person(-3.4, deckY(0.16) + 0.4, 0.2, -1.2, 0x3f6f8a, { sit: true });
-  person(2.9, deckY(0.79), 0.15, 0.15, 0xd9d4c4, { hat: true, raise: true });
+  crewHandles.forEach((handle) => boat.add(handle.group));
 
   boat.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -478,6 +456,10 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
       boat.position.y = 0.72 + sampleOceanWaveHeight(1.2, 0.8, elapsed) * 0.65;
       boat.rotation.z = Math.sin(elapsed * 0.9) * 0.022;
       boat.rotation.x = Math.sin(elapsed * 0.7) * 0.014;
+
+      for (let i = 0; i < crewHandles.length; i++) {
+        crewHandles[i].update(elapsed);
+      }
 
       // Flutter Indonesian flag vertices smoothly in the breeze
       for (let i = 0; i < fp.count; i++) {

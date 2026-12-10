@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { STANDARD_CREW_SCALE } from "./isometricFigures";
 import {
   buildCrewFigure,
   createGroundLabelTexture,
@@ -412,6 +413,7 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
 
   // Lighthouse Keeper + Coastal Shrubs
   const keeper = buildCrewFigure(reg, "#1e3a8a", "#f8fafc");
+  keeper.scale.setScalar(STANDARD_CREW_SCALE);
   keeper.position.set(0.25, 1.15, 2.15);
   root.add(keeper);
 

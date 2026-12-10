@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { STANDARD_CREW_SCALE } from "./isometricFigures";
 import {
   animateCrewStride,
   buildCrewFigure,
@@ -253,28 +254,33 @@ export function buildRegistrationDeskDiorama(
   // 4. Articulated Crew & Applicants Queueing at Loket Pendaftaran!
   //    a) Loket Officer standing clearly visible behind open service counter verifying forms
   const officer = buildCrewFigure(reg, "#1e3a8a", "#f8fafc", "#0f172a", "inspect");
+  officer.scale.setScalar(STANDARD_CREW_SCALE);
   officer.position.set(0.85, QUAY_TOP_Y, -1.55);
   officer.rotation.y = 0.05;
   root.add(officer);
 
   //    b) Applicant 1 (Ship Owner in orange vest) standing directly at counter front submitting folder
   const applicant1 = buildCrewFigure(reg, "#f97316", "#facc15", "#1e293b", "carry");
+  applicant1.scale.setScalar(STANDARD_CREW_SCALE);
   applicant1.position.set(0.85, QUAY_TOP_Y, -0.28);
   applicant1.rotation.y = Math.PI;
   root.add(applicant1);
 
   const folder1 = createDocumentFolder(reg);
-  folder1.position.set(0, 0.56, 0.34);
+  folder1.scale.setScalar(0.72);
+  folder1.position.set(0, 0.58, 0.3);
   applicant1.add(folder1);
 
   //    c) Applicant 2 (Captain in sky-blue shirt) walking up along queue mat carrying document folder
   const applicant2 = buildCrewFigure(reg, "#0284c7", "#f8fafc", "#1e293b", "carry");
+  applicant2.scale.setScalar(STANDARD_CREW_SCALE);
   applicant2.position.set(-2.9, QUAY_TOP_Y, 0.65);
   applicant2.rotation.y = Math.PI * 0.5;
   root.add(applicant2);
 
   const folder2 = createDocumentFolder(reg);
-  folder2.position.set(0, 0.56, 0.34);
+  folder2.scale.setScalar(0.72);
+  folder2.position.set(0, 0.58, 0.3);
   applicant2.add(folder2);
 
   // 5. Moored Vessel beside Pier (the captain's boat awaiting registration approval!)

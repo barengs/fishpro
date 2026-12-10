@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { STANDARD_CREW_SCALE } from "./isometricFigures";
 import {
   animateCrewStride,
   buildCrewFigure,
@@ -104,36 +105,42 @@ export function buildPortHarborCranesAndCrew(
   crane2Basket.position.set(0, -1.08, 0);
   crane2HoistAnchor.add(crane2Basket);
 
-  // 6. Animated Port Workflow Crew:
+  // 6. Animated Port Workflow Crew (scaled to match the hero ship's human crew height ~1.56):
+  const PORT_CREW_SCALE = STANDARD_CREW_SCALE;
+
   //    a) Syahbandar Officer stationed by the IoT scale checking readings on tablet
   const officer = buildCrewFigure(reg, "#1e3a8a", "#f8fafc", "#0f172a", "inspect");
+  officer.scale.setScalar(PORT_CREW_SCALE);
   officer.position.set(-3.25, QUAY_TOP_Y, -0.35);
   officer.rotation.y = -Math.PI * 0.48;
   root.add(officer);
 
   //    b) Boat deck worker on outer pier prepping next catch beside Crane 1
   const deckWorker = buildCrewFigure(reg, "#0284c7", "#facc15", "#1e293b", "idle");
+  deckWorker.scale.setScalar(PORT_CREW_SCALE);
   deckWorker.position.set(-7.65, QUAY_TOP_Y, -2.5);
   root.add(deckWorker);
 
   //    c) Animated Carrier Worker: picks up fish crate unloaded from boat -> walks to IoT scale -> weighs!
   const carrierWorker = buildCrewFigure(reg, "#f97316", "#facc15", "#1e293b", "carry");
+  carrierWorker.scale.setScalar(PORT_CREW_SCALE);
   carrierWorker.position.set(-7.2, QUAY_TOP_Y, -0.3);
   root.add(carrierWorker);
 
   const carriedCrate = buildFishCrate(reg, pylonMat, fishBodyMat, fishFinMat, 1.05);
-  carriedCrate.scale.setScalar(0.86);
-  carriedCrate.position.set(0, 0.46, 0.44);
+  carriedCrate.scale.setScalar(0.62);
+  carriedCrate.position.set(0, 0.56, 0.34);
   carrierWorker.add(carriedCrate);
 
   //    d) Helper worker beside Crane 2 & Boat 2 unloading fresh fish crates onto south quay -> walking left toward scale
   const southCarrier = buildCrewFigure(reg, "#f97316", "#f8fafc", "#1e293b", "carry");
+  southCarrier.scale.setScalar(PORT_CREW_SCALE);
   southCarrier.position.set(-0.2, QUAY_TOP_Y, 1.35);
   root.add(southCarrier);
 
   const southCarriedCrate = buildFishCrate(reg, slateMat, fishBodyMat, fishFinMat, 1.05);
-  southCarriedCrate.scale.setScalar(0.86);
-  southCarriedCrate.position.set(0, 0.46, 0.44);
+  southCarriedCrate.scale.setScalar(0.62);
+  southCarriedCrate.position.set(0, 0.56, 0.34);
   southCarrier.add(southCarriedCrate);
 
   reg.disposables.geometries.push(craneColGeo, jibGeo, cableGeo);
