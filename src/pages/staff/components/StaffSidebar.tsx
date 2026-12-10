@@ -10,7 +10,7 @@ import {
   Scale,
   Ship,
 } from "lucide-react";
-import { RoleBadge } from "../../../components/ui";
+import { RoleAvatar } from "../../../components/ui";
 import {
   RoleShellLayout,
   type QuickSearchItem,
@@ -136,11 +136,16 @@ export function StaffSidebar() {
       searchPlaceholder="Cari menu..."
       renderNav={(onNavigate) => <StaffSidebarNav onNavigate={onNavigate} />}
       desktopBottomSlot={
-        <div className="flex items-center justify-between p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
-          <RoleBadge role="admin" label="Staf Lapangan" size="sm" />
-          <span className="text-[9.5px] font-mono text-subtext px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 shrink-0">
-            Operasional
-          </span>
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700">
+          <RoleAvatar role="admin" size="sm" decorative />
+          <div className="min-w-0">
+            <p className="text-[10px] font-medium text-subtext leading-none">
+              Operasional
+            </p>
+            <p className="text-[12px] font-semibold text-ink dark:text-white truncate mt-0.5">
+              Staf Lapangan
+            </p>
+          </div>
         </div>
       }
       userInfo={{

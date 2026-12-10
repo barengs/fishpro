@@ -13,7 +13,7 @@ import {
   Scale,
   Ship,
 } from "lucide-react";
-import { RoleAvatar, RoleBadge } from "../../../components/ui";
+import { RoleAvatar } from "../../../components/ui";
 import {
   RoleShellLayout,
   type QuickSearchItem,
@@ -209,12 +209,6 @@ export function AdminLayout() {
               {isSuperAdmin ? "Super Admin" : "Admin"}
             </p>
           </div>
-        </div>
-      }
-      mobileBottomSlot={
-        <div className="flex items-center justify-between p-2 rounded-lg bg-[#F9FAFB] dark:bg-slate-800/60 border border-[#E5E7EB] dark:border-slate-700 text-xs">
-          <RoleBadge role={isSuperAdmin ? "superadmin" : "admin"} size="sm" />
-          <span className="text-[10px] font-mono text-subtext">Tata Kelola</span>
         </div>
       }
       userInfo={{
