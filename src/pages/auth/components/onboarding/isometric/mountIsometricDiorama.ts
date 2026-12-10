@@ -180,10 +180,6 @@ export function mountIsometricDiorama(
   reg.disposables.geometries.push(oceanGeo);
 
   // Subtle ambient buoy beacon point lights for night harbor glow
-  const shipNightGlow = new THREE.PointLight("#fde68a", initialDark ? 3.5 : 0, 14, 1.5);
-  shipNightGlow.position.set(0.4, 4.2, 0.8);
-  scene.add(shipNightGlow);
-
   const harborNightGlow = new THREE.PointLight("#fbbf24", initialDark ? 5.2 : 0, 20, 1.4);
   harborNightGlow.position.set(HARBOR_HUB_ORIGIN.x - 1, 5.2, HARBOR_HUB_ORIGIN.z + 2.5);
   scene.add(harborNightGlow);
@@ -470,7 +466,6 @@ export function mountIsometricDiorama(
 
     fillLight.intensity = THREE.MathUtils.lerp(0.38, 0.22, nightAmt);
 
-    shipNightGlow.intensity = nightAmt * 3.8;
     harborNightGlow.intensity = nightAmt * 5.6;
     scaleNightGlow.intensity = nightAmt * 3.2;
     lighthouseNightGlow.intensity = nightAmt * 6.8;
