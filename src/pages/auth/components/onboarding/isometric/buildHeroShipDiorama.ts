@@ -4,9 +4,14 @@ import {
   type ThemeReactiveMaterials,
 } from "./isometricHelpers";
 import { createHeroCrewBuilder } from "./buildHeroCrewFigure";
+import {
+  createWaterReflectionPatch,
+  createWaterReflectionTexture,
+} from "./oceanWaterEffects";
 
 export interface HeroShipDioramaHandle {
   group: THREE.Group;
+  setNightAmount: (nightAmt: number) => void;
   update: (elapsed: number) => void;
 }
 
@@ -442,16 +447,43 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
 
   crewHandles.forEach((handle) => boat.add(handle.group));
 
+  // Warm cabin window reflections shimmering on the water surface beside the hull at night
+  const reflectionTex = createWaterReflectionTexture(reg);
+  const portCabinGlow = createWaterReflectionPatch(reg, reflectionTex, {
+    color: "#fbbf24",
+    width: 4.4,
+    depth: 2.3,
+    maxOpacity: 0.42,
+    phase: 0.5,
+  });
+  portCabinGlow.mesh.position.set(-0.2, -0.56, 2.25);
+  boat.add(portCabinGlow.mesh);
+
+  const starboardCabinGlow = createWaterReflectionPatch(reg, reflectionTex, {
+    color: "#fbbf24",
+    width: 4.4,
+    depth: 2.3,
+    maxOpacity: 0.42,
+    phase: 2.1,
+  });
+  starboardCabinGlow.mesh.position.set(-0.2, -0.56, -2.25);
+  boat.add(starboardCabinGlow.mesh);
+
   boat.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.isMesh) {
+    if (mesh.isMesh && mesh !== portCabinGlow.mesh && mesh !== starboardCabinGlow.mesh) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
     }
   });
 
+  let currentNightAmt = 0;
+
   return {
     group: root,
+    setNightAmount(nightAmt: number) {
+      currentNightAmt = nightAmt;
+    },
     update(elapsed: number) {
       boat.position.y = 0.72 + sampleOceanWaveHeight(1.2, 0.8, elapsed) * 0.65;
       boat.rotation.z = Math.sin(elapsed * 0.9) * 0.022;
@@ -460,6 +492,9 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
       for (let i = 0; i < crewHandles.length; i++) {
         crewHandles[i].update(elapsed);
       }
+
+      portCabinGlow.update(elapsed, currentNightAmt);
+      starboardCabinGlow.update(elapsed, currentNightAmt);
 
       // Flutter Indonesian flag vertices smoothly in the breeze
       for (let i = 0; i < fp.count; i++) {

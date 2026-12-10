@@ -18,6 +18,12 @@ import {
   createMaterialRegistry,
   disposeGroupResources,
 } from "./isometricHelpers";
+import {
+  applyOceanWaveAndMoonShader,
+  createWaterReflectionPatch,
+  createWaterReflectionTexture,
+  type WaterReflectionPatchHandle,
+} from "./oceanWaterEffects";
 
 export type AuthDioramaView = "masuk" | "daftar" | "lupa";
 
@@ -178,6 +184,42 @@ export function mountIsometricDiorama(
   oceanMesh.receiveShadow = true;
   scene.add(oceanMesh);
   reg.disposables.geometries.push(oceanGeo);
+
+  const oceanFx = applyOceanWaveAndMoonShader(reg.oceanMat, initialDark ? 1 : 0);
+
+  // Soft night-time water reflections beneath harbor, registration pier, and lighthouse lamps
+  // (lightweight additive ripple planes with zero extra PointLights)
+  const dockReflectionTex = createWaterReflectionTexture(reg);
+  const dockReflections: WaterReflectionPatchHandle[] = [];
+  const addDockReflection = (
+    origin: THREE.Vector3,
+    dx: number,
+    dz: number,
+    color: string,
+    width: number,
+    depth: number,
+    maxOpacity: number,
+    phase: number,
+  ) => {
+    const patch = createWaterReflectionPatch(reg, dockReflectionTex, {
+      color,
+      width,
+      depth,
+      maxOpacity,
+      phase,
+    });
+    patch.mesh.position.set(origin.x + dx, 0.08, origin.z + dz);
+    scene.add(patch.mesh);
+    dockReflections.push(patch);
+  };
+
+  // Harbor quay lamp & IoT scale pier water reflections
+  addDockReflection(HARBOR_HUB_ORIGIN, -1.6, 5.4, "#fbbf24", 4.6, 3.2, 0.28, 0.4);
+  addDockReflection(HARBOR_HUB_ORIGIN, 4.4, 3.9, "#fbbf24", 4.4, 3.0, 0.26, 1.5);
+  addDockReflection(HARBOR_HUB_ORIGIN, 1.2, 4.4, "#38bdf8", 3.6, 2.6, 0.2, 2.3);
+  // Registration pier & lighthouse quay water reflections
+  addDockReflection(REGISTER_HUB_ORIGIN, 0.4, 4.6, "#fbbf24", 4.4, 3.0, 0.26, 0.9);
+  addDockReflection(LIGHTHOUSE_HUB_ORIGIN, 0.6, 5.2, "#fde68a", 5.4, 3.8, 0.3, 1.9);
 
   // Lights aligned with reference diorama diagonal shadow angle (upper-left -> lower-right)
   const hemiLight = new THREE.HemisphereLight(DAY_HEMI_SKY, DAY_HEMI_GROUND, 1.2);
@@ -441,6 +483,8 @@ export function mountIsometricDiorama(
 
     fillLight.intensity = THREE.MathUtils.lerp(0.38, 0.22, nightAmt);
 
+    oceanFx.setNightAmount(nightAmt);
+    heroShip?.setNightAmount(nightAmt);
     lighthouse?.setNightAmount(nightAmt);
 
     // Subtle twilight toning for Sections 3 & 4 without hiding the lighthouse
@@ -473,7 +517,12 @@ export function mountIsometricDiorama(
       Math.round(currentLook.z / oceanTileStep) * oceanTileStep,
     );
 
-    // Wave motion is driven cleanly by animated map/bumpMap UV offsets without heavy CPU vertex normal recomputation
+    // GPU vertex waves + moonlight shimmer + soft dock water reflections (zero CPU vertex loops)
+    oceanFx.setTime(elapsed);
+    for (const patch of dockReflections) {
+      patch.update(elapsed, currentNight);
+    }
+
     if (reg.oceanMat.map) {
       reg.oceanMat.map.offset.set(elapsed * 0.008, elapsed * 0.005);
     }
@@ -684,6 +733,7 @@ export function mountIsometricDiorama(
     bootRafId = window.requestAnimationFrame(() => {
       if (disposed) return;
       heroShip = buildHeroShipDiorama(reg);
+      heroShip.setNightAmount(currentNight);
       scene.add(heroShip.group);
       applyAnimeCelStyle([heroShip.group], reg);
       applyDioramaTheme(reg, currentNight >= 0.5);
