@@ -179,31 +179,6 @@ export function mountIsometricDiorama(
   scene.add(oceanMesh);
   reg.disposables.geometries.push(oceanGeo);
 
-  // Subtle ambient buoy beacon point lights for night harbor glow
-  const harborNightGlow = new THREE.PointLight("#fbbf24", initialDark ? 5.2 : 0, 20, 1.4);
-  harborNightGlow.position.set(HARBOR_HUB_ORIGIN.x - 1, 5.2, HARBOR_HUB_ORIGIN.z + 2.5);
-  scene.add(harborNightGlow);
-
-  const scaleNightGlow = new THREE.PointLight("#38bdf8", initialDark ? 3.0 : 0, 10, 1.6);
-  scaleNightGlow.position.set(HARBOR_HUB_ORIGIN.x - 5.2, 2.8, HARBOR_HUB_ORIGIN.z + 0.5);
-  scene.add(scaleNightGlow);
-
-  const lighthouseNightGlow = new THREE.PointLight("#fde047", initialDark ? 6.5 : 0, 22, 1.4);
-  lighthouseNightGlow.position.set(
-    LIGHTHOUSE_HUB_ORIGIN.x - 0.9,
-    7.6,
-    LIGHTHOUSE_HUB_ORIGIN.z - 0.55,
-  );
-  scene.add(lighthouseNightGlow);
-
-  const registerNightGlow = new THREE.PointLight("#fbbf24", initialDark ? 5.0 : 0, 18, 1.4);
-  registerNightGlow.position.set(
-    REGISTER_HUB_ORIGIN.x + 1.2,
-    4.2,
-    REGISTER_HUB_ORIGIN.z - 0.8,
-  );
-  scene.add(registerNightGlow);
-
   // Lights aligned with reference diorama diagonal shadow angle (upper-left -> lower-right)
   const hemiLight = new THREE.HemisphereLight(DAY_HEMI_SKY, DAY_HEMI_GROUND, 1.2);
   scene.add(hemiLight);
@@ -466,10 +441,6 @@ export function mountIsometricDiorama(
 
     fillLight.intensity = THREE.MathUtils.lerp(0.38, 0.22, nightAmt);
 
-    harborNightGlow.intensity = nightAmt * 5.6;
-    scaleNightGlow.intensity = nightAmt * 3.2;
-    lighthouseNightGlow.intensity = nightAmt * 6.8;
-    registerNightGlow.intensity = nightAmt * 5.2;
     lighthouse?.setNightAmount(nightAmt);
 
     // Subtle twilight toning for Sections 3 & 4 without hiding the lighthouse
