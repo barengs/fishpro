@@ -960,7 +960,7 @@
   position: sticky;
   top: 0;
   height: 100svh;
-  padding: 92px 0 34px;
+  padding: 96px 0 40px;
   display: flex;
   align-items: stretch;
 }
@@ -980,6 +980,18 @@
   font-weight: 800;
   color: #ffffff;
   margin: 0;
+}
+
+.role-step-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+}
+
+.role-step-cta {
+  margin-top: 12px;
+  align-self: flex-start;
+  padding: 2px 0;
 }
 
 .roles-pin-layer {
