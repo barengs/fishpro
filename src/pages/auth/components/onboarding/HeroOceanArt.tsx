@@ -20,9 +20,6 @@ export function HeroOceanArt() {
   const isDarkRef = useRef<boolean>(isDark);
   const stagesRef = useRef({ route: 0, harbor: 0, flow: 0, lighthouse: 0, faq: 0 });
 
-  const [isMobileViewport] = useState<boolean>(
-    () => typeof window !== "undefined" && window.innerWidth <= 920,
-  );
   const [webglReady, setWebglReady] = useState<boolean>(true);
   const [sceneMounted, setSceneMounted] = useState<boolean>(false);
   const [stageState, setStageState] = useState<{
@@ -92,18 +89,8 @@ export function HeroOceanArt() {
         });
     };
 
-    // Progressive 3D Loading:
-    // - Desktop (> 920px): load full 3D WebGL immediately
-    // - Mobile (<= 920px): show pixel-exact 3D WebP snapshot for 97-98 Lighthouse performance,
-    //   and upgrade seamlessly to live 3D WebGL on first interaction
-    if (!isMobileViewport) {
-      loadDiorama();
-    } else {
-      window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
-      window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
-      window.addEventListener("touchstart", loadDiorama, { once: true, passive: true });
-      window.addEventListener("keydown", loadDiorama, { once: true, passive: true });
-    }
+    // Load full high-quality 3D WebGL scene immediately across desktop and mobile
+    loadDiorama();
 
     const onHmr = (ev: Event) => {
       const mountFn = (ev as CustomEvent).detail;
@@ -122,10 +109,6 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("scroll", loadDiorama);
-      window.removeEventListener("pointerdown", loadDiorama);
-      window.removeEventListener("touchstart", loadDiorama);
-      window.removeEventListener("keydown", loadDiorama);
       if (revealRaf) window.cancelAnimationFrame(revealRaf);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {
@@ -134,7 +117,7 @@ export function HeroOceanArt() {
       handleRef.current = null;
       instance?.dispose();
     };
-  }, [webglReady, isMobileViewport]);
+  }, [webglReady]);
 
   useEffect(() => {
     const computeStages = () => {
@@ -203,7 +186,7 @@ export function HeroOceanArt() {
       window.removeEventListener("scroll", computeStages);
       window.removeEventListener("resize", computeStages);
     };
-  }, [webglReady, isMobileViewport]);
+  }, [webglReady]);
 
   return (
     <div
@@ -212,21 +195,10 @@ export function HeroOceanArt() {
       aria-hidden="true"
     >
       {webglReady ? (
-        <>
-          {isMobileViewport && !sceneMounted && (
-            <img
-              className="hero-3d-poster"
-              src={isDark ? "/images/hero-3d-mobile-night.webp" : "/images/hero-3d-mobile-day.webp"}
-              alt=""
-              fetchPriority="high"
-              decoding="sync"
-            />
-          )}
-          <canvas
-            ref={canvasRef}
-            className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
-          />
-        </>
+        <canvas
+          ref={canvasRef}
+          className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
+        />
       ) : (
         <IsometricFallbackSvg
           isDark={isDark}

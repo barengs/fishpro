@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { applyAnimeCelStyle } from "./applyAnimeCelStyle";
+import { applyRealisticPbrStyle } from "./applyRealisticPbrStyle";
 import { buildHeroEnvironment } from "./buildHeroEnvironment";
 import { buildHeroShipDiorama } from "./buildHeroShipDiorama";
 import { buildSeaRoutePath } from "./buildSeaRoutePath";
@@ -18,12 +18,7 @@ import {
   createMaterialRegistry,
   disposeGroupResources,
 } from "./isometricHelpers";
-import {
-  applyOceanWaveAndMoonShader,
-  createWaterReflectionPatch,
-  createWaterReflectionTexture,
-  type WaterReflectionPatchHandle,
-} from "./oceanWaterEffects";
+import { createRealisticOceanSystem } from "./oceanWaterEffects";
 
 export type AuthDioramaView = "masuk" | "daftar" | "lupa";
 
@@ -49,13 +44,13 @@ export interface IsometricDioramaHandle {
   dispose: () => void;
 }
 
-const DAY_FOG = new THREE.Color("#5cc4d6");
-const NIGHT_FOG = new THREE.Color("#040d1d");
-const DAY_SUN_COL = new THREE.Color("#fff9eb");
-const NIGHT_SUN_COL = new THREE.Color("#93c5fd");
-const DAY_HEMI_SKY = new THREE.Color("#e0f2fe");
+const DAY_FOG = new THREE.Color("#a8d9ea");
+const NIGHT_FOG = new THREE.Color("#182f4e");
+const DAY_SUN_COL = new THREE.Color("#fff5e0");
+const NIGHT_SUN_COL = new THREE.Color("#9cc6ff");
+const DAY_HEMI_SKY = new THREE.Color("#dceffc");
 const NIGHT_HEMI_SKY = new THREE.Color("#1d3b72");
-const DAY_HEMI_GROUND = new THREE.Color("#0e5482");
+const DAY_HEMI_GROUND = new THREE.Color("#0c4b6e");
 const NIGHT_HEMI_GROUND = new THREE.Color("#040c1c");
 
 export function mountIsometricDiorama(
@@ -92,13 +87,12 @@ export function mountIsometricDiorama(
   const isSoftwareWebGL = /swiftshader|llvmpipe|software/i.test(gpuRenderer);
 
   renderer.setPixelRatio(
-    isSoftwareWebGL ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2),
+    isSoftwareWebGL ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2),
   );
   renderer.setSize(initW, initH, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping =
-    cameraMode === "onboarding" ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = cameraMode === "onboarding" ? 1.0 : 1.06;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = !isSoftwareWebGL;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -109,35 +103,31 @@ export function mountIsometricDiorama(
   canvas.addEventListener("webglcontextlost", handleContextLost);
 
   const scene = new THREE.Scene();
-  const fog = new THREE.FogExp2(initialDark ? NIGHT_FOG.getHex() : DAY_FOG.getHex(), 0.011);
+  const fog = new THREE.FogExp2(initialDark ? NIGHT_FOG.getHex() : DAY_FOG.getHex(), 0.004);
   scene.fog = fog;
   scene.background = fog.color.clone();
 
-  // Load maritime HDRI only for PBR authPanel mode (onboarding uses MeshToonMaterial which ignores IBL)
-  const pmremGenerator =
-    cameraMode === "authPanel" && !isSoftwareWebGL ? new THREE.PMREMGenerator(renderer) : null;
+  // Load maritime HDRI immediately for full PBR reflections across ship, harbor, and lighthouse
+  const pmremGenerator = !isSoftwareWebGL ? new THREE.PMREMGenerator(renderer) : null;
   if (pmremGenerator) pmremGenerator.compileEquirectangularShader();
   let envRT: THREE.WebGLRenderTarget | null = null;
-  const hdrTimer = pmremGenerator
-    ? window.setTimeout(() => {
-        if (disposed) return;
-        new HDRLoader()
-          .loadAsync("/textures/ocean_day_sky.hdr")
-          .then((hdrTex) => {
-            if (disposed) {
-              hdrTex.dispose();
-              return;
-            }
-            hdrTex.mapping = THREE.EquirectangularReflectionMapping;
-            envRT = pmremGenerator.fromEquirectangular(hdrTex);
-            scene.environment = envRT.texture;
-            hdrTex.dispose();
-          })
-          .catch(() => {
-            // Fallback gracefully to directional/hemisphere lighting
-          });
-      }, 600)
-    : 0;
+  if (pmremGenerator) {
+    new HDRLoader()
+      .loadAsync("/textures/ocean_day_sky.hdr")
+      .then((hdrTex) => {
+        if (disposed) {
+          hdrTex.dispose();
+          return;
+        }
+        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+        envRT = pmremGenerator.fromEquirectangular(hdrTex);
+        scene.environment = envRT.texture;
+        hdrTex.dispose();
+      })
+      .catch(() => {
+        // Fallback gracefully to directional/hemisphere lighting
+      });
+  }
 
   const initAspect = initW / initH;
   const resolveOnboardingFov = (aspect: number, harborW: number) => {
@@ -172,79 +162,38 @@ export function mountIsometricDiorama(
 
   const camera = new THREE.PerspectiveCamera(resolveFov(initAspect), initAspect, 0.5, 180);
 
-  // Materials + Undulating 3D Ocean Surface Mesh
+  // Materials + Photorealistic Adaptive 3D Ocean Shader Surface
   const reg = createMaterialRegistry(initialDark);
 
-  const oceanSize = 180;
-  const oceanSegs = isMobile ? 28 : 44;
-  const oceanTileStep = oceanSize / oceanSegs;
-  const oceanGeo = new THREE.PlaneGeometry(oceanSize, oceanSize, oceanSegs, oceanSegs);
-  oceanGeo.rotateX(-Math.PI / 2);
-  const oceanMesh = new THREE.Mesh(oceanGeo, reg.oceanMat);
-  oceanMesh.receiveShadow = true;
+  const oceanFx = createRealisticOceanSystem(reg, isMobile, initialDark ? 1 : 0);
+  const oceanMesh = oceanFx.mesh;
+  const oceanTileStep = oceanFx.tileStep;
   scene.add(oceanMesh);
-  reg.disposables.geometries.push(oceanGeo);
 
-  const oceanFx = applyOceanWaveAndMoonShader(reg.oceanMat, initialDark ? 1 : 0);
-
-  // Soft night-time water reflections beneath harbor, registration pier, and lighthouse lamps
-  // (lightweight additive ripple planes with zero extra PointLights)
-  const dockReflectionTex = createWaterReflectionTexture(reg);
-  const dockReflections: WaterReflectionPatchHandle[] = [];
-  const addDockReflection = (
-    origin: THREE.Vector3,
-    dx: number,
-    dz: number,
-    color: string,
-    width: number,
-    depth: number,
-    maxOpacity: number,
-    phase: number,
-  ) => {
-    const patch = createWaterReflectionPatch(reg, dockReflectionTex, {
-      color,
-      width,
-      depth,
-      maxOpacity,
-      phase,
-    });
-    patch.mesh.position.set(origin.x + dx, 0.08, origin.z + dz);
-    scene.add(patch.mesh);
-    dockReflections.push(patch);
-  };
-
-  // Harbor quay lamp & IoT scale pier water reflections
-  addDockReflection(HARBOR_HUB_ORIGIN, -1.6, 5.4, "#fbbf24", 4.6, 3.2, 0.28, 0.4);
-  addDockReflection(HARBOR_HUB_ORIGIN, 4.4, 3.9, "#fbbf24", 4.4, 3.0, 0.26, 1.5);
-  addDockReflection(HARBOR_HUB_ORIGIN, 1.2, 4.4, "#38bdf8", 3.6, 2.6, 0.2, 2.3);
-  // Registration pier & lighthouse quay water reflections
-  addDockReflection(REGISTER_HUB_ORIGIN, 0.4, 4.6, "#fbbf24", 4.4, 3.0, 0.26, 0.9);
-  addDockReflection(LIGHTHOUSE_HUB_ORIGIN, 0.6, 5.2, "#fde68a", 5.4, 3.8, 0.3, 1.9);
-
-  // Lights aligned with reference diorama diagonal shadow angle (upper-left -> lower-right)
-  const hemiLight = new THREE.HemisphereLight(DAY_HEMI_SKY, DAY_HEMI_GROUND, 1.2);
+  // Lights aligned with realistic maritime sunlight angle
+  const hemiLight = new THREE.HemisphereLight(DAY_HEMI_SKY, DAY_HEMI_GROUND, 1.05);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(DAY_SUN_COL, 2.3);
+  const sunLight = new THREE.DirectionalLight(DAY_SUN_COL, 2.55);
   sunLight.castShadow = !isSoftwareWebGL;
-  const shadowSize = isMobile ? 512 : 1024;
+  const shadowSize = isMobile ? 1024 : 2048;
   sunLight.shadow.mapSize.set(shadowSize, shadowSize);
   sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 70;
-  sunLight.shadow.camera.left = -20;
-  sunLight.shadow.camera.right = 20;
-  sunLight.shadow.camera.top = 20;
-  sunLight.shadow.camera.bottom = -20;
-  sunLight.shadow.bias = -0.0005;
-  sunLight.shadow.normalBias = 0.03;
+  sunLight.shadow.camera.far = 75;
+  sunLight.shadow.camera.left = -22;
+  sunLight.shadow.camera.right = 22;
+  sunLight.shadow.camera.top = 22;
+  sunLight.shadow.camera.bottom = -22;
+  sunLight.shadow.bias = -0.0004;
+  sunLight.shadow.normalBias = 0.025;
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  const fillLight = new THREE.DirectionalLight("#bae6fd", 0.38);
+  const fillLight = new THREE.DirectionalLight("#bae6fd", 0.42);
   fillLight.position.set(16, 12, 18);
   scene.add(fillLight);
 
-  // Lazy-built scene hubs to keep each startup frame under 50ms (low TBT)
+  // Lazy-built scene hubs to keep each startup frame under 50ms
   let heroEnvironment: ReturnType<typeof buildHeroEnvironment> | null = null;
   let seaRoutePath: ReturnType<typeof buildSeaRoutePath> | null = null;
   let heroShip: ReturnType<typeof buildHeroShipDiorama> | null = null;
@@ -263,7 +212,7 @@ export function mountIsometricDiorama(
     if (portHarbor || cameraMode === "authPanel") return portHarbor;
     portHarbor = buildPortHarborDiorama(reg);
     scene.add(portHarbor.group);
-    applyAnimeCelStyle([portHarbor.group], reg);
+    applyRealisticPbrStyle([portHarbor.group], reg);
     applyDioramaTheme(reg, currentNight >= 0.5);
     return portHarbor;
   };
@@ -273,7 +222,7 @@ export function mountIsometricDiorama(
     lighthouse = buildLighthouseDiorama(reg);
     lighthouse.group.visible = cameraMode === "authPanel" && initialAuthView === "lupa";
     scene.add(lighthouse.group);
-    applyAnimeCelStyle([lighthouse.group], reg);
+    applyRealisticPbrStyle([lighthouse.group], reg);
     applyDioramaTheme(reg, currentNight >= 0.5);
     lighthouse.setNightAmount(currentNight);
     return lighthouse;
@@ -462,26 +411,27 @@ export function mountIsometricDiorama(
     fog.density =
       cameraMode === "onboarding"
         ? THREE.MathUtils.lerp(
-            THREE.MathUtils.lerp(0.0038, 0.011, currentHarborWeight),
-            0.0024,
+            THREE.MathUtils.lerp(0.0022, 0.0065, currentHarborWeight),
+            0.0018,
             currentLighthouseWeight * (1 - currentFaqWeight),
           )
-        : 0.011;
+        : 0.0055;
     (scene.background as THREE.Color).copy(scratchSkyCol);
 
-    scene.environmentIntensity = THREE.MathUtils.lerp(0.92, 0.28, nightAmt);
+    renderer.toneMappingExposure = THREE.MathUtils.lerp(1.04, 1.15, nightAmt);
+    scene.environmentIntensity = THREE.MathUtils.lerp(1.05, 0.34, nightAmt);
 
     sunLight.color
       .copy(DAY_SUN_COL)
       .lerp(NIGHT_SUN_COL, nightAmt)
       .lerp(twilightSunCol, twilightAmt * 0.55);
-    sunLight.intensity = THREE.MathUtils.lerp(2.3, 1.15, nightAmt);
+    sunLight.intensity = THREE.MathUtils.lerp(2.55, 0.98, nightAmt);
 
     hemiLight.color.copy(DAY_HEMI_SKY).lerp(NIGHT_HEMI_SKY, nightAmt);
     hemiLight.groundColor.copy(DAY_HEMI_GROUND).lerp(NIGHT_HEMI_GROUND, nightAmt);
-    hemiLight.intensity = THREE.MathUtils.lerp(1.22, 0.7, nightAmt);
+    hemiLight.intensity = THREE.MathUtils.lerp(1.08, 0.65, nightAmt);
 
-    fillLight.intensity = THREE.MathUtils.lerp(0.38, 0.22, nightAmt);
+    fillLight.intensity = THREE.MathUtils.lerp(0.42, 0.22, nightAmt);
 
     oceanFx.setNightAmount(nightAmt);
     heroShip?.setNightAmount(nightAmt);
@@ -517,18 +467,8 @@ export function mountIsometricDiorama(
       Math.round(currentLook.z / oceanTileStep) * oceanTileStep,
     );
 
-    // GPU vertex waves + moonlight shimmer + soft dock water reflections (zero CPU vertex loops)
+    // GPU directional swells, skylight Fresnel, foam lace & shoreline sheen (zero CPU mesh loop)
     oceanFx.setTime(elapsed);
-    for (const patch of dockReflections) {
-      patch.update(elapsed, currentNight);
-    }
-
-    if (reg.oceanMat.map) {
-      reg.oceanMat.map.offset.set(elapsed * 0.008, elapsed * 0.005);
-    }
-    if (reg.oceanMat.bumpMap) {
-      reg.oceanMat.bumpMap.offset.set(-elapsed * 0.014, elapsed * 0.01);
-    }
   };
   snapLightAndOcean(0);
 
@@ -558,6 +498,7 @@ export function mountIsometricDiorama(
 
     // Phase A (Hero -> #alur): Sail directly from open sea into harbor outer-pier berth
     // Phase B (#peran): Sail from harbor berth along the 3D dotted sea map across the 3 role waypoints
+    let activeShipSpeed = 0.22;
     if (cameraMode === "onboarding" && heroShip) {
       if (currentLighthouseWeight > 0.02 || targetLighthouseWeight > 0.02 || currentRouteWeight > 0.005) {
         ensureSeaRoutePath();
@@ -566,17 +507,19 @@ export function mountIsometricDiorama(
         const sailT = THREE.MathUtils.smoothstep(currentHarborWeight, 0.02, 0.96);
         const invT = 1 - sailT;
         const shipX =
-          invT * invT * 1.2 +
+          invT * invT * 1.55 +
           2 * invT * sailT * 22.0 +
           sailT * sailT * (HARBOR_HUB_ORIGIN.x - 12.7);
         const shipZ =
-          invT * invT * 0.8 +
+          invT * invT * 0.65 +
           2 * invT * sailT * -24.0 +
           sailT * sailT * (HARBOR_HUB_ORIGIN.z - 1.6);
         shipPosVec.set(shipX, 0, shipZ);
         heroShip.group.position.set(shipX, 0, shipZ);
         heroShip.group.rotation.y = THREE.MathUtils.lerp(0, Math.PI * 0.5 - 0.08, sailT);
         heroShip.group.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.86, sailT));
+        const sailDelta = Math.abs(targetHarborWeight - currentHarborWeight);
+        activeShipSpeed = 0.22 + THREE.MathUtils.clamp(sailDelta * 2.2, 0, 0.65);
       } else {
         const roleT = THREE.MathUtils.clamp(currentRouteWeight, 0, 1);
         seaRoutePath.samplePoint(roleT, shipPosVec);
@@ -590,6 +533,7 @@ export function mountIsometricDiorama(
           Math.PI;
         heroShip.group.rotation.y = currentYaw + deltaYaw * 0.14;
         heroShip.group.scale.setScalar(0.86);
+        activeShipSpeed = 0.52 + THREE.MathUtils.clamp(Math.abs(targetRouteWeight - currentRouteWeight) * 2.6, 0, 0.42);
       }
 
       if (seaRoutePath) {
@@ -598,6 +542,14 @@ export function mountIsometricDiorama(
           (1 - THREE.MathUtils.smoothstep(currentFaqWeight, 0.25, 0.75));
         seaRoutePath.update(currentRouteWeight, elapsed, lastRouteVisibility);
       }
+    }
+    if (heroShip) {
+      oceanFx.setShipState(
+        heroShip.group.position.x,
+        heroShip.group.position.z,
+        heroShip.group.rotation.y,
+        activeShipSpeed,
+      );
     }
 
     computeCameraTargets(
@@ -646,12 +598,30 @@ export function mountIsometricDiorama(
     syncLightsAndTheme(currentNight);
 
     if (!reducedMotion) {
-      heroEnvironment?.update(
-        elapsed,
-        currentNight,
-        Math.max(0, 1 - currentHarborWeight * 1.4),
-      );
-      heroShip?.update(elapsed);
+      if (heroEnvironment) {
+        heroEnvironment.group.position.set(camera.position.x, 0, camera.position.z);
+        heroEnvironment.update(
+          elapsed,
+          currentNight,
+          Math.max(0, 1 - currentHarborWeight * 0.9),
+        );
+        oceanFx.setLightingDirections(
+          heroEnvironment.sunDirection,
+          heroEnvironment.moonDirection,
+        );
+        heroShip?.setLightingDirections(
+          heroEnvironment.sunDirection,
+          heroEnvironment.moonDirection,
+        );
+      }
+      if (heroShip) {
+        heroShip.update(
+          elapsed,
+          heroShip.group.position.x,
+          heroShip.group.position.z,
+          heroShip.group.rotation.y,
+        );
+      }
       registrationDesk?.update(elapsed);
     }
 
@@ -726,7 +696,7 @@ export function mountIsometricDiorama(
     } else {
       registrationDesk = buildRegistrationDeskDiorama(reg);
       scene.add(registrationDesk.group);
-      applyAnimeCelStyle([registrationDesk.group], reg);
+      applyRealisticPbrStyle([registrationDesk.group], reg);
       if (initialAuthView === "lupa") ensureLighthouse();
     }
 
@@ -734,8 +704,9 @@ export function mountIsometricDiorama(
       if (disposed) return;
       heroShip = buildHeroShipDiorama(reg);
       heroShip.setNightAmount(currentNight);
+      heroShip.update(0, 1.55, 0.65, 0);
       scene.add(heroShip.group);
-      applyAnimeCelStyle([heroShip.group], reg);
+      applyRealisticPbrStyle([heroShip.group], reg);
       applyDioramaTheme(reg, currentNight >= 0.5);
 
       bootRafId = window.requestAnimationFrame(() => {
@@ -783,7 +754,6 @@ export function mountIsometricDiorama(
     },
     dispose() {
       disposed = true;
-      if (hdrTimer) window.clearTimeout(hdrTimer);
       if (bootRafId) window.cancelAnimationFrame(bootRafId);
       if (rafId) window.cancelAnimationFrame(rafId);
       document.removeEventListener("visibilitychange", onVisibilityChange);

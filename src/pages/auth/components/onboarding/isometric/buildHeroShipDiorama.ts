@@ -1,284 +1,89 @@
 import * as THREE from "three";
 import {
-  sampleOceanWaveHeight,
+  sampleOceanWaveMotion,
   type ThemeReactiveMaterials,
 } from "./isometricHelpers";
-import { createHeroCrewBuilder } from "./buildHeroCrewFigure";
 import {
-  createWaterReflectionPatch,
-  createWaterReflectionTexture,
-} from "./oceanWaterEffects";
+  BoatYardGeometryBuilder,
+  buildRotatingRadarGeo,
+  buildStormCabinAndForedeck,
+  buildStormHullAndRigging,
+  buildStormRadarTruss,
+  createBoatFinishMaterial,
+} from "./boatYardBuilder";
+import { createWaterReflectionTexture } from "./oceanWaterEffects";
 
 export interface HeroShipDioramaHandle {
   group: THREE.Group;
   setNightAmount: (nightAmt: number) => void;
-  update: (elapsed: number) => void;
+  setLightingDirections: (sunDir: THREE.Vector3, moonDir: THREE.Vector3) => void;
+  update: (elapsed: number, worldX?: number, worldZ?: number, headingRad?: number) => void;
 }
 
 /**
- * Builds the detailed FISHPRO traditional Indonesian fishing boat ported from
- * `sample/Model 3D kapal nelayan D609.html`, integrated with FishPro's ocean & theme registry.
+ * Builds the detailed realistic Indonesian fishing vessel ported from Storm Passage's
+ * multi-part BoatYard geometry (chamfered red/white/blue swept hull, perimeter rails,
+ * coiled ropes, marine fenders, two-tier bridge, squid-luring lamp rack, 16 buoys,
+ * lattice radar mast) shaded with custom marine weathering, contact AO & night glass glow.
  */
 export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDioramaHandle {
   const root = new THREE.Group();
-  root.position.set(1.2, 0, 0.8);
+  root.position.set(1.55, 0, 0.65);
 
   const boat = new THREE.Group();
-  // Raise boat so its waterline (~y = -0.72 in local space) rides cleanly on y = 0 ocean waves
-  boat.position.y = 0.72;
-  boat.rotation.y = 0.08;
+  boat.position.y = -0.06;
+  boat.rotation.y = 0.16;
   root.add(boat);
 
-  /* ---------- Hull Parametric Surface ---------- */
-  const L = 10;
-  const PI = Math.PI;
-  const V3 = THREE.Vector3;
-  const T = (t: number) => 1.25 * Math.pow(t, 5) + 0.18 * (1 - t) * (1 - t);
-  const K = (t: number) =>
-    t < 0.5
-      ? -(0.8 + 0.8 * Math.sin((t / 0.5) * (PI / 2)))
-      : -(0.1 + 1.5 * Math.pow(Math.cos(((t - 0.5) / 0.5) * (PI / 2)), 0.7));
-  const B = (t: number) =>
-    1.5 *
-    (t < 0.45
-      ? 0.55 + 0.45 * Math.sin((t / 0.45) * (PI / 2))
-      : Math.pow(Math.cos(((t - 0.45) / 0.55) * (PI / 2)), 0.9));
-  const PR = (v: number) => Math.pow(Math.sin((v * PI) / 2), 0.55);
-  const P = (t: number, v: number, s: number) => {
-    const k = K(t);
-    const y = k + v * (T(t) - k);
-    return new V3((t - 0.5) * L + 0.6 * Math.pow(t, 8) * v, y, s * B(t) * PR(v));
-  };
-  const deckY = (t: number) => P(t, 0.72, 0).y;
+  // Align Storm Passage ship coordinates (-Z bow, +Z stern) to FishPro (+X bow, -X stern)
+  const modelGroup = new THREE.Group();
+  modelGroup.rotation.y = -Math.PI / 2;
+  modelGroup.scale.setScalar(0.86);
+  boat.add(modelGroup);
 
-  const makeMat = (color: number, roughness = 0.8, metalness = 0) => {
-    const mat = new THREE.MeshStandardMaterial({ color, roughness, metalness });
-    reg.disposables.materials.push(mat);
-    return mat;
-  };
+  const yard = new BoatYardGeometryBuilder();
+  buildStormHullAndRigging(yard);
+  buildStormCabinAndForedeck(yard);
+  buildStormRadarTruss(yard);
 
-  const mTeal = makeMat(0x2f4f52, 0.65);
-  const mRed = makeMat(0x9a4a2c, 0.8);
-  const mIn = makeMat(0x3b3328, 0.9);
-  mIn.side = THREE.BackSide;
-  const mDeck = makeMat(0x6e5439, 0.9);
-  mDeck.side = THREE.DoubleSide;
-  const mWood = makeMat(0xb99a6a, 0.7);
-  const mCream = makeMat(0xd9c9a0, 0.8);
-  const mLight = makeMat(0xefe6cf, 0.7);
-  const mGlass = makeMat(0x1c2b33, 0.18, 0.32);
-  reg.windowMats.push(mGlass);
-  const mRoof = makeMat(0x33474a, 0.7);
-  const mDark = makeMat(0x2b2b2b, 0.7);
-  const mRust = makeMat(0x8c4a2b, 0.8);
-  const mMast = makeMat(0x7a5a40, 0.8);
-  const mRig = makeMat(0x3b2f27, 0.9);
-  const mMetal = makeMat(0x9aa0a0, 0.5, 0.4);
-  const mRope = makeMat(0x4a3f33, 0.95);
+  const shipGeo = yard.finish();
+  const radarGeo = buildRotatingRadarGeo();
+  reg.disposables.geometries.push(shipGeo, radarGeo);
 
-  const surf = (
-    fn: (u: number, v: number) => THREE.Vector3,
-    nu: number,
-    nv: number,
-    flip: boolean,
-    mat: THREE.Material,
-    back?: THREE.Material,
-  ) => {
-    const pos: number[] = [];
-    const idx: number[] = [];
-    for (let i = 0; i <= nu; i++) {
-      for (let j = 0; j <= nv; j++) {
-        const p = fn(i / nu, j / nv);
-        pos.push(p.x, p.y, p.z);
-      }
-    }
-    for (let i = 0; i < nu; i++) {
-      for (let j = 0; j < nv; j++) {
-        const a = i * (nv + 1) + j;
-        const b = a + nv + 1;
-        if (flip) idx.push(a, a + 1, b, a + 1, b + 1, b);
-        else idx.push(a, b, a + 1, a + 1, b, b + 1);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setIndex(idx);
-    g.computeVertexNormals();
-    reg.disposables.geometries.push(g);
-    boat.add(new THREE.Mesh(g, mat));
-    if (back) boat.add(new THREE.Mesh(g, back));
-  };
+  const finish = createBoatFinishMaterial(reg, 0);
 
-  // Hull sides + inner lining
-  [1, -1].forEach((s) => {
-    surf((u, v) => P(u, 0.4 * v, s), 48, 6, s < 0, mRed, mIn);
-    surf((u, v) => P(u, 0.4 + 0.6 * v, s), 48, 10, s < 0, mTeal, mIn);
+  const hullMesh = new THREE.Mesh(shipGeo, finish.material);
+  hullMesh.castShadow = true;
+  hullMesh.receiveShadow = true;
+  modelGroup.add(hullMesh);
+
+  const radarMesh = new THREE.Mesh(radarGeo, finish.material);
+  radarMesh.position.set(0, 6.98, 1.054);
+  radarMesh.castShadow = true;
+  modelGroup.add(radarMesh);
+
+  /* ---------- Aft Flagpole & Fluttering Indonesian Flag (Merah-Putih) ---------- */
+  const flagPoleMat = new THREE.MeshStandardMaterial({
+    color: 0x8897a2,
+    roughness: 0.32,
+    metalness: 0.8,
   });
-  // Closed stern transom
-  surf((u, v) => P(0, 0.4 * v, -1 + 2 * u), 8, 6, false, mRed);
-  surf((u, v) => P(0, 0.4 + 0.6 * v, -1 + 2 * u), 8, 10, false, mTeal);
-  // Solid full-hull wooden deck
-  surf((u, v) => P(u, 0.72, -1 + 2 * v), 48, 6, true, mDeck);
+  const poleGeo = new THREE.CylinderGeometry(0.024, 0.032, 2.75, 8);
+  reg.disposables.geometries.push(poleGeo);
+  reg.disposables.materials.push(flagPoleMat);
 
-  /* ---------- Geometry Helpers ---------- */
-  const UY = new V3(0, 1, 0);
-  const cylG = new THREE.CylinderGeometry(1, 1, 1, 6);
-  reg.disposables.geometries.push(cylG);
+  const flagpole = new THREE.Mesh(poleGeo, flagPoleMat);
+  flagpole.position.set(-5.25, 3.05, -0.78);
+  flagpole.castShadow = true;
+  boat.add(flagpole);
 
-  const toVec = (a: THREE.Vector3 | [number, number, number]) =>
-    a instanceof THREE.Vector3 ? a.clone() : new V3(a[0], a[1], a[2]);
-
-  const rod = (
-    aIn: THREE.Vector3 | [number, number, number],
-    bIn: THREE.Vector3 | [number, number, number],
-    r: number,
-    mat: THREE.Material,
-    par?: THREE.Object3D,
-  ) => {
-    const a = toVec(aIn);
-    const b = toVec(bIn);
-    const d = b.clone().sub(a);
-    const len = d.length();
-    const m = new THREE.Mesh(cylG, mat);
-    m.position.copy(a).addScaledVector(d, 0.5);
-    m.quaternion.setFromUnitVectors(UY, d.normalize());
-    m.scale.set(r, len, r);
-    (par || boat).add(m);
-    return m;
-  };
-
-  const box = (
-    w: number,
-    h: number,
-    d: number,
-    x: number,
-    y: number,
-    z: number,
-    mat: THREE.Material,
-    par?: THREE.Object3D,
-  ) => {
-    const geo = new THREE.BoxGeometry(w, h, d);
-    reg.disposables.geometries.push(geo);
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, z);
-    (par || boat).add(m);
-    return m;
-  };
-
-  const tube = (pts: THREE.Vector3[], r: number, mat: THREE.Material, seg = 80) => {
-    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 6, false);
-    reg.disposables.geometries.push(geo);
-    const m = new THREE.Mesh(geo, mat);
-    boat.add(m);
-    return m;
-  };
-
-  const edge = (v: number, s: number, o = 0) => {
-    const a: THREE.Vector3[] = [];
-    for (let i = 0; i <= 40; i++) {
-      const p = P(i / 40, v, s);
-      p.z += s * o;
-      a.push(p);
-    }
-    return a;
-  };
-
-  const stick = (o: THREE.Object3D, t: number, v: number, s: number, off: number) => {
-    const e = 0.005;
-    const p = P(t, v, s);
-    const a = P(t + e, v, s).sub(P(t - e, v, s));
-    const b = P(t, v + e, s).sub(P(t, v - e, s));
-    const n = new V3().crossVectors(a, b).normalize();
-    if (n.z * s < 0) n.negate();
-    o.position.copy(p).addScaledVector(n, off);
-    o.quaternion.setFromUnitVectors(new V3(0, 0, 1), n);
-    boat.add(o);
-  };
-
-  /* ---------- Gunwales, Rubbing Strake, Stempost ---------- */
-  [1, -1].forEach((s) => {
-    tube(edge(1, s), 0.06, mWood);
-    tube(edge(0.62, s, 0.01), 0.045, mWood);
-  });
-  tube([P(0, 1, -1), P(0, 1, 0), P(0, 1, 1)], 0.06, mWood, 8);
-
-  const stem: THREE.Vector3[] = [];
-  for (let i = 0; i <= 12; i++) stem.push(P(1, 0.35 + (0.65 * i) / 12, 0));
-  tube(stem, 0.07, mWood, 24);
-  const sp = P(1, 1, 0);
-  box(0.18, 0.2, 0.14, sp.x + 0.03, sp.y + 0.06, 0, mWood);
-  rod([sp.x - 0.1, sp.y - 0.1, 0.1], [sp.x + 1.1, sp.y + 0.1, 0.35], 0.012, mRig);
-
-  /* ---------- Wooden Wheelhouse / Cabin ---------- */
-  const cab = new THREE.Group();
-  cab.position.set(-0.1, 0, 0);
-  boat.add(cab);
-
-  box(3.5, 1.6, 2.0, 0, 0.35, 0, mCream, cab);
-  box(3.8, 0.12, 2.2, 0, 1.21, 0, mRoof, cab);
-  [1, -1].forEach((s) => {
-    [-1.3, -0.65, 0, 0.65, 1.3].forEach((x) => {
-      box(0.5, 0.5, 0.06, x, 0.65, s * 1.01, mLight, cab);
-      box(0.38, 0.38, 0.08, x, 0.65, s * 1.015, mGlass, cab);
-    });
-    box(0.5, 0.8, 0.06, -0.65, 0, s * 1.01, mDeck, cab);
-  });
-  [-0.45, 0.45].forEach((z) => {
-    box(0.06, 0.5, 0.5, 1.76, 0.65, z, mLight, cab);
-    box(0.08, 0.38, 0.38, 1.765, 0.65, z, mGlass, cab);
-  });
-  box(0.06, 1.1, 0.6, -1.76, 0.1, 0, mDeck, cab);
-
-  const chGeo = new THREE.CylinderGeometry(0.16, 0.17, 0.55, 14);
-  reg.disposables.geometries.push(chGeo);
-  const ch = new THREE.Mesh(chGeo, mDark);
-  ch.position.set(-0.85, 1.55, 0);
-  cab.add(ch);
-
-  const chrGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.07, 14);
-  reg.disposables.geometries.push(chrGeo);
-  const chr = new THREE.Mesh(chrGeo, mRust);
-  chr.position.set(-0.85, 1.85, 0);
-  cab.add(chr);
-
-  rod([0.2, 1.27, 0], [0.2, 2.1, 0], 0.04, mMetal, cab);
-  box(0.7, 0.05, 0.05, 0.2, 1.95, 0, mMetal, cab);
-  box(0.2, 0.15, 0.15, 0.2, 2.2, 0, mRust, cab);
-  box(0.14, 0.12, 0.12, 0.55, 1.95, 0, mRust, cab);
-
-  /* ---------- Aft Roof Ladder ---------- */
-  {
-    const lo = new V3(-2.5, deckY(0.25), 0.45);
-    const hi = new V3(-1.95, 1.2, 0.45);
-    rod(lo, hi, 0.025, mMetal);
-    rod(lo.clone().setZ(0.85), hi.clone().setZ(0.85), 0.025, mMetal);
-    for (let i = 1; i < 7; i++) {
-      const f = i / 7;
-      const a = lo.clone().lerp(hi, f);
-      rod(a, a.clone().setZ(0.85), 0.018, mMetal);
-    }
-  }
-
-  /* ---------- Tall Mast & Indonesian Flag (Merah-Putih) ---------- */
-  const mastGeo = new THREE.CylinderGeometry(0.05, 0.1, 7.0, 10);
-  reg.disposables.geometries.push(mastGeo);
-  const mastG = new THREE.Mesh(mastGeo, mMast);
-  mastG.position.set(-2.8, 3.05, 0);
-  boat.add(mastG);
-
-  const colGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.25, 12);
-  reg.disposables.geometries.push(colGeo);
-  const col = new THREE.Mesh(colGeo, mWood);
-  col.position.set(-2.8, deckY(0.22) + 0.05, 0);
-  boat.add(col);
-
-  const flagG = new THREE.PlaneGeometry(1.2, 0.6, 12, 2);
-  flagG.translate(-0.6, 0, 0);
+  const flagG = new THREE.PlaneGeometry(1.05, 0.54, 12, 2);
+  flagG.translate(-0.525, 0, 0);
   const fp = flagG.attributes.position as THREE.BufferAttribute;
   const fb: Array<[number, number]> = [];
   for (let i = 0; i < fp.count; i++) {
-    const u = -fp.getX(i) / 1.2;
-    fp.setY(i, fp.getY(i) * (1 - 0.55 * u));
+    const u = -fp.getX(i) / 1.05;
+    fp.setY(i, fp.getY(i) * (1 - 0.36 * u));
     fb.push([fp.getX(i), u]);
   }
   const flagTex = (() => {
@@ -287,9 +92,9 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
     c.height = 64;
     const x = c.getContext("2d");
     if (x) {
-      x.fillStyle = "#e0101e";
+      x.fillStyle = "#d91421";
       x.fillRect(0, 0, 64, 32);
-      x.fillStyle = "#ffffff";
+      x.fillStyle = "#f8fafc";
       x.fillRect(0, 32, 64, 32);
     }
     const tex = new THREE.CanvasTexture(c);
@@ -298,9 +103,9 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
   })();
   const flagMat = new THREE.MeshStandardMaterial({
     map: flagTex,
-    roughness: 0.8,
+    roughness: 0.72,
     side: THREE.DoubleSide,
-    emissive: new THREE.Color(0x444444),
+    emissive: new THREE.Color(0x202020),
     emissiveMap: flagTex,
   });
   reg.disposables.geometries.push(flagG);
@@ -308,193 +113,63 @@ export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDiora
   reg.disposables.textures.push(flagTex);
 
   const flag = new THREE.Mesh(flagG, flagMat);
-  flag.position.set(-2.8, 6.2, 0);
+  flag.position.set(-5.25, 4.12, -0.78);
   boat.add(flag);
 
-  /* ---------- Rigging Stays ---------- */
-  const Mh = new V3(-2.8, 6.5, 0);
-  [1, -1].forEach((s) => {
-    rod(Mh, P(0.03, 1, s), 0.014, mRig);
-    rod(new V3(-2.8, 5.9, 0), P(0.2, 1, s), 0.014, mRig);
-    rod(new V3(-2.8, 5.6, 0), P(0.27, 1, s), 0.014, mRig);
-    rod(Mh, new V3(-2.0, 1.27, s * 1.0), 0.014, mRig);
-  });
-  rod(Mh, P(1, 1, 0), 0.014, mRig);
-
-  /* ---------- Deck Gear ---------- */
-  box(0.9, 0.4, 0.75, -3.4, deckY(0.16) + 0.2, 0.2, makeMat(0xb0432f, 0.8));
-  {
-    const sphGeo = new THREE.SphereGeometry(0.26, 16, 12);
-    reg.disposables.geometries.push(sphGeo);
-    const sph = new THREE.Mesh(sphGeo, makeMat(0xa8a69a, 0.9));
-    sph.position.set(-3.95, deckY(0.105) + 0.28, 0.45);
-    boat.add(sph);
-  }
-  {
-    const blGeo = new THREE.CylinderGeometry(0.07, 0.09, 0.6, 10);
-    reg.disposables.geometries.push(blGeo);
-    const bl = new THREE.Mesh(blGeo, mWood);
-    bl.position.set(-4.5, deckY(0.05) + 0.3, 0);
-    boat.add(bl);
-  }
-
-  /* ---------- Hanging Side Fenders ---------- */
-  const mFend = makeMat(0xc27846, 0.9);
-  const fG = new THREE.CylinderGeometry(0.1, 0.1, 0.42, 10);
-  reg.disposables.geometries.push(fG);
-  [0.06, 0.135, 0.31, 0.48].forEach((t) =>
-    [1, -1].forEach((s) => {
-      const p = P(t, 0.5, s);
-      p.z += s * 0.12;
-      const f = new THREE.Mesh(fG, mFend);
-      f.position.copy(p);
-      boat.add(f);
-      const g = P(t, 1, s);
-      g.z += s * 0.04;
-      rod(g, p.clone().add(new V3(0, 0.21, 0)), 0.012, mRope);
-    }),
-  );
-
-  /* ---------- Portholes & Hull Brand FISHPRO ---------- */
-  const hullNumTex = (() => {
-    const c = document.createElement("canvas");
-    c.width = 360;
-    c.height = 100;
-    const x = c.getContext("2d");
-    if (x) {
-      x.font = '800 62px "Plus Jakarta Sans", "Trebuchet MS", Arial, sans-serif';
-      x.fillStyle = "#efe6cf";
-      x.textAlign = "center";
-      x.textBaseline = "middle";
-      x.fillText("FISHPRO", 180, 52);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  })();
-  const brassMat = makeMat(0x8a6d3b, 0.5, 0.5);
-  const torusG = new THREE.TorusGeometry(0.1, 0.025, 8, 20);
-  const circleG = new THREE.CircleGeometry(0.1, 20);
-  const numPlaneG = new THREE.PlaneGeometry(1.55, 0.44);
-  const numMat = new THREE.MeshBasicMaterial({
-    map: hullNumTex,
+  /* ---------- Soft Night Cabin & Canopy Halation Sprites ---------- */
+  const glowTex = createWaterReflectionTexture(reg);
+  const windowHaloMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: "#ffb444",
     transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
     depthWrite: false,
+    toneMapped: false,
   });
-  reg.disposables.geometries.push(torusG, circleG, numPlaneG);
-  reg.disposables.materials.push(numMat);
-  reg.disposables.textures.push(hullNumTex);
+  reg.disposables.materials.push(windowHaloMat);
 
-  [1, -1].forEach((s) => {
-    [0.2, 0.29, 0.41].forEach((t) => {
-      const g = new THREE.Group();
-      g.add(new THREE.Mesh(torusG, brassMat));
-      g.add(new THREE.Mesh(circleG, mGlass));
-      stick(g, t, 0.78, s, 0.012);
-    });
-    const n = new THREE.Mesh(numPlaneG, numMat);
-    stick(n, 0.77, 0.8, s, 0.015);
-  });
+  const portCabinHalo = new THREE.Sprite(windowHaloMat);
+  portCabinHalo.position.set(-1.85, 3.05, 3.1);
+  portCabinHalo.scale.set(4.8, 3.0, 1);
+  modelGroup.add(portCabinHalo);
 
-  /* ---------- 3 Lifelike Stylized Crew Figures ---------- */
-  const crewBuilder = createHeroCrewBuilder(reg);
-  const crewHandles = [
-    // Aft deck crewman standing watch in terracotta shirt + work vest
-    crewBuilder.buildFigure({
-      x: -3.9,
-      y: deckY(0.105),
-      z: -0.5,
-      ry: -0.6,
-      shirtColor: 0xb5532f,
-      vestColor: 0x2a3d4f,
-      pantsColor: 0x263241,
-      skinColor: 0xc2865e,
-      hatType: "sailor-cap",
-      hatColor: 0x1f3a5a,
-      pose: "stand-watch",
-      mustache: true,
-      phase: 0.4,
-    }),
-    // Aft deck crewman seated on fish crate in navy-blue jacket
-    crewBuilder.buildFigure({
-      x: -3.4,
-      y: deckY(0.16) + 0.4,
-      z: 0.2,
-      ry: -1.2,
-      shirtColor: 0x3f6f8a,
-      pantsColor: 0x25303d,
-      skinColor: 0xc9926b,
-      hatType: "sailor-cap",
-      hatColor: 0x1b324e,
-      pose: "sit-rest",
-      phase: 1.7,
-    }),
-    // Bow fisherman wearing woven bamboo caping, pointing toward harbor
-    crewBuilder.buildFigure({
-      x: 2.9,
-      y: deckY(0.79),
-      z: 0.15,
-      ry: 0.15,
-      shirtColor: 0xd9d4c4,
-      pantsColor: 0x283442,
-      skinColor: 0xc0855c,
-      hatType: "caping",
-      pose: "bow-spotter",
-      mustache: true,
-      phase: 2.9,
-    }),
-  ];
+  const stbdCabinHalo = new THREE.Sprite(windowHaloMat);
+  stbdCabinHalo.position.set(1.85, 3.05, 3.1);
+  stbdCabinHalo.scale.set(4.8, 3.0, 1);
+  modelGroup.add(stbdCabinHalo);
 
-  crewHandles.forEach((handle) => boat.add(handle.group));
+  const canopyHalo = new THREE.Sprite(windowHaloMat);
+  canopyHalo.position.set(0, 5.48, 3.1);
+  canopyHalo.scale.set(4.6, 2.2, 1);
+  modelGroup.add(canopyHalo);
 
-  // Warm cabin window reflections shimmering on the water surface beside the hull at night
-  const reflectionTex = createWaterReflectionTexture(reg);
-  const portCabinGlow = createWaterReflectionPatch(reg, reflectionTex, {
-    color: "#fbbf24",
-    width: 4.4,
-    depth: 2.3,
-    maxOpacity: 0.42,
-    phase: 0.5,
-  });
-  portCabinGlow.mesh.position.set(-0.2, -0.56, 2.25);
-  boat.add(portCabinGlow.mesh);
-
-  const starboardCabinGlow = createWaterReflectionPatch(reg, reflectionTex, {
-    color: "#fbbf24",
-    width: 4.4,
-    depth: 2.3,
-    maxOpacity: 0.42,
-    phase: 2.1,
-  });
-  starboardCabinGlow.mesh.position.set(-0.2, -0.56, -2.25);
-  boat.add(starboardCabinGlow.mesh);
-
-  boat.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (mesh.isMesh && mesh !== portCabinGlow.mesh && mesh !== starboardCabinGlow.mesh) {
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-    }
-  });
-
-  let currentNightAmt = 0;
+  const worldMatInv = new THREE.Matrix3();
+  const hullOriginWorld = new THREE.Vector3();
 
   return {
     group: root,
     setNightAmount(nightAmt: number) {
-      currentNightAmt = nightAmt;
+      finish.setNightAmount(nightAmt);
+      windowHaloMat.opacity = THREE.MathUtils.smoothstep(nightAmt, 0.15, 0.9) * 0.44;
     },
-    update(elapsed: number) {
-      boat.position.y = 0.72 + sampleOceanWaveHeight(1.2, 0.8, elapsed) * 0.65;
-      boat.rotation.z = Math.sin(elapsed * 0.9) * 0.022;
-      boat.rotation.x = Math.sin(elapsed * 0.7) * 0.014;
+    setLightingDirections(sunDir: THREE.Vector3, moonDir: THREE.Vector3) {
+      finish.setLightDirs(sunDir, moonDir);
+    },
+    update(elapsed: number, worldX = 0.95, worldZ = 0.9, headingRad = 0) {
+      const motion = sampleOceanWaveMotion(worldX, worldZ, elapsed, headingRad);
+      boat.position.y = -0.06 + motion.y * 0.85;
+      boat.rotation.z = motion.pitch + Math.sin(elapsed * 0.88) * 0.014;
+      boat.rotation.x = motion.roll + Math.sin(elapsed * 0.72) * 0.011;
 
-      for (let i = 0; i < crewHandles.length; i++) {
-        crewHandles[i].update(elapsed);
-      }
+      radarMesh.rotation.y = elapsed * 1.65;
 
-      portCabinGlow.update(elapsed, currentNightAmt);
-      starboardCabinGlow.update(elapsed, currentNightAmt);
+      // Sync Storm Passage local matrix uniforms so patina/AO/lights follow wave pitch & roll
+      modelGroup.updateWorldMatrix(true, false);
+      hullOriginWorld.setFromMatrixPosition(modelGroup.matrixWorld);
+      finish.uHull.copy(hullOriginWorld);
+      worldMatInv.setFromMatrix4(modelGroup.matrixWorld).invert();
+      finish.toHull.copy(worldMatInv);
 
       // Flutter Indonesian flag vertices smoothly in the breeze
       for (let i = 0; i < fp.count; i++) {
