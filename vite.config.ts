@@ -18,12 +18,31 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] })
   ],
   build: {
-    rollupOptions: {
+    chunkSizeWarningLimit: 650,
+    rolldownOptions: {
+      checks: {
+        bundlerTimings: false,
+      },
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/three/')) {
-            return 'vendor-three';
-          }
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-three',
+              test: /node_modules[\\/]three[\\/]/,
+            },
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+            },
+            {
+              name: 'vendor-motion',
+              test: /node_modules[\\/](framer-motion|motion-dom|motion-utils|gsap|lenis)[\\/]/,
+            },
+            {
+              name: 'vendor-leaflet',
+              test: /node_modules[\\/]leaflet[\\/]/,
+            },
+          ],
         },
       },
     },
