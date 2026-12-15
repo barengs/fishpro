@@ -63,22 +63,22 @@ void main() {
   float cloudPuff = smoothstep(0.24, 0.82, cloudDensity) * smoothstep(0.015, 0.24, h);
 
   // Linear-space atmospheric sky gradients:
-  // 1) Crisp sunny tropical maritime day
-  vec3 dayZenith = vec3(0.032, 0.165, 0.420);
-  vec3 dayMid = vec3(0.115, 0.365, 0.630);
-  vec3 dayHorizon = vec3(0.420, 0.680, 0.810);
-  vec3 daySky = mix(dayHorizon, mix(dayMid, dayZenith, smoothstep(0.12, 0.72, h)), smoothstep(0.0, 0.34, h));
+  // 1) Crisp sunny tropical maritime day (vibrant azure zenith -> crisp sky blue -> bright horizon rim)
+  vec3 dayZenith = vec3(0.018, 0.128, 0.460);
+  vec3 dayMid = vec3(0.062, 0.295, 0.695);
+  vec3 dayHorizon = vec3(0.450, 0.720, 0.900);
+  vec3 daySky = mix(dayHorizon, mix(dayMid, dayZenith, smoothstep(0.08, 0.55, h)), smoothstep(0.0, 0.20, h));
 
   // Sunlit cumulus clouds with warm forward scattering toward the sun
   float sunForward = sat(dot(d, uSunDir));
-  vec3 dayCloudColor = mix(vec3(0.72, 0.83, 0.92), vec3(1.18, 1.15, 1.08), smoothstep(0.15, 0.85, cloudSampleA.r));
-  dayCloudColor += vec3(0.22, 0.18, 0.12) * pow(sunForward, 4.0);
-  daySky = mix(daySky, dayCloudColor, cloudPuff * 0.66);
+  vec3 dayCloudColor = mix(vec3(0.76, 0.86, 0.94), vec3(1.16, 1.14, 1.08), smoothstep(0.15, 0.85, cloudSampleA.r));
+  dayCloudColor += vec3(0.20, 0.16, 0.10) * pow(sunForward, 4.0);
+  daySky = mix(daySky, dayCloudColor, cloudPuff * 0.62);
 
   // Atmospheric Mie solar scatter & crisp sun bloom
   float sunHalo = glint(d, uSunDir, 18.0);
   float sunCorona = glint(d, uSunDir, 160.0);
-  daySky += vec3(0.45, 0.42, 0.32) * sunHalo + vec3(1.4, 1.25, 0.95) * sunCorona;
+  daySky += vec3(0.42, 0.39, 0.30) * sunHalo + vec3(1.35, 1.20, 0.92) * sunCorona;
 
   // 2) Warm golden twilight transition
   vec3 duskZenith = vec3(0.045, 0.055, 0.175);
@@ -102,17 +102,16 @@ void main() {
   vec3 sky = mix(daySky, nightSky, uNightAmt);
   sky = mix(sky, duskSky, uTwilightAmt * 0.72);
 
-  // Seamless marine horizon mist fusing sea & sky at d.y ~ 0
-  vec3 mistDay = vec3(0.405, 0.675, 0.805);
-  vec3 mistDusk = vec3(0.56, 0.31, 0.24);
+  // Tight luminous atmospheric edge along the distant sea horizon (keeps sky & sea distinctly separated)
+  vec3 mistDay = vec3(0.520, 0.765, 0.920);
+  vec3 mistDusk = vec3(0.62, 0.34, 0.25);
   vec3 mistNight = vec3(0.012, 0.030, 0.070);
   vec3 horizonMist = mix(mix(mistDay, mistNight, uNightAmt), mistDusk, uTwilightAmt * 0.65);
 
-  float horizonBand = 1.0 - smoothstep(-0.04, 0.13, d.y);
-  sky = mix(sky, horizonMist, horizonBand);
+  float horizonBand = 1.0 - smoothstep(-0.01, 0.038, d.y);
+  sky = mix(sky, horizonMist, horizonBand * 0.68);
 
-  // Below horizon stays matched to mist so ocean fade is seamless
-  if (d.y < -0.02) {
+  if (d.y < -0.015) {
     sky = horizonMist;
   }
 

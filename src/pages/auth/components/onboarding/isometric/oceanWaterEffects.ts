@@ -139,12 +139,12 @@ vec3 sampleSkyReflection(vec3 refl, float nightAmt, float twilightAmt) {
   vec3 clouds = texture2D(uSkyTex, uv).rgb;
   float puff = smoothstep(0.24, 0.82, clouds.g) * smoothstep(0.02, 0.28, t);
 
-  vec3 dayZenith = vec3(0.032, 0.165, 0.420);
-  vec3 dayHorizon = vec3(0.420, 0.680, 0.810);
-  vec3 dayRefl = mix(dayHorizon, dayZenith, smoothstep(0.0, 0.58, t));
-  vec3 dayCloud = mix(vec3(0.68, 0.80, 0.90), vec3(1.12, 1.10, 1.04), smoothstep(0.2, 0.85, clouds.r));
-  dayRefl = mix(dayRefl, dayCloud, puff * 0.58);
-  dayRefl += vec3(0.45, 0.42, 0.32) * glint(r, uSunDir, 18.0);
+  vec3 dayZenith = vec3(0.022, 0.145, 0.475);
+  vec3 dayHorizon = vec3(0.470, 0.725, 0.895);
+  vec3 dayRefl = mix(dayHorizon, dayZenith, smoothstep(0.0, 0.54, t));
+  vec3 dayCloud = mix(vec3(0.72, 0.84, 0.92), vec3(1.12, 1.10, 1.04), smoothstep(0.2, 0.85, clouds.r));
+  dayRefl = mix(dayRefl, dayCloud, puff * 0.52);
+  dayRefl += vec3(0.42, 0.39, 0.30) * glint(r, uSunDir, 18.0);
 
   vec3 duskRefl = mix(vec3(0.62, 0.28, 0.18), vec3(0.05, 0.06, 0.18), smoothstep(0.0, 0.45, t));
 
@@ -194,18 +194,18 @@ void main() {
   float noV = sat(dot(normal, eye));
   vec3 refl = reflect(-eye, normal);
 
-  // Physically grounded Schlick Fresnel
-  float fresnel = 0.026 + 0.92 * fifth(1.0 - noV);
+  // Physically grounded Schlick Fresnel balanced so distant waves keep deep ocean contrast
+  float fresnel = 0.022 + 0.68 * fifth(1.0 - noV);
 
-  // Deep water absorption + turquoise subsurface scattering inside backlit wave crests
+  // Deep ocean pelagic blue + turquoise subsurface scattering in sunlit wave crests
   float top = smoothstep(-0.32, 0.36, vWorldPos.y);
   float sunBacklight = pow(sat(dot(-eye, normalize(uSunDir + vec3(0.0, -0.18, 0.0)))), 3.6);
 
-  vec3 deepDay = vec3(0.006, 0.052, 0.095);
-  vec3 midDay = vec3(0.012, 0.118, 0.175);
-  vec3 sssDay = vec3(0.015, 0.305, 0.335);
+  vec3 deepDay = vec3(0.003, 0.036, 0.088);
+  vec3 midDay = vec3(0.008, 0.095, 0.175);
+  vec3 sssDay = vec3(0.012, 0.285, 0.340);
   vec3 dayBody = mix(deepDay, midDay, top);
-  dayBody += sssDay * (vCrest * 0.42 + top * 0.14) * (0.45 + 1.15 * sunBacklight) * (0.4 + 0.6 * vHarborDamp);
+  dayBody += sssDay * (vCrest * 0.44 + top * 0.14) * (0.45 + 1.15 * sunBacklight) * (0.4 + 0.6 * vHarborDamp);
 
   vec3 deepNight = vec3(0.0015, 0.007, 0.019);
   vec3 midNight = vec3(0.004, 0.017, 0.038);
@@ -279,14 +279,14 @@ void main() {
   vec3 foamColor = mix(foamLitDay, foamLitNight, uNightAmt);
   color = mix(color, foamColor, totalFoam * 0.86);
 
-  // Seamless atmospheric horizon mist matching SKY_FRAGMENT_SHADER horizonMist
-  vec3 mistDay = vec3(0.405, 0.675, 0.805);
-  vec3 mistDusk = vec3(0.56, 0.31, 0.24);
-  vec3 mistNight = vec3(0.012, 0.030, 0.070);
-  vec3 horizonMist = mix(mix(mistDay, mistNight, uNightAmt), mistDusk, uTwilightAmt * 0.65);
+  // Subtle far-distance pelagic sea atmospheric perspective (preserves sharp sea-to-sky horizon contrast)
+  vec3 farSeaDay = vec3(0.045, 0.215, 0.420);
+  vec3 farSeaDusk = vec3(0.46, 0.24, 0.20);
+  vec3 farSeaNight = vec3(0.008, 0.022, 0.054);
+  vec3 farSeaMist = mix(mix(farSeaDay, farSeaNight, uNightAmt), farSeaDusk, uTwilightAmt * 0.65);
 
-  float hazeFactor = 1.0 - exp(-max(0.0, dist - 28.0) * 0.0115);
-  color = mix(color, horizonMist, sat(hazeFactor));
+  float hazeFactor = 0.56 * (1.0 - exp(-max(0.0, dist - 82.0) * 0.0060));
+  color = mix(color, farSeaMist, sat(hazeFactor));
 
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
