@@ -4,6 +4,7 @@ import {
   buildStylizedFish,
   type ThemeReactiveMaterials,
 } from "./isometricHelpers";
+import { createCorrugatedCladdingMaps } from "./portPbrTextures";
 
 /**
  * Builds a moored D609-style traditional Indonesian fishing boat scaled to (length, beam),
@@ -289,7 +290,7 @@ export function buildFishCrate(
  * Builds a sleek parametric sculpted hull (shared by cargo freighter and tugboat)
  * aligned with bow at -Z and stern at +Z.
  */
-function buildSculptedBoatHull(
+export function buildSculptedBoatHull(
   reg: ThemeReactiveMaterials,
   parent: THREE.Group,
   length: number,
@@ -305,11 +306,12 @@ function buildSculptedBoatHull(
     const z = (t - 0.5) * length;
     const beamF =
       t < 0.45
-        ? Math.pow(Math.sin((t / 0.45) * (PI / 2)), 0.85)
-        : Math.cos(((t - 0.45) / 0.55) * (PI / 2) * 0.72);
+        ? Math.pow(Math.max(0, Math.sin((t / 0.45) * (PI / 2))), 0.85)
+        : Math.max(0, Math.cos(((t - 0.45) / 0.55) * (PI / 2) * 0.72));
     const hb = Math.max(0.03, halfBeam * beamF);
-    const sheerY = 0.95 + Math.pow(1 - t, 2.3) * bowSheerBoost + Math.pow(t, 2.2) * 0.16;
-    const keelY = -0.35 + Math.pow(1 - t, 3.0) * 0.22;
+    const sheerY =
+      0.95 + Math.pow(Math.max(0, 1 - t), 2.3) * bowSheerBoost + Math.pow(Math.max(0, t), 2.2) * 0.16;
+    const keelY = -0.35 + Math.pow(Math.max(0, 1 - t), 3.0) * 0.22;
     return { z, hb, sheerY, keelY };
   };
 
@@ -403,96 +405,145 @@ export function buildCargoFreighterVessel(
 ): THREE.Group {
   const ship = new THREE.Group();
 
+  const hullTex = createCorrugatedCladdingMaps(reg, "#1c2734", 8, 2, 1);
   const darkHullMat = new THREE.MeshStandardMaterial({
-    color: "#1e293b",
-    roughness: 0.7,
+    color: "#222e3d",
+    bumpMap: hullTex.bumpMap,
+    bumpScale: 0.014,
+    roughness: 0.68,
+    metalness: 0.25,
     side: THREE.DoubleSide,
   });
   const redBootMat = new THREE.MeshStandardMaterial({
-    color: "#9a4a2c",
-    roughness: 0.8,
+    color: "#7f2d24",
+    roughness: 0.78,
+    metalness: 0.12,
     side: THREE.DoubleSide,
   });
   const deckGreyMat = new THREE.MeshStandardMaterial({
-    color: "#475569",
+    color: "#3f4a56",
+    bumpMap: hullTex.bumpMap,
+    bumpScale: 0.015,
     roughness: 0.88,
     side: THREE.DoubleSide,
   });
-  const hatchMat = new THREE.MeshStandardMaterial({ color: "#cbd5e1", roughness: 0.82 });
-  const greenMat = new THREE.MeshStandardMaterial({ color: "#2f855a", roughness: 0.78 });
-  const blueMat = new THREE.MeshStandardMaterial({ color: "#2563eb", roughness: 0.78 });
-  reg.disposables.materials.push(darkHullMat, redBootMat, deckGreyMat, hatchMat, greenMat, blueMat);
+  const hatchTex = createCorrugatedCladdingMaps(reg, "#9ca6b0", 16, 1, 1);
+  const hatchMat = new THREE.MeshStandardMaterial({
+    map: hatchTex.map,
+    bumpMap: hatchTex.bumpMap,
+    bumpScale: 0.02,
+    roughness: 0.78,
+    metalness: 0.25,
+  });
+  const redContTex = createCorrugatedCladdingMaps(reg, "#8b2e26", 18, 1, 1);
+  const blueContTex = createCorrugatedCladdingMaps(reg, "#1f4970", 18, 1, 1);
+  const greenContTex = createCorrugatedCladdingMaps(reg, "#38523d", 18, 1, 1);
+  const redContMat = new THREE.MeshStandardMaterial({
+    map: redContTex.map,
+    bumpMap: redContTex.bumpMap,
+    bumpScale: 0.025,
+    roughness: 0.72,
+    metalness: 0.28,
+  });
+  const blueContMat = new THREE.MeshStandardMaterial({
+    map: blueContTex.map,
+    bumpMap: blueContTex.bumpMap,
+    bumpScale: 0.025,
+    roughness: 0.72,
+    metalness: 0.28,
+  });
+  const greenContMat = new THREE.MeshStandardMaterial({
+    map: greenContTex.map,
+    bumpMap: greenContTex.bumpMap,
+    bumpScale: 0.025,
+    roughness: 0.72,
+    metalness: 0.28,
+  });
+  reg.disposables.materials.push(
+    darkHullMat,
+    redBootMat,
+    deckGreyMat,
+    hatchMat,
+    redContMat,
+    blueContMat,
+    greenContMat,
+  );
 
-  buildSculptedBoatHull(reg, ship, 10.6, 1.55, redBootMat, darkHullMat, deckGreyMat, 0.55);
+  buildSculptedBoatHull(reg, ship, 15.6, 2.35, redBootMat, darkHullMat, deckGreyMat, 0.78);
 
-  // Cargo hatches
-  const hatchGeo = new THREE.BoxGeometry(1.75, 0.24, 2.1);
-  [-1.9, 0.55].forEach((hz) => {
+  // Steel hatch coamings along foredeck
+  const hatchGeo = new THREE.BoxGeometry(2.75, 0.36, 3.05);
+  [-2.9, 0.75].forEach((hz) => {
     const h = new THREE.Mesh(hatchGeo, hatchMat);
-    h.position.set(0, 0.92, hz);
+    h.position.set(0, 1.32, hz);
     h.castShadow = true;
+    h.receiveShadow = true;
     ship.add(h);
   });
 
-  // Containers stacked on cargo hatches
-  const contGeo = new THREE.BoxGeometry(0.8, 0.52, 1.65);
+  // Corrugated ISO reefer & cargo containers stacked on hatches
+  const contGeo = new THREE.BoxGeometry(1.18, 0.86, 2.45);
   const contConfigs: Array<[number, number, number, THREE.Material]> = [
-    [-0.44, 1.3, -1.9, redBootMat],
-    [0.44, 1.3, -1.9, blueMat],
-    [-0.44, 1.3, 0.55, greenMat],
-    [0.44, 1.3, 0.55, redBootMat],
-    [0.0, 1.82, 0.55, blueMat],
+    [-0.64, 1.92, -2.9, redContMat],
+    [0.64, 1.92, -2.9, blueContMat],
+    [-0.64, 1.92, 0.75, greenContMat],
+    [0.64, 1.92, 0.75, redContMat],
+    [-0.64, 2.78, 0.75, blueContMat],
+    [0.64, 2.78, 0.75, hatchMat],
   ];
   contConfigs.forEach(([x, y, z, mat]) => {
     const c = new THREE.Mesh(contGeo, mat);
     c.position.set(x, y, z);
     c.castShadow = true;
+    c.receiveShadow = true;
     ship.add(c);
   });
 
-  // Two orange deck cranes
-  const cranePostGeo = new THREE.CylinderGeometry(0.13, 0.16, 1.3, 10);
-  const craneArmGeo = new THREE.BoxGeometry(0.14, 0.14, 2.2);
-  [-0.75, 1.75].forEach((cz) => {
+  // Two hydraulic shipboard cargo derrick cranes
+  const cranePostGeo = new THREE.CylinderGeometry(0.18, 0.22, 1.95, 10);
+  const craneArmGeo = new THREE.BoxGeometry(0.2, 0.2, 3.3);
+  [-1.15, 2.45].forEach((cz) => {
     const post = new THREE.Mesh(cranePostGeo, orangeMat);
-    post.position.set(0.82, 1.48, cz);
+    post.position.set(1.26, 2.15, cz);
     post.castShadow = true;
     ship.add(post);
 
     const arm = new THREE.Mesh(craneArmGeo, orangeMat);
-    arm.position.set(0.42, 2.38, cz - 0.78);
-    arm.rotation.set(-0.35, 0.35, 0);
+    arm.position.set(0.65, 3.38, cz - 1.15);
+    arm.rotation.set(-0.34, 0.35, 0);
     arm.castShadow = true;
     ship.add(arm);
   });
 
-  // Tiered aft bridge superstructure (+Z)
-  const bridge1Geo = new THREE.BoxGeometry(2.15, 1.2, 1.85);
+  // Multi-deck aft navigation bridge superstructure (+Z)
+  const bridge1Geo = new THREE.BoxGeometry(3.25, 1.65, 2.6);
   const bridge1 = new THREE.Mesh(bridge1Geo, whiteMat);
-  bridge1.position.set(0, 1.42, 3.25);
+  bridge1.position.set(0, 2.02, 4.7);
   bridge1.castShadow = true;
+  bridge1.receiveShadow = true;
   ship.add(bridge1);
 
-  const bridge2Geo = new THREE.BoxGeometry(1.85, 0.85, 1.45);
+  const bridge2Geo = new THREE.BoxGeometry(2.85, 1.18, 2.05);
   const bridge2 = new THREE.Mesh(bridge2Geo, whiteMat);
-  bridge2.position.set(0, 2.42, 3.25);
+  bridge2.position.set(0, 3.42, 4.75);
   bridge2.castShadow = true;
+  bridge2.receiveShadow = true;
   ship.add(bridge2);
 
-  const winBandGeo = new THREE.BoxGeometry(1.9, 0.32, 1.5);
+  const winBandGeo = new THREE.BoxGeometry(2.92, 0.42, 2.12);
   const winBand = new THREE.Mesh(winBandGeo, windowMat);
-  winBand.position.set(0, 2.52, 3.25);
+  winBand.position.set(0, 3.55, 4.75);
   ship.add(winBand);
 
-  const funnelGeo = new THREE.CylinderGeometry(0.2, 0.24, 0.88, 12);
+  const funnelGeo = new THREE.CylinderGeometry(0.28, 0.34, 1.25, 12);
   const funnel = new THREE.Mesh(funnelGeo, orangeMat);
-  funnel.position.set(0, 3.15, 3.7);
+  funnel.position.set(0, 4.55, 5.45);
   funnel.castShadow = true;
   ship.add(funnel);
 
-  const mastGeo = new THREE.CylinderGeometry(0.04, 0.06, 1.35, 8);
-  const mast = new THREE.Mesh(mastGeo, whiteMat);
-  mast.position.set(0, 3.5, 3.05);
+  const mastGeo = new THREE.CylinderGeometry(0.05, 0.08, 1.95, 8);
+  const mast = new THREE.Mesh(mastGeo, darkHullMat);
+  mast.position.set(0, 4.95, 4.45);
   ship.add(mast);
 
   reg.disposables.geometries.push(
@@ -512,7 +563,7 @@ export function buildCargoFreighterVessel(
 
 /**
  * Builds a harbor tugboat / support vessel with a sculpted hull,
- * tiered white/red wheelhouse, and twin funnels.
+ * rubber bow fenders, tiered white/crimson wheelhouse, and twin funnels.
  */
 export function buildTugboatVessel(
   reg: ThemeReactiveMaterials,
@@ -523,56 +574,74 @@ export function buildTugboatVessel(
   const ship = new THREE.Group();
 
   const hullMat = new THREE.MeshStandardMaterial({
-    color: "#1f2937",
+    color: "#1e2732",
     roughness: 0.72,
+    metalness: 0.24,
     side: THREE.DoubleSide,
   });
   const trimRedMat = new THREE.MeshStandardMaterial({
-    color: "#b93b2e",
-    roughness: 0.75,
+    color: "#8f2c23",
+    roughness: 0.74,
+    metalness: 0.14,
     side: THREE.DoubleSide,
   });
   const deckMat = new THREE.MeshStandardMaterial({
-    color: "#334155",
+    color: "#36414d",
     roughness: 0.88,
     side: THREE.DoubleSide,
   });
-  reg.disposables.materials.push(hullMat, trimRedMat, deckMat);
+  const rubberMat = new THREE.MeshStandardMaterial({
+    color: "#16191d",
+    roughness: 0.92,
+  });
+  reg.disposables.materials.push(hullMat, trimRedMat, deckMat, rubberMat);
 
-  buildSculptedBoatHull(reg, ship, 6.8, 1.32, trimRedMat, hullMat, deckMat, 0.35);
+  buildSculptedBoatHull(reg, ship, 8.2, 1.62, trimRedMat, hullMat, deckMat, 0.45);
+
+  // Heavy rubber tire fenders mounted along both sides & pushing bow
+  const tireGeo = new THREE.TorusGeometry(0.24, 0.09, 8, 14);
+  [-1.8, -0.5, 0.8, 2.0].forEach((tz) => {
+    [1.58, -1.58].forEach((tx) => {
+      const tire = new THREE.Mesh(tireGeo, rubberMat);
+      tire.position.set(tx, 0.62, tz);
+      tire.rotation.y = Math.PI / 2;
+      tire.castShadow = true;
+      ship.add(tire);
+    });
+  });
 
   // Tiered wheelhouse forward-midships
-  const cab1Geo = new THREE.BoxGeometry(1.55, 0.95, 1.85);
+  const cab1Geo = new THREE.BoxGeometry(1.92, 1.15, 2.25);
   const cab1 = new THREE.Mesh(cab1Geo, whiteMat);
-  cab1.position.set(0, 1.24, -0.4);
+  cab1.position.set(0, 1.48, -0.45);
   cab1.castShadow = true;
   ship.add(cab1);
 
-  const cab2Geo = new THREE.BoxGeometry(1.28, 0.75, 1.32);
+  const cab2Geo = new THREE.BoxGeometry(1.58, 0.92, 1.62);
   const cab2 = new THREE.Mesh(cab2Geo, whiteMat);
-  cab2.position.set(0, 2.06, -0.4);
+  cab2.position.set(0, 2.5, -0.45);
   cab2.castShadow = true;
   ship.add(cab2);
 
-  const winGeo = new THREE.BoxGeometry(1.34, 0.3, 1.38);
+  const winGeo = new THREE.BoxGeometry(1.64, 0.36, 1.68);
   const win = new THREE.Mesh(winGeo, windowMat);
-  win.position.set(0, 2.15, -0.4);
+  win.position.set(0, 2.6, -0.45);
   ship.add(win);
 
-  const mastGeo = new THREE.CylinderGeometry(0.035, 0.06, 1.15, 8);
+  const mastGeo = new THREE.CylinderGeometry(0.04, 0.07, 1.45, 8);
   const mast = new THREE.Mesh(mastGeo, accentMat);
-  mast.position.set(0, 2.95, -0.4);
+  mast.position.set(0, 3.62, -0.45);
   ship.add(mast);
 
-  const funnelGeo = new THREE.CylinderGeometry(0.12, 0.14, 0.65, 10);
-  [-0.38, 0.38].forEach((fx) => {
+  const funnelGeo = new THREE.CylinderGeometry(0.15, 0.18, 0.82, 10);
+  [-0.46, 0.46].forEach((fx) => {
     const f = new THREE.Mesh(funnelGeo, trimRedMat);
-    f.position.set(fx, 1.65, 0.68);
+    f.position.set(fx, 1.98, 0.92);
     f.castShadow = true;
     ship.add(f);
   });
 
-  reg.disposables.geometries.push(cab1Geo, cab2Geo, winGeo, mastGeo, funnelGeo);
+  reg.disposables.geometries.push(tireGeo, cab1Geo, cab2Geo, winGeo, mastGeo, funnelGeo);
 
   return ship;
 }

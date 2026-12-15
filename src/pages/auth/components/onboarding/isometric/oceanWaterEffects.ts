@@ -32,12 +32,12 @@ varying float vCrest;
 varying float vHarborDamp;
 
 float harborDampAt(vec2 p) {
-  float dH = length(p - vec2(28.0, -52.0));
+  float dH = length(p - vec2(58.0, -48.0));
   float dR = length(p - vec2(34.0, 12.0));
   float dL = length(p - vec2(-8.0, -54.0));
-  float cH = 0.20 + 0.80 * smoothstep(14.0, 30.0, dH);
+  float cH = 0.14 + 0.86 * smoothstep(19.0, 36.0, dH);
   float cR = 0.22 + 0.78 * smoothstep(10.0, 22.0, dR);
-  float cL = 0.28 + 0.72 * smoothstep(10.0, 22.0, dL);
+  float cL = 0.24 + 0.76 * smoothstep(12.0, 25.0, dL);
   return min(cH, min(cR, cL));
 }
 
@@ -276,10 +276,10 @@ void main() {
   // Soft whitecaps on open sea swells
   float whitecap = smoothstep(0.56, 0.95, vCrest) * vHarborDamp * 0.48;
 
-  // Subtle shoreline waterline foam near concrete harbor piers & lighthouse base
-  float dHarborEdge = abs(length(p - vec2(28.0, -52.0)) - 13.8);
-  float dLighthouseEdge = abs(length(p - vec2(-8.0, -54.0)) - 7.8);
-  float shoreLine = exp(-dHarborEdge * dHarborEdge * 0.35) * 0.28 + exp(-dLighthouseEdge * dLighthouseEdge * 0.42) * 0.34;
+  // Subtle shoreline waterline foam near concrete harbor piers & lighthouse reef
+  float dHarborEdge = abs(length(p - vec2(58.0, -48.0)) - 17.5);
+  float dLighthouseEdge = abs(length(p - vec2(-8.0, -54.0)) - 8.6);
+  float shoreLine = exp(-dHarborEdge * dHarborEdge * 0.26) * 0.30 + exp(-dLighthouseEdge * dLighthouseEdge * 0.34) * 0.38;
 
   float totalFoam = sat(max(wakeMask * foamTex * 1.35, max(whitecap * foamTex, shoreLine * foamTex)));
   vec3 foamLitDay = vec3(0.86, 0.93, 0.96);

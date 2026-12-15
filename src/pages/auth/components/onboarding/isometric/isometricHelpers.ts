@@ -35,12 +35,12 @@ function harborDamping(wx: number, wz: number): number {
     const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
     return t * t * (3 - 2 * t);
   };
-  const dHarbor = Math.hypot(wx - 28, wz + 52);
+  const dHarbor = Math.hypot(wx - 58, wz + 48);
   const dRegister = Math.hypot(wx - 34, wz - 12);
   const dLighthouse = Math.hypot(wx + 8, wz + 54);
-  const cH = 0.2 + 0.8 * smoothstep01(14, 30, dHarbor);
+  const cH = 0.14 + 0.86 * smoothstep01(19, 36, dHarbor);
   const cR = 0.22 + 0.78 * smoothstep01(10, 22, dRegister);
-  const cL = 0.28 + 0.72 * smoothstep01(10, 22, dLighthouse);
+  const cL = 0.24 + 0.76 * smoothstep01(12, 25, dLighthouse);
   return Math.min(cH, cR, cL);
 }
 

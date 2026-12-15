@@ -257,14 +257,14 @@ export function mountIsometricDiorama(
     REGISTER_HUB_ORIGIN.z - 2.0,
   );
   const scratchAuthLupaPos = new THREE.Vector3(
-    LIGHTHOUSE_HUB_ORIGIN.x - 14.5,
-    23.5,
-    LIGHTHOUSE_HUB_ORIGIN.z + 20.5,
+    LIGHTHOUSE_HUB_ORIGIN.x - 16.2,
+    25.2,
+    LIGHTHOUSE_HUB_ORIGIN.z + 22.8,
   );
   const scratchAuthLupaLook = new THREE.Vector3(
     LIGHTHOUSE_HUB_ORIGIN.x + 0.4,
-    1.2,
-    LIGHTHOUSE_HUB_ORIGIN.z - 2.2,
+    2.4,
+    LIGHTHOUSE_HUB_ORIGIN.z - 1.8,
   );
 
   const scratchHeroPos = new THREE.Vector3();
@@ -366,17 +366,17 @@ export function mountIsometricDiorama(
     if (mobile) {
       scratchRolesOverviewPos.set(shipPosVec.x - 0.5, 68.0, shipPosVec.z + 7.5);
       scratchRolesOverviewLook.set(shipPosVec.x, 0.2, shipPosVec.z - 0.6);
-      scratchLighthouseArrivePos.set(LIGHTHOUSE_HUB_ORIGIN.x - 16.5, 28.0, LIGHTHOUSE_HUB_ORIGIN.z + 25.0);
-      scratchLighthouseArriveLook.set(LIGHTHOUSE_HUB_ORIGIN.x - 0.5, 1.4, LIGHTHOUSE_HUB_ORIGIN.z + 1.4);
-      scratchFaqPos.set(LIGHTHOUSE_HUB_ORIGIN.x - 14.0, 29.5, LIGHTHOUSE_HUB_ORIGIN.z + 25.5);
-      scratchFaqLook.set(LIGHTHOUSE_HUB_ORIGIN.x, 1.0, LIGHTHOUSE_HUB_ORIGIN.z - 0.8);
+      scratchLighthouseArrivePos.set(LIGHTHOUSE_HUB_ORIGIN.x - 18.0, 29.5, LIGHTHOUSE_HUB_ORIGIN.z + 26.8);
+      scratchLighthouseArriveLook.set(LIGHTHOUSE_HUB_ORIGIN.x - 0.5, 2.4, LIGHTHOUSE_HUB_ORIGIN.z + 1.4);
+      scratchFaqPos.set(LIGHTHOUSE_HUB_ORIGIN.x - 15.5, 31.0, LIGHTHOUSE_HUB_ORIGIN.z + 27.5);
+      scratchFaqLook.set(LIGHTHOUSE_HUB_ORIGIN.x, 2.2, LIGHTHOUSE_HUB_ORIGIN.z - 0.6);
     } else {
       scratchRolesOverviewPos.set(shipPosVec.x - 1.2, 56.0, shipPosVec.z + 6.2);
       scratchRolesOverviewLook.set(shipPosVec.x - 0.8, 0.2, shipPosVec.z - 0.8);
-      scratchLighthouseArrivePos.set(LIGHTHOUSE_HUB_ORIGIN.x - 14.5, 22.0, LIGHTHOUSE_HUB_ORIGIN.z + 19.8);
-      scratchLighthouseArriveLook.set(LIGHTHOUSE_HUB_ORIGIN.x - 4.2, 1.2, LIGHTHOUSE_HUB_ORIGIN.z + 1.8);
-      scratchFaqPos.set(LIGHTHOUSE_HUB_ORIGIN.x - 10.2, 23.8, LIGHTHOUSE_HUB_ORIGIN.z + 21.6);
-      scratchFaqLook.set(LIGHTHOUSE_HUB_ORIGIN.x + 2.4, 1.1, LIGHTHOUSE_HUB_ORIGIN.z + 0.3);
+      scratchLighthouseArrivePos.set(LIGHTHOUSE_HUB_ORIGIN.x - 16.5, 24.5, LIGHTHOUSE_HUB_ORIGIN.z + 22.5);
+      scratchLighthouseArriveLook.set(LIGHTHOUSE_HUB_ORIGIN.x - 3.6, 2.5, LIGHTHOUSE_HUB_ORIGIN.z + 1.4);
+      scratchFaqPos.set(LIGHTHOUSE_HUB_ORIGIN.x - 12.0, 26.2, LIGHTHOUSE_HUB_ORIGIN.z + 24.2);
+      scratchFaqLook.set(LIGHTHOUSE_HUB_ORIGIN.x + 2.2, 2.4, LIGHTHOUSE_HUB_ORIGIN.z + 0.2);
     }
 
     const settleLighthouse = THREE.MathUtils.smoothstep(routeW, 0.82, 1.0);
