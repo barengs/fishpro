@@ -228,25 +228,17 @@ void main() {
 
   color += mix(dayGlints, nightGlints, uNightAmt) * (0.14 + 0.86 * fresnel);
 
-  // Warm incandescent night pools on water from ship cabin windows & dockside wharf lamps
+  // Warm incandescent night pools on water strictly from the ship's own cabin windows & lamps
   if (uNightAmt > 0.01) {
     vec2 sSide = vec2(-uShipDir.y, uShipDir.x);
     vec2 aftCenter = uShipPos - uShipDir * 2.1;
     vec2 portLamp = aftCenter + sSide * 1.75;
     vec2 stbdLamp = aftCenter - sSide * 1.75;
     float shipGlow =
-      pointLampWaterGlow(p, portLamp, normal, eye, 3.2) +
-      pointLampWaterGlow(p, stbdLamp, normal, eye, 3.2);
+      pointLampWaterGlow(p, portLamp, normal, eye, 3.0) +
+      pointLampWaterGlow(p, stbdLamp, normal, eye, 3.0);
 
-    float harborLamps =
-      pointLampWaterGlow(p, vec2(26.4, -46.6), normal, eye, 3.6) +
-      pointLampWaterGlow(p, vec2(32.4, -48.1), normal, eye, 3.4) +
-      pointLampWaterGlow(p, vec2(34.4, 16.6), normal, eye, 3.2) +
-      pointLampWaterGlow(p, vec2(-7.4, -48.8), normal, eye, 3.8);
-    float iotGlow = pointLampWaterGlow(p, vec2(29.2, -47.6), normal, eye, 2.6);
-
-    color += vec3(1.0, 0.52, 0.14) * (shipGlow * 0.44 + harborLamps * 0.28) * uNightAmt;
-    color += vec3(0.22, 0.74, 0.98) * (iotGlow * 0.22) * uNightAmt;
+    color += vec3(1.0, 0.56, 0.18) * (shipGlow * 0.38) * uNightAmt;
   }
 
   // Lacy foam lacework (ship bow/hull wake + open-ocean whitecaps + shoreline contact foam)
