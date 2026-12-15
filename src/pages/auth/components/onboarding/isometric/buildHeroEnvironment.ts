@@ -60,25 +60,25 @@ void main() {
   vec2 scudUv = fract(vec2(0.42, 0.51) + 0.22 * vec2(d.x, d.z) + vec2(uTime * 0.004, -uTime * 0.002));
   vec3 cloudSampleB = texture2D(uSkyTex, scudUv).rgb;
   float cloudDensity = sat(cloudSampleA.g * 0.68 + cloudSampleB.b * 0.32);
-  float cloudPuff = smoothstep(0.24, 0.82, cloudDensity) * smoothstep(0.015, 0.24, h);
+  float cloudPuff = smoothstep(0.44, 0.86, cloudDensity) * smoothstep(0.02, 0.22, h);
 
   // Linear-space atmospheric sky gradients:
-  // 1) Crisp sunny tropical maritime day (vibrant azure zenith -> crisp sky blue -> bright horizon rim)
-  vec3 dayZenith = vec3(0.018, 0.128, 0.460);
-  vec3 dayMid = vec3(0.062, 0.295, 0.695);
-  vec3 dayHorizon = vec3(0.450, 0.720, 0.900);
-  vec3 daySky = mix(dayHorizon, mix(dayMid, dayZenith, smoothstep(0.08, 0.55, h)), smoothstep(0.0, 0.20, h));
+  // 1) Rich clear tropical azure day sky (cobalt zenith -> vivid azure -> crisp coastal blue horizon)
+  vec3 dayZenith = vec3(0.008, 0.068, 0.360);
+  vec3 dayMid = vec3(0.024, 0.148, 0.510);
+  vec3 dayHorizon = vec3(0.155, 0.385, 0.710);
+  vec3 daySky = mix(dayHorizon, mix(dayMid, dayZenith, smoothstep(0.10, 0.56, h)), smoothstep(0.0, 0.22, h));
 
-  // Sunlit cumulus clouds with warm forward scattering toward the sun
+  // Distinct bright cumulus clouds with crisp contrast against deep azure sky
   float sunForward = sat(dot(d, uSunDir));
-  vec3 dayCloudColor = mix(vec3(0.76, 0.86, 0.94), vec3(1.16, 1.14, 1.08), smoothstep(0.15, 0.85, cloudSampleA.r));
-  dayCloudColor += vec3(0.20, 0.16, 0.10) * pow(sunForward, 4.0);
-  daySky = mix(daySky, dayCloudColor, cloudPuff * 0.62);
+  vec3 dayCloudColor = mix(vec3(0.68, 0.80, 0.92), vec3(1.14, 1.12, 1.06), smoothstep(0.25, 0.88, cloudSampleA.r));
+  dayCloudColor += vec3(0.16, 0.13, 0.08) * pow(sunForward, 4.0);
+  daySky = mix(daySky, dayCloudColor, cloudPuff * 0.76);
 
-  // Atmospheric Mie solar scatter & crisp sun bloom
-  float sunHalo = glint(d, uSunDir, 18.0);
-  float sunCorona = glint(d, uSunDir, 160.0);
-  daySky += vec3(0.42, 0.39, 0.30) * sunHalo + vec3(1.35, 1.20, 0.92) * sunCorona;
+  // Localized solar Mie halo (kept tight near sun disc so rest of sky remains vibrant blue)
+  float sunHalo = glint(d, uSunDir, 46.0);
+  float sunCorona = glint(d, uSunDir, 180.0);
+  daySky += vec3(0.24, 0.22, 0.16) * sunHalo + vec3(1.20, 1.08, 0.82) * sunCorona;
 
   // 2) Warm golden twilight transition
   vec3 duskZenith = vec3(0.045, 0.055, 0.175);
@@ -102,14 +102,14 @@ void main() {
   vec3 sky = mix(daySky, nightSky, uNightAmt);
   sky = mix(sky, duskSky, uTwilightAmt * 0.72);
 
-  // Tight luminous atmospheric edge along the distant sea horizon (keeps sky & sea distinctly separated)
-  vec3 mistDay = vec3(0.520, 0.765, 0.920);
+  // Tight crisp horizon edge (keeps deep azure sky rich above dark cobalt ocean)
+  vec3 mistDay = vec3(0.210, 0.460, 0.760);
   vec3 mistDusk = vec3(0.62, 0.34, 0.25);
   vec3 mistNight = vec3(0.012, 0.030, 0.070);
   vec3 horizonMist = mix(mix(mistDay, mistNight, uNightAmt), mistDusk, uTwilightAmt * 0.65);
 
-  float horizonBand = 1.0 - smoothstep(-0.01, 0.038, d.y);
-  sky = mix(sky, horizonMist, horizonBand * 0.68);
+  float horizonBand = 1.0 - smoothstep(-0.008, 0.032, d.y);
+  sky = mix(sky, horizonMist, horizonBand * 0.62);
 
   if (d.y < -0.015) {
     sky = horizonMist;

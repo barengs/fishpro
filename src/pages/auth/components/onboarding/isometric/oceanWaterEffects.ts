@@ -137,14 +137,14 @@ vec3 sampleSkyReflection(vec3 refl, float nightAmt, float twilightAmt) {
   float lift = min(0.95, 2.25 * t / (1.0 + 1.35 * t));
   vec2 uv = vec2(u * 0.92 + 0.04, 0.02 + lift * 0.95);
   vec3 clouds = texture2D(uSkyTex, uv).rgb;
-  float puff = smoothstep(0.24, 0.82, clouds.g) * smoothstep(0.02, 0.28, t);
+  float puff = smoothstep(0.44, 0.86, clouds.g) * smoothstep(0.02, 0.26, t);
 
-  vec3 dayZenith = vec3(0.022, 0.145, 0.475);
-  vec3 dayHorizon = vec3(0.470, 0.725, 0.895);
-  vec3 dayRefl = mix(dayHorizon, dayZenith, smoothstep(0.0, 0.54, t));
-  vec3 dayCloud = mix(vec3(0.72, 0.84, 0.92), vec3(1.12, 1.10, 1.04), smoothstep(0.2, 0.85, clouds.r));
-  dayRefl = mix(dayRefl, dayCloud, puff * 0.52);
-  dayRefl += vec3(0.42, 0.39, 0.30) * glint(r, uSunDir, 18.0);
+  vec3 dayZenith = vec3(0.008, 0.068, 0.360);
+  vec3 dayHorizon = vec3(0.155, 0.385, 0.710);
+  vec3 dayRefl = mix(dayHorizon, dayZenith, smoothstep(0.0, 0.50, t));
+  vec3 dayCloud = mix(vec3(0.68, 0.80, 0.92), vec3(1.12, 1.10, 1.04), smoothstep(0.25, 0.88, clouds.r));
+  dayRefl = mix(dayRefl, dayCloud, puff * 0.55);
+  dayRefl += vec3(0.24, 0.22, 0.16) * glint(r, uSunDir, 46.0);
 
   vec3 duskRefl = mix(vec3(0.62, 0.28, 0.18), vec3(0.05, 0.06, 0.18), smoothstep(0.0, 0.45, t));
 
@@ -280,7 +280,7 @@ void main() {
   color = mix(color, foamColor, totalFoam * 0.86);
 
   // Subtle far-distance pelagic sea atmospheric perspective (preserves sharp sea-to-sky horizon contrast)
-  vec3 farSeaDay = vec3(0.045, 0.215, 0.420);
+  vec3 farSeaDay = vec3(0.028, 0.155, 0.365);
   vec3 farSeaDusk = vec3(0.46, 0.24, 0.20);
   vec3 farSeaNight = vec3(0.008, 0.022, 0.054);
   vec3 farSeaMist = mix(mix(farSeaDay, farSeaNight, uNightAmt), farSeaDusk, uTwilightAmt * 0.65);

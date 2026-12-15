@@ -44,7 +44,7 @@ export interface IsometricDioramaHandle {
   dispose: () => void;
 }
 
-const DAY_FOG = new THREE.Color("#b8def5");
+const DAY_FOG = new THREE.Color("#6aa8e2");
 const NIGHT_FOG = new THREE.Color("#182f4e");
 const DAY_SUN_COL = new THREE.Color("#fff5e0");
 const NIGHT_SUN_COL = new THREE.Color("#9cc6ff");
