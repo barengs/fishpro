@@ -234,7 +234,7 @@ export function animatePortHarborDiorama(
     sampleOceanWaveHeight(HARBOR_HUB_ORIGIN.x - 11.8, HARBOR_HUB_ORIGIN.z - 0.9, elapsed) * 0.6;
   vessel1.rotation.z = Math.sin(elapsed * 0.9) * 0.018;
 
-  vessel2.update(elapsed, HARBOR_HUB_ORIGIN.x + 1.2, HARBOR_HUB_ORIGIN.z + 5.45, Math.PI);
+  vessel2.update(elapsed, HARBOR_HUB_ORIGIN.x + 1.2, HARBOR_HUB_ORIGIN.z + 6.05, Math.PI);
 
   radarPivot.rotation.y = elapsed * 0.95;
 

@@ -433,11 +433,11 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
     root.add(fender);
   });
 
-  const boatPos = new THREE.Vector3(-8.35, 0, 0.85);
+  const boatPos = new THREE.Vector3(-9.1, 0, 0.85);
   const keeperBoat = buildNusantaraTraditionalBoat(reg, {
     position: [boatPos.x, 0, boatPos.z],
     headingRad: Math.PI * 0.5,
-    scale: 0.54,
+    scale: 0.82,
   });
   root.add(keeperBoat.group);
 
@@ -446,8 +446,8 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   const ropeB = new THREE.Mesh(ropeGeo, castIronMat);
   root.add(ropeA, ropeB);
 
-  const cleatLocalA = new THREE.Vector3(0.88, 0.68, -1.05);
-  const cleatLocalB = new THREE.Vector3(0.88, 0.68, 1.05);
+  const cleatLocalA = new THREE.Vector3(1.25, 0.96, -1.55);
+  const cleatLocalB = new THREE.Vector3(1.25, 0.96, 1.55);
   const upAxis = new THREE.Vector3(0, 1, 0);
   const tmpCleatWorld = new THREE.Vector3();
   const tmpRopeDir = new THREE.Vector3();

@@ -512,7 +512,7 @@ export function mountIsometricDiorama(
         const shipX =
           invT * invT * 1.55 +
           2 * invT * sailT * 22.0 +
-          sailT * sailT * (HARBOR_HUB_ORIGIN.x - 12.7);
+          sailT * sailT * (HARBOR_HUB_ORIGIN.x - 13.0);
         const shipZ =
           invT * invT * 0.65 +
           2 * invT * sailT * -24.0 +
@@ -520,7 +520,7 @@ export function mountIsometricDiorama(
         shipPosVec.set(shipX, 0, shipZ);
         heroShip.group.position.set(shipX, 0, shipZ);
         heroShip.group.rotation.y = THREE.MathUtils.lerp(0, Math.PI * 0.5 - 0.08, sailT);
-        heroShip.group.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.86, sailT));
+        heroShip.group.scale.setScalar(1.0);
         const sailDelta = Math.abs(targetHarborWeight - currentHarborWeight);
         activeShipSpeed = 0.22 + THREE.MathUtils.clamp(sailDelta * 2.2, 0, 0.65);
       } else {
@@ -535,7 +535,7 @@ export function mountIsometricDiorama(
             (Math.PI * 2)) -
           Math.PI;
         heroShip.group.rotation.y = currentYaw + deltaYaw * 0.14;
-        heroShip.group.scale.setScalar(0.86);
+        heroShip.group.scale.setScalar(1.0);
         const arrivalSlowdown = 1 - THREE.MathUtils.smoothstep(roleT, 0.94, 1.0) * 0.85;
         activeShipSpeed =
           (0.52 + THREE.MathUtils.clamp(Math.abs(targetRouteWeight - currentRouteWeight) * 2.6, 0, 0.42)) *

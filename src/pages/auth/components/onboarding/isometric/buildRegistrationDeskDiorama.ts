@@ -314,9 +314,9 @@ export function buildRegistrationDeskDiorama(
 
   // 5. Authentic Nusantara Traditional Fishing Boat Moored beside Quay Berth
   const sisterVessel = buildNusantaraTraditionalBoat(reg, {
-    position: [0.35, 0, 5.95],
+    position: [0.45, 0, 6.35],
     headingRad: Math.PI - 0.08,
-    scale: 0.88,
+    scale: 1.04,
   });
   root.add(sisterVessel.group);
 
@@ -416,8 +416,8 @@ export function buildRegistrationDeskDiorama(
     update(elapsed: number) {
       sisterVessel.update(
         elapsed,
-        REGISTER_HUB_ORIGIN.x + 0.35,
-        REGISTER_HUB_ORIGIN.z + 5.95,
+        REGISTER_HUB_ORIGIN.x + 0.45,
+        REGISTER_HUB_ORIGIN.z + 6.35,
         Math.PI - 0.08,
       );
 

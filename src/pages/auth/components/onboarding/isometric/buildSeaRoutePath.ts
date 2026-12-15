@@ -22,7 +22,7 @@ export function buildSeaRoutePath(
   const group = new THREE.Group();
   group.name = "SeaRouteMapPath";
 
-  const berthPos = new THREE.Vector3(harborOrigin.x - 12.7, 0, harborOrigin.z - 1.6);
+  const berthPos = new THREE.Vector3(harborOrigin.x - 13.0, 0, harborOrigin.z - 1.6);
   const lighthouseApproachPos = new THREE.Vector3(
     lighthouseOrigin.x + 9.8,
     0,

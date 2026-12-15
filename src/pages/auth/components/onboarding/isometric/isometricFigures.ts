@@ -61,8 +61,8 @@ export function buildStylizedFish(
   return fish;
 }
 
-/** Shared height scale so port, registration desk, and lighthouse figures match hero ship crew (~1.55u). */
-export const STANDARD_CREW_SCALE = 1.44;
+/** Shared height scale so port, registration desk, and lighthouse figures match ship doors and containers (~1.23u). */
+export const STANDARD_CREW_SCALE = 1.14;
 
 export function buildCrewFigure(
   reg: ThemeReactiveMaterials,

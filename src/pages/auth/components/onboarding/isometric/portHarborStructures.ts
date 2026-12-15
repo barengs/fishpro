@@ -628,9 +628,9 @@ export function buildPortHarborStructures(
   root.add(vessel1);
 
   const vessel2 = buildNusantaraTraditionalBoat(reg, {
-    position: [1.2, 0, 5.45],
+    position: [1.2, 0, 6.05],
     headingRad: Math.PI,
-    scale: 0.78,
+    scale: 1.06,
   });
   root.add(vessel2.group);
 
