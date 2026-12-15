@@ -53,7 +53,7 @@ export function StepRoleCards({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari peran atau deskripsi wewenang..."
+            placeholder="Cari peran atau keterangan tugas..."
             aria-label="Cari peran akun"
             className="w-full h-10 pl-9.5 pr-3.5 rounded-lg border border-fco-border dark:border-fco-border-dark surface-card text-sm text-strong placeholder:text-soft focus:outline-none focus:border-fco-blue focus:ring-2 focus:ring-fco-blue/15"
           />

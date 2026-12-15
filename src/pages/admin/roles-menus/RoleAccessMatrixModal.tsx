@@ -419,13 +419,13 @@ function RoleAccessMatrixModalContent({
                 className="m-0 text-base sm:text-lg font-bold tracking-tight text-[#0f172a] dark:text-[#e8edf7] truncate"
               >
                 {isSuperAdmin
-                  ? `Akses sistem: ${profile.roleLabel}`
+                  ? `Akses penuh: ${profile.roleLabel}`
                   : `Atur akses: ${profile.roleLabel}`}
               </h2>
               <p className="m-0 mt-0.5 text-xs sm:text-[13px] text-[#64748b] dark:text-[#98a6c0]">
                 {isSuperAdmin
-                  ? "Super Admin memiliki kendali penuh otomatis ke seluruh menu sistem."
-                  : "Pilih menu yang bisa dibuka, lalu centang tindakan yang diizinkan."}
+                  ? "Super Admin otomatis bisa membuka dan mengelola seluruh halaman di sistem."
+                  : `Pilih halaman yang boleh dibuka oleh ${profile.roleLabel}, lalu centang tindakan yang diizinkan.`}
               </p>
             </div>
           </div>

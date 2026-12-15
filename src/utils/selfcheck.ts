@@ -32,6 +32,7 @@ import {
   describeMenuCapabilities,
   doesRoleNameMatch,
   findFirstPermittedRoute,
+  isMenuAllowedForRole,
   isRegisteredFrontendRoute,
   normalizeCanonicalRoleKey,
   resolveCrudPermissions,
@@ -237,11 +238,11 @@ const rawDbMenus = [
 ];
 const deduped = deduplicateMenusForSelector(rawDbMenus);
 assertEqual(deduped.length, 5, "Duplicates & shared prefix menus collapse into 5 entries");
-assertEqual(deduped[0].label, "Ringkasan · Portal Admin");
-assertEqual(deduped[1].label, "Kapal · modul: ships");
-assertEqual(deduped[2].label, "Timbangan IoT · modul: scales");
-assertEqual(deduped[3].label, "Armada Kapal · Portal Pemilik");
-assertEqual(deduped[4].label, "Kapal Saya · Portal Nahkoda");
+assertEqual(deduped[0].label, "Ringkasan · Halaman Admin");
+assertEqual(deduped[1].label, "Kapal");
+assertEqual(deduped[2].label, "Timbangan IoT");
+assertEqual(deduped[3].label, "Armada Kapal · Halaman Pemilik");
+assertEqual(deduped[4].label, "Kapal Saya · Halaman Nahkoda");
 
 const shipCaps = describeMenuCapabilities({ name: "Kapal", url: "/admin/ships" });
 assertEqual(shipCaps.moduleKey, "ships");
@@ -277,7 +278,7 @@ const defaultOwner = defaultProfiles.find((p) => p.canonicalRole === "owner")!;
 const defaultCaptain = defaultProfiles.find((p) => p.canonicalRole === "captain")!;
 const defaultCustom = defaultProfiles.find((p) => p.roleName === "surveyor_kkp")!;
 
-assertEqual(defaultSuperAdmin.summaryModeLabel, "Kendali Penuh Sistem");
+assertEqual(defaultSuperAdmin.summaryModeLabel, "Akses Penuh Otomatis");
 assertEqual(defaultSuperAdmin.entries.length, 14, "SuperAdmin always has 7 portal + 7 RBAC modules");
 assertEqual(defaultAdmin.entries.length, 0, "Unassigned admin starts empty");
 assertEqual(defaultRegulator.entries.length, 0, "Unassigned regulator starts empty");
@@ -392,5 +393,116 @@ assertEqual(resolveRoleAvatarKey("nahkoda"), "captain");
 assertEqual(resolveRoleAvatarKey("Nahkoda (CAP-101)"), "captain");
 assertEqual(resolveRoleAvatarKey("guest"), "admin", "Unknown/guest falls back to default admin avatar");
 assertEqual(resolveRoleAvatarKey(undefined), "admin", "Empty role falls back cleanly");
+
+// 8. Role-domain cross-portal isolation & everyday Indonesian copy invariants
+assertEqual(isMenuAllowedForRole("owner", "/regulator", null), false, "Owner cannot access /regulator");
+assertEqual(isMenuAllowedForRole("owner", "/owner", null), true, "Owner can access /owner");
+assertEqual(isMenuAllowedForRole("owner", "/owner/fleet", null), true, "Owner can access /owner/fleet");
+assertEqual(isMenuAllowedForRole("captain", "/owner/fleet", null), false, "Captain cannot access /owner/fleet");
+assertEqual(isMenuAllowedForRole("regulator", "/staff/scales", "scales"), true, "Regulator can access scales module");
+assertEqual(isMenuAllowedForRole("", "/owner", null), false, "Empty role denied");
+assertEqual(isMenuAllowedForRole("   ", "/owner/fleet", null), false, "Whitespace role denied");
+assertEqual(isMenuAllowedForRole("admin", "", null), false, "Admin denied empty URL without moduleKey");
+assertEqual(isMenuAllowedForRole("admin", "/", null), false, "Admin denied root URL without moduleKey");
+assertEqual(isMenuAllowedForRole("superadmin", "", null), true, "Superadmin allowed even on empty URL");
+
+const crossPortalFixtureMenus = [
+  { id: 101, name: "Beranda Regulator", url: "/regulator", order: 10 },
+  { id: 102, name: "Beranda Pemilik Kapal", url: "/owner", order: 20 },
+  { id: 103, name: "Armada Kapal", url: "/owner/fleet", order: 21 },
+  { id: 104, name: "Beranda Nahkoda", url: "/captain", order: 30 },
+  { id: 105, name: "Beranda Staf", url: "/staff", order: 1 },
+  { id: 106, name: "Manajemen Pengguna", url: "/admin/users", order: 44 },
+];
+
+const ownerDraft = buildInitialRoleMenuDraft({
+  roleName: "owner",
+  menus: crossPortalFixtureMenus,
+  roleMenus: [],
+});
+assertEqual(ownerDraft.length, 2, "Owner draft only contains /owner* menus");
+assertEqual(
+  ownerDraft.every((d) => (d.url || "").startsWith("/owner")),
+  true,
+  "Every owner draft item belongs to /owner*",
+);
+assertEqual(
+  ownerDraft.some((d) => ["/regulator", "/captain", "/staff", "/admin/users"].includes(d.url || "")),
+  false,
+  "Owner draft excludes /regulator, /captain, /staff, and /admin/users",
+);
+
+const emptyUrlDraft = buildInitialRoleMenuDraft({
+  roleName: "admin",
+  menus: [{ id: 999, name: "Menu Tanpa URL", url: "", order: 1, icon: null }],
+  roleMenus: [],
+});
+assertEqual(emptyUrlDraft.length, 0, "Admin draft excludes menus with empty URL");
+
+const emptyRoleDraft = buildInitialRoleMenuDraft({
+  roleName: "",
+  menus: crossPortalFixtureMenus,
+  roleMenus: [],
+});
+assertEqual(emptyRoleDraft.length, 0, "Empty roleName produces empty draft");
+
+const dirtyOwnerRoleMenus = [
+  {
+    id: 901,
+    role: "owner",
+    menu: "Beranda Regulator",
+    can_view: true,
+    can_create: false,
+    can_edit: false,
+    can_delete: false,
+  },
+  {
+    id: 902,
+    role: "owner",
+    menu: "Beranda Pemilik Kapal",
+    can_view: true,
+    can_create: false,
+    can_edit: false,
+    can_delete: false,
+  },
+];
+
+const dirtyProfilesWithRegulatorMenu = buildEffectiveRoleAccessProfiles({
+  roles: [{ id: 5, name: "owner", description: "" }],
+  menus: crossPortalFixtureMenus,
+  roleMenus: dirtyOwnerRoleMenus,
+});
+const dirtyOwnerWithMenu = dirtyProfilesWithRegulatorMenu.find((p) => p.canonicalRole === "owner")!;
+assertEqual(dirtyOwnerWithMenu.entries.length, 1, "Dirty Beranda Regulator filtered when /regulator in menus");
+assertEqual(dirtyOwnerWithMenu.entries[0].menuName, "Beranda Pemilik Kapal");
+
+const dirtyProfilesWithoutRegulatorMenu = buildEffectiveRoleAccessProfiles({
+  roles: [{ id: 5, name: "owner", description: "" }],
+  menus: crossPortalFixtureMenus.filter((m) => m.url !== "/regulator"),
+  roleMenus: dirtyOwnerRoleMenus,
+});
+const dirtyOwnerFallback = dirtyProfilesWithoutRegulatorMenu.find((p) => p.canonicalRole === "owner")!;
+assertEqual(dirtyOwnerFallback.entries.length, 1, "Dirty Beranda Regulator filtered via fallback name resolution");
+assertEqual(dirtyOwnerFallback.entries[0].menuName, "Beranda Pemilik Kapal");
+
+const forbiddenCopyTerms = ["rbac", "role key", "portal", "modul"];
+for (const profile of dirtyProfilesWithRegulatorMenu) {
+  const profileTexts = [
+    profile.summaryModeLabel,
+    profile.summaryHint,
+    profile.description,
+    ...profile.entries.flatMap((e) => [e.scopeLabel, e.description, e.note || ""]),
+  ];
+  for (const text of profileTexts) {
+    const lower = text.toLowerCase();
+    for (const term of forbiddenCopyTerms) {
+      assertEqual(
+        lower.includes(term),
+        false,
+        `Profile copy for ${profile.roleName} must not contain "${term}": ${text}`,
+      );
+    }
+  }
+}
 
 console.log(`All ${assertionCount} unit assertions passed.`);

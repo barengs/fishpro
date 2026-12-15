@@ -12,7 +12,6 @@ import { ConfirmDeleteModal } from "../../../components/modals";
 import { PageToolbar } from "../../../components/layout";
 import { MenuModal } from "./MenuModal";
 import { iconMap } from "./menuIcons";
-import { resolveRbacModuleKey } from "../../rbac/rbacRegistry";
 import {
   menusService,
   type CreateMenuPayload,
@@ -103,31 +102,23 @@ export function MenusTab() {
       key: "name",
       header: "Nama Menu",
       flex: 2,
-      render: (r) => {
-        const modKey = r.url ? resolveRbacModuleKey(r.url) : null;
-        return (
-          <div className="flex items-center gap-2.5 min-w-0">
-            {r.icon && iconMap[r.icon] && (
-              <span className="w-7 h-7 rounded-md surface-inset flex items-center justify-center text-fco-blue shrink-0">
-                {iconMap[r.icon]}
-              </span>
-            )}
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-sm font-semibold truncate">{r.name}</span>
-                {modKey && (
-                  <code className="text-[10.5px] px-1.5 py-0.5 rounded bg-fco-blue-light/50 dark:bg-fco-blue/15 text-fco-blue font-mono">
-                    {modKey}
-                  </code>
-                )}
-              </div>
-              <div className="sm:hidden text-2xs text-soft font-mono truncate">
-                {r.url || "—"}
-              </div>
+      render: (r) => (
+        <div className="flex items-center gap-2.5 min-w-0">
+          {r.icon && iconMap[r.icon] && (
+            <span className="w-7 h-7 rounded-md surface-inset flex items-center justify-center text-fco-blue shrink-0">
+              {iconMap[r.icon]}
+            </span>
+          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-sm font-semibold truncate">{r.name}</span>
+            </div>
+            <div className="sm:hidden text-2xs text-soft font-mono truncate">
+              {r.url || "—"}
             </div>
           </div>
-        );
-      },
+        </div>
+      ),
     },
     {
       key: "url",
@@ -219,7 +210,7 @@ export function MenusTab() {
             disabled={syncing}
             onClick={handleSyncCatalog}
             className="inline-flex items-center gap-1.5 h-[46px] px-4 rounded-lg border border-fco-border dark:border-fco-border-dark surface-card hover:surface-page text-xs font-semibold text-strong cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap"
-            title="Tambahkan menu bawaan portal (Staf, Regulator, Pemilik, Nahkoda) dan gabungkan duplikat"
+            title="Tambahkan daftar menu bawaan untuk setiap peran (Staf, Regulator, Pemilik Kapal, Nahkoda) dan rapikan duplikat"
           >
             <RefreshCw
               size={15}

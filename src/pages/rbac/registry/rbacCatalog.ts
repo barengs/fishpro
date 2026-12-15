@@ -12,9 +12,9 @@ export const DEFAULT_CAPABILITIES: ModuleCapabilityDescriptions = {
 };
 
 /**
- * Modul-modul operasional & master yang izinnya dikelola secara dinamis lewat RBAC (RoleMenu).
- * Prefix portal tetap dipertahankan (/admin, /staff, /regulator) agar selaras dengan backend,
- * namun pencocokan permission memakai key modul yang seragam agar tidak bentrok antar-prefix.
+ * Fitur-fitur operasional & data induk yang izinnya dikelola secara dinamis lewat pengaturan peran.
+ * Awalan rute (/admin, /staff, /regulator) dipertahankan agar selaras dengan backend,
+ * namun pencocokan izin memakai key fitur yang seragam agar tidak bentrok antar-peran.
  */
 export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
   {
@@ -23,8 +23,8 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Scale",
     routes: ["/staff/scales", "/admin/scales", "/regulator/scales"],
     capabilities: {
-      view: "Pantau berat timbangan dermaga secara live & riwayat log",
-      create: "Catat hasil timbang ke laporan tangkapan & uji simulator",
+      view: "Melihat berat hasil timbangan di dermaga secara langsung dan riwayat penimbangan",
+      create: "Mencatat hasil timbang ke laporan tangkapan dan menguji alat timbangan",
       edit: null,
       delete: null,
     },
@@ -35,10 +35,10 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "ClipboardList",
     routes: ["/staff/catches", "/admin/catches"],
     capabilities: {
-      view: "Lihat riwayat tangkapan, titik GPS & perhitungan PNBP",
-      create: "Buat laporan tangkapan baru & impor file CSV",
+      view: "Melihat seluruh riwayat tangkapan kapal, titik koordinat penangkapan, dan hitungan PNBP",
+      create: "Membuat laporan tangkapan baru dan mengimpor data dari file CSV",
       edit: null,
-      delete: "Hapus catatan laporan tangkapan",
+      delete: "Menghapus catatan laporan tangkapan",
     },
   },
   {
@@ -47,10 +47,10 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Ship",
     routes: ["/staff/ships", "/admin/ships"],
     capabilities: {
-      view: "Semua data kapal di sistem, spesifikasi teknis & kuota tahunan",
-      create: "Daftarkan kapal baru lewat wizard 3 langkah",
-      edit: "Ubah data teknis, dimensi, pemilik, dan pelabuhan kapal",
-      delete: "Hapus data kapal dari sistem",
+      view: "Melihat seluruh data kapal di sistem, rincian ukuran kapal, dan jatah kuota tahunan",
+      create: "Mendaftarkan kapal baru secara bertahap",
+      edit: "Mengubah data ukuran kapal, pemilik, dan pelabuhan pangkalan",
+      delete: "Menghapus data kapal dari sistem",
     },
   },
   {
@@ -59,10 +59,10 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Building2",
     routes: ["/staff/owners", "/admin/owners"],
     capabilities: {
-      view: "Semua data pemilik kapal perorangan & perusahaan armada",
-      create: "Tambah profil pemilik kapal baru",
-      edit: "Perbarui identitas, tipe usaha & kontak pemilik",
-      delete: "Hapus data pemilik kapal",
+      view: "Melihat seluruh data pemilik kapal perorangan maupun perusahaan armada",
+      create: "Menambahkan profil pemilik kapal baru",
+      edit: "Memperbarui identitas, jenis usaha, dan kontak pemilik kapal",
+      delete: "Menghapus data pemilik kapal",
     },
   },
   {
@@ -71,10 +71,10 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Anchor",
     routes: ["/staff/captains", "/admin/captains"],
     capabilities: {
-      view: "Semua data nahkoda, nomor izin & penugasan kapal",
-      create: "Tambah profil & lisensi nahkoda baru",
-      edit: "Perbarui data lisensi & pengalaman nahkoda",
-      delete: "Hapus data nahkoda",
+      view: "Melihat seluruh data nahkoda, nomor izin berlayar, dan penugasan kapal",
+      create: "Menambahkan profil dan surat izin nahkoda baru",
+      edit: "Memperbarui data surat izin dan pengalaman berlayar nahkoda",
+      delete: "Menghapus data nahkoda",
     },
   },
   {
@@ -83,10 +83,10 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "Fish",
     routes: ["/staff/species", "/admin/species"],
     capabilities: {
-      view: "Lihat katalog spesies ikan & sampel individu",
-      create: "Tambah spesies / sampel ikan & impor CSV",
-      edit: "Perbarui nama ilmiah, kategori & deskripsi spesies",
-      delete: "Hapus data spesies atau sampel ikan",
+      view: "Melihat daftar jenis ikan tangkapan dan catatan sampel ikan",
+      create: "Menambahkan jenis atau sampel ikan baru dan mengimpor file CSV",
+      edit: "Memperbarui nama ilmiah, kelompok, dan keterangan jenis ikan",
+      delete: "Menghapus data jenis atau sampel ikan",
     },
   },
   {
@@ -95,16 +95,16 @@ export const RBAC_MODULES: readonly RbacModuleDefinition[] = [
     icon: "MapPin",
     routes: ["/staff/areas", "/admin/areas"],
     capabilities: {
-      view: "Lihat peta interaktif WPPNRI & daftar zona perairan",
-      create: "Tambah zona WPP baru & impor CSV wilayah",
-      edit: "Perbarui kode, nama, dan deskripsi wilayah WPP",
-      delete: "Hapus zona wilayah WPP",
+      view: "Melihat peta wilayah penangkapan ikan (WPPNRI) dan daftar zona perairan",
+      create: "Menambahkan zona wilayah penangkapan baru dan mengimpor file CSV",
+      edit: "Memperbarui kode, nama, dan keterangan zona wilayah penangkapan",
+      delete: "Menghapus zona wilayah penangkapan",
     },
   },
 ];
 
 /**
- * Rute portal familiar yang terikat ke domain masing-masing role (tidak disamaratakan).
+ * Rute halaman khusus yang terikat ke domain masing-masing peran (tidak disamaratakan).
  */
 export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
   {
@@ -114,7 +114,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "LayoutDashboard",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat ringkasan armada, tangkapan, kuota, dan log aktivitas",
+      view: "Melihat ringkasan seluruh kapal, hasil tangkapan, kuota nasional, dan catatan aktivitas sistem",
       create: null,
       edit: null,
       delete: null,
@@ -127,9 +127,9 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "BarChart3",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat alokasi kuota kapal, tarif PNBP, dan proyeksi AI",
-      create: "Menetapkan alokasi kuota tahunan kapal",
-      edit: "Menyesuaikan kuota kapal & konfigurasi tarif PNBP",
+      view: "Melihat pembagian kuota kapal, tarif PNBP, dan perkiraan kuota",
+      create: "Menetapkan jatah kuota tahunan untuk setiap kapal",
+      edit: "Menyesuaikan jatah kuota kapal dan pengaturan tarif PNBP",
       delete: null,
     },
   },
@@ -140,7 +140,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Link2",
     isRbacManaged: false,
     capabilities: {
-      view: "Memeriksa rantai blok, detail transaksi tangkapan, & status validasi",
+      view: "Memeriksa catatan transaksi tangkapan digital dan status keaslian data",
       create: null,
       edit: null,
       delete: null,
@@ -153,10 +153,10 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Cpu",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat daftar perangkat Smart Scale IoT & kunci API",
-      create: "Mendaftarkan perangkat timbangan IoT baru",
-      edit: "Memperbarui identitas perangkat & status aktif",
-      delete: "Menghapus perangkat IoT",
+      view: "Melihat daftar perangkat timbangan pintar di dermaga dan kode sambungannya",
+      create: "Mendaftarkan perangkat timbangan dermaga baru",
+      edit: "Memperbarui nama perangkat dan status aktifnya",
+      delete: "Menghapus perangkat timbangan dari daftar",
     },
   },
   {
@@ -166,9 +166,9 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Users",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat daftar staf, regulator, pemilik kapal, & nahkoda",
-      create: "Mendaftarkan akun staf/petugas, pemilik, & nahkoda",
-      edit: "Mengaktifkan, mengedit profil, & memperbarui akun pengguna",
+      view: "Melihat daftar akun petugas, pengawas, pemilik kapal, dan nahkoda",
+      create: "Mendaftarkan akun petugas, pemilik kapal, dan nahkoda baru",
+      edit: "Mengaktifkan akun, mengubah profil, dan memperbarui data pengguna",
       delete: "Menghapus akun pengguna",
     },
   },
@@ -179,20 +179,20 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "KeyRound",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat daftar peran, menu navigasi, & hak akses RBAC",
-      create: "Membuat peran, menu, atau menetapkan hak akses baru",
-      edit: "Memperbarui peran, menu, & izin akses peran",
-      delete: "Menghapus peran, menu, atau relasi hak akses",
+      view: "Melihat daftar peran pengguna, daftar menu, dan halaman yang boleh dibuka tiap peran",
+      create: "Membuat peran baru, menambah menu, atau membuka akses halaman untuk peran",
+      edit: "Mengubah keterangan peran, menu, dan izin akses halaman",
+      delete: "Menghapus peran, menu, atau mencabut akses halaman dari peran",
     },
   },
   {
     url: "/staff",
-    label: "Dashboard Staf",
+    label: "Beranda Staf",
     category: "Staf",
     icon: "LayoutDashboard",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat ringkasan operasional lapangan & log dermaga",
+      view: "Melihat ringkasan kerja harian petugas lapangan dan aktivitas penimbangan di dermaga",
       create: null,
       edit: null,
       delete: null,
@@ -205,7 +205,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "LayoutDashboard",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat ringkasan kepatuhan kuota nasional & armada",
+      view: "Melihat halaman utama pengawas berisi ringkasan kepatuhan kuota nasional dan seluruh armada",
       create: null,
       edit: null,
       delete: null,
@@ -218,9 +218,9 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "FileCheck",
     isRbacManaged: false,
     capabilities: {
-      view: "Mengaudit penggunaan kuota kapal & riwayat pendaratan",
-      create: "Menetapkan kuota tahunan awal kapal",
-      edit: "Menyesuaikan kuota manual kapal",
+      view: "Memeriksa pemakaian kuota seluruh kapal dan riwayat pendaratan ikan",
+      create: "Menetapkan batas kuota tahunan awal untuk kapal",
+      edit: "Menyesuaikan kuota kapal secara manual saat audit",
       delete: null,
     },
   },
@@ -231,7 +231,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Brain",
     isRbacManaged: false,
     capabilities: {
-      view: "Menjalankan proyeksi & simulasi batas kuota AI per kapal",
+      view: "Melihat perkiraan dan simulasi batas kuota penangkapan per kapal",
       create: null,
       edit: null,
       delete: null,
@@ -244,7 +244,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Link2",
     isRbacManaged: false,
     capabilities: {
-      view: "Memverifikasi catatan transaksi & blok ledger blockchain",
+      view: "Memeriksa keaslian catatan transaksi tangkapan dan riwayat pencatatan digital",
       create: null,
       edit: null,
       delete: null,
@@ -257,7 +257,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "LayoutDashboard",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat ringkasan armada, kuota, dan tangkapan milik sendiri",
+      view: "Melihat halaman utama pemilik kapal berisi ringkasan armada, sisa kuota, dan tangkapan milik sendiri",
       create: null,
       edit: null,
       delete: null,
@@ -270,10 +270,10 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Ship",
     isRbacManaged: false,
     capabilities: {
-      view: "Daftar kapal, spesifikasi & sisa kuota milik sendiri",
+      view: "Melihat daftar kapal, rincian kapal, dan sisa kuota milik sendiri",
       create: "Mendaftarkan kapal baru milik sendiri",
-      edit: "Memperbarui data kapal & menugaskan nahkoda",
-      delete: "Menghapus kapal dari armada sendiri",
+      edit: "Memperbarui data kapal dan menugaskan nahkoda di kapal milik sendiri",
+      delete: "Menghapus kapal dari daftar armada milik sendiri",
     },
   },
   {
@@ -283,10 +283,10 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Anchor",
     isRbacManaged: false,
     capabilities: {
-      view: "Daftar & penugasan nahkoda khusus di kapal milik sendiri",
-      create: "Menambahkan akun/profil nahkoda armada sendiri",
-      edit: "Memperbarui data & lisensi nahkoda armada",
-      delete: "Menghapus nahkoda armada",
+      view: "Melihat daftar dan penugasan nahkoda khusus pada kapal milik sendiri",
+      create: "Menambahkan akun atau profil nahkoda untuk kapal milik sendiri",
+      edit: "Memperbarui data dan surat izin nahkoda armada sendiri",
+      delete: "Menghapus nahkoda dari daftar armada sendiri",
     },
   },
   {
@@ -296,7 +296,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "ClipboardList",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat log laporan tangkapan & tagihan PNBP armada sendiri",
+      view: "Melihat riwayat hasil tangkapan dan tagihan PNBP untuk kapal milik sendiri",
       create: null,
       edit: null,
       delete: null,
@@ -309,7 +309,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "LayoutDashboard",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat status kuota kapal tugas & aktivitas melaut",
+      view: "Melihat halaman utama nahkoda berisi sisa kuota kapal yang dipimpin dan aktivitas melaut",
       create: null,
       edit: null,
       delete: null,
@@ -322,7 +322,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "ClipboardList",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat riwayat laporan tangkapan kapal yang dipimpin",
+      view: "Melihat riwayat laporan hasil tangkapan dari kapal yang dipimpin",
       create: null,
       edit: null,
       delete: null,
@@ -335,7 +335,7 @@ export const FIXED_ROLE_ROUTES: readonly RegisteredMenuRoute[] = [
     icon: "Ship",
     isRbacManaged: false,
     capabilities: {
-      view: "Melihat spesifikasi teknis, kuota, & status kapal tugas",
+      view: "Melihat data teknis, sisa kuota, dan status kapal yang sedang dipimpin",
       create: null,
       edit: null,
       delete: null,
@@ -348,7 +348,7 @@ export const REGISTERED_MENU_ROUTES: readonly RegisteredMenuRoute[] = [
     mod.routes.map((routeUrl) => ({
       url: routeUrl,
       label: `${mod.label} (${routeUrl.startsWith("/staff") ? "Staf" : routeUrl.startsWith("/regulator") ? "Regulator" : "Admin"})`,
-      category: "Modul RBAC" as const,
+      category: "Fitur Operasional" as const,
       icon: mod.icon,
       isRbacManaged: true,
     })),

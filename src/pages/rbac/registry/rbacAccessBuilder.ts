@@ -27,15 +27,15 @@ const CANONICAL_ROLE_DEFAULT_DESCRIPTIONS: Record<
   string
 > = {
   superadmin:
-    "Administrator utama dengan hak akses penuh atas seluruh portal tata kelola & modul operasional.",
+    "Pengelola utama sistem yang otomatis memiliki akses penuh ke seluruh halaman dan pengaturan.",
   admin:
-    "Staf operasional lapangan & dermaga untuk penimbangan IoT, verifikasi armada, dan laporan tangkapan.",
+    "Petugas lapangan dan dermaga yang mencatat hasil timbangan, memeriksa data kapal, serta mengelola laporan tangkapan.",
   regulator:
-    "Pengawas resmi KKP untuk audit kepatuhan kuota kapal, prediksi AI, dan verifikasi blockchain.",
+    "Pengawas resmi KKP yang memeriksa kepatuhan kuota kapal, melihat perkiraan kuota, dan memeriksa keaslian data tangkapan.",
   owner:
-    "Pemilik kapal untuk mengelola armada, penugasan nahkoda, dan memantau laporan tangkapan miliknya.",
+    "Pemilik kapal yang mengelola daftar kapal miliknya, menugaskan nahkoda, dan memantau hasil tangkapan serta tagihan PNBP.",
   captain:
-    "Nahkoda kapal penangkap ikan untuk memantau kuota & status kapal serta melihat riwayat tangkapan.",
+    "Nahkoda yang memantau sisa kuota dan kondisi kapal yang dipimpinnya serta melihat riwayat tangkapan.",
 };
 
 const CANONICAL_ROLE_SORT_ORDER: Record<CanonicalRoleKey, number> = {
@@ -76,29 +76,126 @@ const PORTAL_PROFILE_BY_ROLE: Record<
   superadmin: {
     url: "/admin/profile",
     label: "Akun Saya (Profil Admin)",
-    scopeLabel: "Portal Admin",
+    scopeLabel: "Halaman Super Admin",
   },
   admin: {
     url: "/staff/profile",
     label: "Akun Saya (Profil Staf)",
-    scopeLabel: "Portal Staf",
+    scopeLabel: "Halaman Staf Lapangan",
   },
   regulator: {
     url: "/regulator/profile",
     label: "Akun Saya (Profil Regulator)",
-    scopeLabel: "Portal Regulator",
+    scopeLabel: "Halaman Regulator",
   },
   owner: {
     url: "/owner/profile",
     label: "Akun Saya (Profil Pemilik)",
-    scopeLabel: "Portal Pemilik",
+    scopeLabel: "Halaman Pemilik Kapal",
   },
   captain: {
     url: "/captain/profile",
     label: "Akun Saya (Profil Nahkoda)",
-    scopeLabel: "Portal Nahkoda",
+    scopeLabel: "Halaman Nahkoda",
   },
 };
+
+const CANONICAL_MENU_NAME_FALLBACK = new Map<
+  string,
+  { url: string; moduleKey: RbacModuleKey | null }
+>();
+for (const route of FIXED_ROLE_ROUTES) {
+  CANONICAL_MENU_NAME_FALLBACK.set(route.label.trim().toLowerCase(), {
+    url: route.url,
+    moduleKey: null,
+  });
+}
+CANONICAL_MENU_NAME_FALLBACK.set("dashboard staf", {
+  url: "/staff",
+  moduleKey: null,
+});
+for (const mod of RBAC_MODULES) {
+  CANONICAL_MENU_NAME_FALLBACK.set(mod.label.trim().toLowerCase(), {
+    url: mod.routes[0],
+    moduleKey: mod.key,
+  });
+}
+for (const prof of Object.values(PORTAL_PROFILE_BY_ROLE)) {
+  CANONICAL_MENU_NAME_FALLBACK.set(prof.label.trim().toLowerCase(), {
+    url: prof.url,
+    moduleKey: null,
+  });
+}
+
+const SUPERADMIN_EXCLUSIVE_PATHS = new Set<string>([
+  "/admin/users",
+  "/admin/roles",
+  "/admin/quota",
+  "/admin/blockchain",
+  "/admin/iot-devices",
+]);
+
+function isSuperadminExclusiveUrl(cleanUrl: string): boolean {
+  if (!cleanUrl) return false;
+  for (const restricted of SUPERADMIN_EXCLUSIVE_PATHS) {
+    if (cleanUrl === restricted || cleanUrl.startsWith(`${restricted}/`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function isMenuAllowedForRole(
+  canonicalRole: CanonicalRoleKey | string,
+  url?: string | null,
+  moduleKey?: RbacModuleKey | null,
+): boolean {
+  const rawRole = String(canonicalRole ?? "").trim();
+  if (!rawRole) {
+    return false;
+  }
+
+  const roleKey = normalizeCanonicalRoleKey(rawRole);
+  if (roleKey === "superadmin") {
+    return true;
+  }
+
+  const cleanUrl = url ? normalizeMenuPath(url).toLowerCase() : "";
+  const resolvedModule =
+    moduleKey ??
+    (cleanUrl && cleanUrl !== "/" ? resolveRbacModuleKey(cleanUrl) : null);
+
+  if (!cleanUrl || cleanUrl === "/") {
+    if (roleKey === "regulator" && resolvedModule === "scales") {
+      return true;
+    }
+    if ((roleKey === "admin" || roleKey === "custom") && resolvedModule !== null) {
+      return true;
+    }
+    return false;
+  }
+
+  if (roleKey === "owner") {
+    return cleanUrl === "/owner" || cleanUrl.startsWith("/owner/");
+  }
+
+  if (roleKey === "captain") {
+    return cleanUrl === "/captain" || cleanUrl.startsWith("/captain/");
+  }
+
+  if (roleKey === "regulator") {
+    return (
+      cleanUrl === "/regulator" ||
+      cleanUrl.startsWith("/regulator/") ||
+      resolvedModule === "scales"
+    );
+  }
+
+  if (isSuperadminExclusiveUrl(cleanUrl)) {
+    return false;
+  }
+  return true;
+}
 
 function createPortalAccessEntries(
   canonicalRole: Exclude<CanonicalRoleKey, "custom">,
@@ -122,7 +219,7 @@ function createPortalAccessEntries(
       menuName: route.label,
       moduleKey: null,
       routeUrl: route.url,
-      scopeLabel: `Portal ${route.category}`,
+      scopeLabel: `Halaman ${route.category}`,
       source,
       canView: Boolean(caps.view),
       canCreate: caps.create !== null,
@@ -221,7 +318,7 @@ export function buildEffectiveRoleAccessProfiles<
         r.description?.trim() ||
         (canonical !== "custom"
           ? CANONICAL_ROLE_DEFAULT_DESCRIPTIONS[canonical]
-          : `Peran kustom "${r.name}" dengan hak akses sesuai aturan RBAC.`),
+          : `Peran tambahan "${r.name}" dengan daftar halaman sesuai pengaturan Super Admin.`),
       isSystemBuiltIn: canonical !== "custom",
     });
   }
@@ -252,7 +349,7 @@ export function buildEffectiveRoleAccessProfiles<
         roleId: null,
         roleName: rm.role.trim(),
         canonical: rmCanonical,
-        description: `Peran "${rm.role}" dengan aturan RBAC tersimpan.`,
+        description: `Peran "${rm.role}" dengan daftar akses yang sudah tersimpan.`,
         isSystemBuiltIn: rmCanonical !== "custom",
       });
     }
@@ -267,38 +364,55 @@ export function buildEffectiveRoleAccessProfiles<
   });
 
   return descriptors.map((desc) => {
-    const matchingRoleMenus = roleMenus.filter((rm) =>
+    const rawMatchingRoleMenus = roleMenus.filter((rm) =>
       doesRoleNameMatch(rm.role, desc.roleName),
     );
 
-    const explicitEntries: EffectiveRoleAccessEntry[] = matchingRoleMenus.map(
-      (rm) => {
-        const matchedMenu = normalizedMenuLookup.get(
-          (rm.menu || "").trim().toLowerCase(),
-        );
+    const allowedRoleMenuItems = rawMatchingRoleMenus
+      .map((rm) => {
+        const rmMenuLower = (rm.menu || "").trim().toLowerCase();
+        const matchedMenu = normalizedMenuLookup.get(rmMenuLower);
+        const fallbackMeta = !matchedMenu
+          ? CANONICAL_MENU_NAME_FALLBACK.get(rmMenuLower)
+          : undefined;
+        const resolvedUrl = matchedMenu?.url ?? fallbackMeta?.url ?? null;
+        const resolvedModuleKey =
+          (resolvedUrl ? resolveRbacModuleKey(resolvedUrl) : null) ??
+          fallbackMeta?.moduleKey ??
+          null;
+        return { rm, matchedMenu, resolvedUrl, resolvedModuleKey };
+      })
+      .filter(({ resolvedUrl, resolvedModuleKey }) =>
+        isMenuAllowedForRole(desc.canonical, resolvedUrl, resolvedModuleKey),
+      );
+
+    const explicitEntries: EffectiveRoleAccessEntry[] = allowedRoleMenuItems.map(
+      ({ rm, matchedMenu, resolvedUrl, resolvedModuleKey }) => {
         const capSummary = matchedMenu
           ? describeMenuCapabilities(matchedMenu)
-          : {
-              moduleKey: null,
-              moduleLabel: rm.menu,
-              scopeLabel: "Aturan RBAC",
-              capabilities: DEFAULT_CAPABILITIES,
-            };
+          : resolvedUrl
+            ? describeMenuCapabilities({ name: rm.menu, url: resolvedUrl })
+            : {
+                moduleKey: resolvedModuleKey,
+                moduleLabel: rm.menu,
+                scopeLabel: "Pengaturan Akses",
+                capabilities: DEFAULT_CAPABILITIES,
+              };
         const modKey = capSummary.moduleKey;
         const portalRoute =
           modKey && desc.canonical === "regulator"
             ? `/regulator/${modKey}`
             : modKey && desc.canonical === "admin"
               ? `/staff/${modKey}`
-              : matchedMenu?.url || null;
+              : resolvedUrl;
 
         let note: string | undefined;
         if (!rm.can_view) {
           note =
-            "Izin Melihat dimatikan — menu disembunyikan dari sidebar & halaman diblokir.";
+            "Menu ini sedang dinonaktifkan sehingga tidak tampil dan tidak bisa dibuka oleh pengguna.";
         } else if (desc.canonical === "superadmin") {
           note =
-            "Tercatat di RBAC (Super Admin tetap memiliki akses penuh bawaan).";
+            "Tercatat di pengaturan (Super Admin tetap memiliki akses penuh secara otomatis).";
         }
 
         return {
@@ -357,7 +471,7 @@ export function buildEffectiveRoleAccessProfiles<
         menuName: mod.label,
         moduleKey: mod.key,
         routeUrl: `/admin/${mod.key}`,
-        scopeLabel: `Modul ${mod.key}`,
+        scopeLabel: mod.label,
         source: "superadmin_all" as const,
         canView: true,
         canCreate: mod.capabilities.create !== null,
@@ -375,9 +489,9 @@ export function buildEffectiveRoleAccessProfiles<
         isSystemBuiltIn: desc.isSystemBuiltIn,
         explicitRuleCount: explicitEntries.length,
         usesFallbackDefaults: false,
-        summaryModeLabel: "Kendali Penuh Sistem",
+        summaryModeLabel: "Akses Penuh Otomatis",
         summaryHint:
-          "Super Admin memiliki akses penuh otomatis oleh sistem ke seluruh halaman tata kelola (/admin) & modul operasional RBAC tanpa perlu penetapan manual.",
+          "Super Admin otomatis bisa membuka dan mengelola seluruh halaman sistem tanpa perlu diatur satu per satu.",
         entries: [
           ...explicitEntries,
           ...adminPortalEntries,
@@ -386,15 +500,14 @@ export function buildEffectiveRoleAccessProfiles<
       };
     }
 
+    const roleLabel = getCanonicalRoleLabel(desc.canonical, desc.roleName);
     const summaryModeLabel =
-      explicitEntries.length > 0
-        ? "Diatur Super Admin (RBAC)"
-        : "Belum Diatur (0 Menu)";
+      explicitEntries.length > 0 ? "Diatur oleh Super Admin" : "Belum Ada Akses";
 
     const summaryHint =
       explicitEntries.length > 0
-        ? `Peran ${getCanonicalRoleLabel(desc.canonical, desc.roleName)} hanya dapat mengakses menu yang ditetapkan pada daftar di bawah ini.`
-        : `Peran ${getCanonicalRoleLabel(desc.canonical, desc.roleName)} belum diberi menu apa pun oleh Super Admin (kosong). Tetapkan menu agar pengguna peran ini bisa mengakses fitur.`;
+        ? `Pengguna dengan peran ${roleLabel} hanya dapat membuka halaman yang diaktifkan pada daftar di bawah ini.`
+        : `Peran ${roleLabel} belum memiliki halaman yang dibuka. Klik "Kelola di Hak Akses Menu" untuk memilih akses.`;
 
     return {
       roleId: desc.roleId,
@@ -466,8 +579,13 @@ export function buildInitialRoleMenuDraft<
   menus: readonly TMenu[];
   roleMenus: readonly TRoleMenu[];
 }): RoleMenuDraftItem[] {
+  if (!roleName || !roleName.trim()) {
+    return [];
+  }
   const canonical = normalizeCanonicalRoleKey(roleName);
-  const dedupedOptions = deduplicateMenusForSelector(menus);
+  const dedupedOptions = deduplicateMenusForSelector(menus).filter((opt) =>
+    isMenuAllowedForRole(roleName, opt.menu.url, opt.moduleKey),
+  );
   const roleMatches = roleMenus.filter((rm) => doesRoleNameMatch(rm.role, roleName));
 
   const menuNameLookup = new Map<string, TMenu>();
