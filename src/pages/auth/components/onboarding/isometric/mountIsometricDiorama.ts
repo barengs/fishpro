@@ -87,7 +87,7 @@ export function mountIsometricDiorama(
   const isSoftwareWebGL = /swiftshader|llvmpipe|software/i.test(gpuRenderer);
 
   renderer.setPixelRatio(
-    isSoftwareWebGL ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2),
+    isSoftwareWebGL ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 2),
   );
   renderer.setSize(initW, initH, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -107,11 +107,14 @@ export function mountIsometricDiorama(
   scene.fog = fog;
   scene.background = fog.color.clone();
 
-  // Load maritime HDRI immediately for full PBR reflections across ship, harbor, and lighthouse
+  // Load maritime HDRI immediately on desktop; defer slightly on mobile so critical frames stay responsive
+  let disposed = false;
   const pmremGenerator = !isSoftwareWebGL ? new THREE.PMREMGenerator(renderer) : null;
-  if (pmremGenerator) pmremGenerator.compileEquirectangularShader();
   let envRT: THREE.WebGLRenderTarget | null = null;
-  if (pmremGenerator) {
+  let hdrTimer = 0;
+  const startHdriLoad = () => {
+    if (!pmremGenerator || disposed) return;
+    pmremGenerator.compileEquirectangularShader();
     new HDRLoader()
       .loadAsync("/textures/ocean_day_sky.hdr")
       .then((hdrTex) => {
@@ -127,6 +130,13 @@ export function mountIsometricDiorama(
       .catch(() => {
         // Fallback gracefully to directional/hemisphere lighting
       });
+  };
+  if (pmremGenerator) {
+    if (isMobile) {
+      hdrTimer = window.setTimeout(startHdriLoad, 450);
+    } else {
+      startHdriLoad();
+    }
   }
 
   const initAspect = initW / initH;
@@ -176,7 +186,7 @@ export function mountIsometricDiorama(
 
   const sunLight = new THREE.DirectionalLight(DAY_SUN_COL, 2.55);
   sunLight.castShadow = !isSoftwareWebGL;
-  const shadowSize = isMobile ? 1024 : 2048;
+  const shadowSize = isMobile ? 512 : 2048;
   sunLight.shadow.mapSize.set(shadowSize, shadowSize);
   sunLight.shadow.camera.near = 2;
   sunLight.shadow.camera.far = 75;
@@ -476,7 +486,6 @@ export function mountIsometricDiorama(
   snapLightAndOcean(0);
 
   let rafId = 0;
-  let disposed = false;
   const startTime = performance.now();
 
   const renderFrame = (now: number) => {
@@ -764,7 +773,7 @@ export function mountIsometricDiorama(
       if (disposed || width <= 0 || height <= 0) return;
       const mobile = window.innerWidth <= 920;
       const aspect = width / height;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 2));
       renderer.setSize(width, height, false);
       camera.fov = resolveFov(aspect);
       camera.aspect = aspect;
@@ -772,6 +781,7 @@ export function mountIsometricDiorama(
     },
     dispose() {
       disposed = true;
+      if (hdrTimer) window.clearTimeout(hdrTimer);
       if (bootRafId) window.cancelAnimationFrame(bootRafId);
       if (rafId) window.cancelAnimationFrame(rafId);
       document.removeEventListener("visibilitychange", onVisibilityChange);

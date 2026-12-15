@@ -89,8 +89,37 @@ export function HeroOceanArt() {
         });
     };
 
-    // Load full high-quality 3D WebGL scene immediately across desktop and mobile
-    loadDiorama();
+    let rafSchedule = 0;
+    let timerSchedule = 0;
+    let idleSchedule = 0;
+
+    const triggerDeferredMobile = () => {
+      window.removeEventListener("pointerdown", triggerDeferredMobile);
+      window.removeEventListener("touchstart", triggerDeferredMobile);
+      window.removeEventListener("scroll", triggerDeferredMobile);
+      loadDiorama();
+    };
+
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth <= 920;
+    if (!isMobileViewport) {
+      // Desktop loads full 3D WebGL scene immediately
+      loadDiorama();
+    } else {
+      // Mobile yields until hero text paints (or user interacts) so LCP & main-thread TBT stay fast
+      window.addEventListener("pointerdown", triggerDeferredMobile, { once: true, passive: true });
+      window.addEventListener("touchstart", triggerDeferredMobile, { once: true, passive: true });
+      window.addEventListener("scroll", triggerDeferredMobile, { once: true, passive: true });
+      rafSchedule = window.requestAnimationFrame(() => {
+        const idleWin = window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        };
+        if (typeof idleWin.requestIdleCallback === "function") {
+          idleSchedule = idleWin.requestIdleCallback(() => loadDiorama(), { timeout: 650 });
+        } else {
+          timerSchedule = window.setTimeout(() => loadDiorama(), 220);
+        }
+      });
+    }
 
     const onHmr = (ev: Event) => {
       const mountFn = (ev as CustomEvent).detail;
@@ -109,7 +138,13 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
+      if (rafSchedule) window.cancelAnimationFrame(rafSchedule);
+      if (timerSchedule) window.clearTimeout(timerSchedule);
+      if (idleSchedule && "cancelIdleCallback" in window) window.cancelIdleCallback(idleSchedule);
       if (revealRaf) window.cancelAnimationFrame(revealRaf);
+      window.removeEventListener("pointerdown", triggerDeferredMobile);
+      window.removeEventListener("touchstart", triggerDeferredMobile);
+      window.removeEventListener("scroll", triggerDeferredMobile);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {
         window.removeEventListener("fishpro:diorama-hmr", onHmr);
