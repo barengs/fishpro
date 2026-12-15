@@ -214,6 +214,7 @@ export function mountIsometricDiorama(
     scene.add(portHarbor.group);
     applyRealisticPbrStyle([portHarbor.group], reg);
     applyDioramaTheme(reg, currentNight >= 0.5);
+    portHarbor.setNightAmount(currentNight);
     return portHarbor;
   };
 
@@ -436,6 +437,7 @@ export function mountIsometricDiorama(
     oceanFx.setNightAmount(nightAmt);
     heroShip?.setNightAmount(nightAmt);
     registrationDesk?.setNightAmount(nightAmt);
+    portHarbor?.setNightAmount(nightAmt);
     lighthouse?.setNightAmount(nightAmt);
 
     // Subtle twilight toning for Sections 3 & 4 without hiding the lighthouse
@@ -615,6 +617,14 @@ export function mountIsometricDiorama(
           heroEnvironment.moonDirection,
         );
         registrationDesk?.setLightingDirections(
+          heroEnvironment.sunDirection,
+          heroEnvironment.moonDirection,
+        );
+        portHarbor?.setLightingDirections(
+          heroEnvironment.sunDirection,
+          heroEnvironment.moonDirection,
+        );
+        lighthouse?.setLightingDirections(
           heroEnvironment.sunDirection,
           heroEnvironment.moonDirection,
         );

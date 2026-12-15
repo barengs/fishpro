@@ -12,10 +12,11 @@ import {
   createPortTarmacMaps,
   createTimberPlankMaps,
 } from "./portPbrTextures";
+import { buildCargoFreighterVessel } from "./portHarborVessels";
 import {
-  buildCargoFreighterVessel,
-  buildTugboatVessel,
-} from "./portHarborVessels";
+  buildNusantaraTraditionalBoat,
+  type NusantaraBoatHandle,
+} from "./nusantaraBoatBuilder";
 
 export const HARBOR_HUB_ORIGIN = new THREE.Vector3(58, 0, -48);
 export const QUAY_TOP_Y = 1.16;
@@ -38,7 +39,7 @@ export interface PortHarborStructuresResult {
   setIotWeight: (weightKg: number, locked: boolean) => void;
   weighedFishCrate: THREE.Group;
   vessel1: THREE.Group;
-  vessel2: THREE.Group;
+  vessel2: NusantaraBoatHandle;
   materials: PortHarborMaterials;
 }
 
@@ -620,16 +621,18 @@ export function buildPortHarborStructures(
   bigCable.position.set(0, 4.5, -5.2);
   bigCraneGroup.add(bigCable);
 
-  // 7. Moored Freighter (North Quay) & Harbor Tugboat (South-East Quay)
+  // 7. Moored Freighter (North Quay) & Traditional Nusantara Fishing Vessel (South Quay)
   const vessel1 = buildCargoFreighterVessel(reg, whiteMat, windowMat, pylonMat);
   vessel1.position.set(1.8, 0, -14.2);
   vessel1.rotation.y = Math.PI / 2;
   root.add(vessel1);
 
-  const vessel2 = buildTugboatVessel(reg, whiteMat, windowMat, marineSteelMat);
-  vessel2.position.set(1.2, 0, 5.45);
-  vessel2.rotation.y = Math.PI / 2;
-  root.add(vessel2);
+  const vessel2 = buildNusantaraTraditionalBoat(reg, {
+    position: [1.2, 0, 5.45],
+    headingRad: Math.PI,
+    scale: 0.78,
+  });
+  root.add(vessel2.group);
 
   // 8. Tapered Galvanized Harbor High-Mast Lamp Standards
   const poleGeo = new THREE.CylinderGeometry(0.05, 0.09, 4.65, 8);

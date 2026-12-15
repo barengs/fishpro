@@ -15,11 +15,12 @@ import {
   createLighthouseMasonryMaps,
   createTimberPlankMaps,
 } from "./portPbrTextures";
-import { buildSculptedBoatHull } from "./portHarborVessels";
+import { buildNusantaraTraditionalBoat } from "./nusantaraBoatBuilder";
 
 export interface LighthouseDioramaHandle {
   group: THREE.Group;
   setNightAmount: (nightAmt: number) => void;
+  setLightingDirections: (sunDir: THREE.Vector3, moonDir: THREE.Vector3) => void;
   update: (elapsed: number) => void;
 }
 
@@ -432,65 +433,34 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
     root.add(fender);
   });
 
-  const boatPos = new THREE.Vector3(-8.15, 0, 0.85);
-  const keeperBoat = new THREE.Group();
-  keeperBoat.position.copy(boatPos);
-  root.add(keeperBoat);
-
-  const boatHullMat = new THREE.MeshStandardMaterial({
-    color: "#1e3247",
-    roughness: 0.68,
-    metalness: 0.22,
-    side: THREE.DoubleSide,
+  const boatPos = new THREE.Vector3(-8.35, 0, 0.85);
+  const keeperBoat = buildNusantaraTraditionalBoat(reg, {
+    position: [boatPos.x, 0, boatPos.z],
+    headingRad: Math.PI * 0.5,
+    scale: 0.54,
   });
-  const boatBootMat = new THREE.MeshStandardMaterial({
-    color: "#8c2c23",
-    roughness: 0.78,
-    side: THREE.DoubleSide,
-  });
-  const boatDeckMat = new THREE.MeshStandardMaterial({
-    color: "#3d4854",
-    roughness: 0.88,
-    side: THREE.DoubleSide,
-  });
-  reg.disposables.materials.push(boatHullMat, boatBootMat, boatDeckMat);
-
-  buildSculptedBoatHull(reg, keeperBoat, 4.6, 1.05, boatBootMat, boatHullMat, boatDeckMat, 0.3);
-
-  const boatCabGeo = new THREE.BoxGeometry(1.12, 0.82, 1.25);
-  const boatCab = new THREE.Mesh(boatCabGeo, cottageWallMat);
-  boatCab.position.set(0, 1.02, 0.35);
-  boatCab.castShadow = true;
-  keeperBoat.add(boatCab);
-
-  const boatWinGeo = new THREE.BoxGeometry(1.16, 0.26, 1.29);
-  const boatWin = new THREE.Mesh(boatWinGeo, windowMat);
-  boatWin.position.set(0, 1.12, 0.35);
-  keeperBoat.add(boatWin);
-
-  const boatMastGeo = new THREE.CylinderGeometry(0.03, 0.045, 0.72, 8);
-  const boatMast = new THREE.Mesh(boatMastGeo, galvMat);
-  boatMast.position.set(0, 1.72, 0.35);
-  keeperBoat.add(boatMast);
+  root.add(keeperBoat.group);
 
   const ropeGeo = new THREE.CylinderGeometry(0.022, 0.022, 1, 6);
   const ropeA = new THREE.Mesh(ropeGeo, castIronMat);
   const ropeB = new THREE.Mesh(ropeGeo, castIronMat);
   root.add(ropeA, ropeB);
 
-  const cleatLocalA = new THREE.Vector3(0.76, 0.7, -0.58);
-  const cleatLocalB = new THREE.Vector3(0.76, 0.7, 0.58);
+  const cleatLocalA = new THREE.Vector3(0.88, 0.68, -1.05);
+  const cleatLocalB = new THREE.Vector3(0.88, 0.68, 1.05);
   const upAxis = new THREE.Vector3(0, 1, 0);
   const tmpCleatWorld = new THREE.Vector3();
   const tmpRopeDir = new THREE.Vector3();
   const syncMooringRope = (ropeMesh: THREE.Mesh, from: THREE.Vector3, cleatLocal: THREE.Vector3) => {
-    const rz = keeperBoat.rotation.z;
+    const boatInner = keeperBoat.group.children[0];
+    const rz = boatInner ? boatInner.rotation.z : 0;
+    const by = boatInner ? boatInner.position.y : 0;
     const cosZ = Math.cos(rz);
     const sinZ = Math.sin(rz);
     tmpCleatWorld.set(
-      keeperBoat.position.x + cleatLocal.x * cosZ - cleatLocal.y * sinZ,
-      keeperBoat.position.y + cleatLocal.x * sinZ + cleatLocal.y * cosZ,
-      keeperBoat.position.z + cleatLocal.z,
+      boatPos.x + cleatLocal.x * cosZ - cleatLocal.y * sinZ,
+      by + cleatLocal.x * sinZ + cleatLocal.y * cosZ,
+      boatPos.z + cleatLocal.z,
     );
     tmpRopeDir.subVectors(tmpCleatWorld, from);
     const dist = tmpRopeDir.length();
@@ -567,9 +537,6 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
     pierPilingGeo,
     pierBollardGeo,
     pierFenderGeo,
-    boatCabGeo,
-    boatWinGeo,
-    boatMastGeo,
     ropeGeo,
     shrubGeo,
     quoteGeo,
@@ -601,16 +568,19 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
       beamPivot.visible = beamStrength > 0.01;
       beamMat.opacity = beamStrength * 0.36;
       lanternGlassMat.emissiveIntensity = beamStrength * 1.35;
+      keeperBoat.setNightAmount(nightAmt);
+    },
+    setLightingDirections(sunDir: THREE.Vector3, moonDir: THREE.Vector3) {
+      keeperBoat.setLightingDirections(sunDir, moonDir);
     },
     update(elapsed: number) {
       beamPivot.rotation.y = elapsed * 0.52;
-      keeperBoat.position.y =
-        sampleOceanWaveHeight(
-          LIGHTHOUSE_HUB_ORIGIN.x + boatPos.x,
-          LIGHTHOUSE_HUB_ORIGIN.z + boatPos.z,
-          elapsed,
-        ) * 0.65;
-      keeperBoat.rotation.z = Math.sin(elapsed * 1.1) * 0.025;
+      keeperBoat.update(
+        elapsed,
+        LIGHTHOUSE_HUB_ORIGIN.x + boatPos.x,
+        LIGHTHOUSE_HUB_ORIGIN.z + boatPos.z,
+        Math.PI * 0.5,
+      );
       syncMooringRope(ropeA, bollardPosA, cleatLocalA);
       syncMooringRope(ropeB, bollardPosB, cleatLocalB);
       quoteMesh.position.y =

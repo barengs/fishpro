@@ -6,7 +6,7 @@ import {
   buildCrewFigure,
   type ThemeReactiveMaterials,
 } from "./isometricHelpers";
-import { buildHeroShipDiorama } from "./buildHeroShipDiorama";
+import { buildNusantaraTraditionalBoat } from "./nusantaraBoatBuilder";
 import {
   createCoastalConcreteMaps,
   createCorrugatedCladdingMaps,
@@ -312,11 +312,11 @@ export function buildRegistrationDeskDiorama(
   folder2.position.set(0, 0.58, 0.3);
   applicant2.add(folder2);
 
-  // 5. Full-Detail Realistic 3D Indonesian Sister Vessel Moored alongside Quay Berth
-  const sisterVessel = buildHeroShipDiorama(reg, {
+  // 5. Authentic Nusantara Traditional Fishing Boat Moored beside Quay Berth
+  const sisterVessel = buildNusantaraTraditionalBoat(reg, {
     position: [0.35, 0, 5.95],
-    headingRad: 0.03,
-    scale: 0.84,
+    headingRad: Math.PI - 0.08,
+    scale: 0.88,
   });
   root.add(sisterVessel.group);
 
@@ -418,7 +418,7 @@ export function buildRegistrationDeskDiorama(
         elapsed,
         REGISTER_HUB_ORIGIN.x + 0.35,
         REGISTER_HUB_ORIGIN.z + 5.95,
-        0.03,
+        Math.PI - 0.08,
       );
 
       officer.rotation.z = Math.sin(elapsed * 1.6) * 0.05;

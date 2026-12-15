@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { ThemeReactiveMaterials } from "./isometricHelpers";
 
-type SurfaceMaterialDef = readonly [number, number, number, number?];
+export type SurfaceMaterialDef = readonly [number, number, number, number?];
 
 const TAU = Math.PI * 2;
 const RUB_DARK: SurfaceMaterialDef = [0x131820, 0.54, 0.13];
