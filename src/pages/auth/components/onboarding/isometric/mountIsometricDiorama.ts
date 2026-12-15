@@ -244,27 +244,27 @@ export function mountIsometricDiorama(
   let lastRouteVisibility = 0;
 
   // Pre-allocated scratch vectors & colors to avoid per-frame GC allocations
-  const scratchAuthMasukPos = new THREE.Vector3(-14.5, 22.8, 20.8);
-  const scratchAuthMasukLook = new THREE.Vector3(0.4, 0.4, -2.1);
+  const scratchAuthMasukPos = new THREE.Vector3(-8.2, 4.8, 17.5);
+  const scratchAuthMasukLook = new THREE.Vector3(0.4, 2.8, 0.2);
   const scratchAuthDaftarPos = new THREE.Vector3(
-    REGISTER_HUB_ORIGIN.x - 16.5,
-    26.2,
-    REGISTER_HUB_ORIGIN.z + 22.8,
+    REGISTER_HUB_ORIGIN.x - 10.6,
+    5.4,
+    REGISTER_HUB_ORIGIN.z + 15.8,
   );
   const scratchAuthDaftarLook = new THREE.Vector3(
-    REGISTER_HUB_ORIGIN.x - 0.5,
-    0.9,
-    REGISTER_HUB_ORIGIN.z - 2.0,
+    REGISTER_HUB_ORIGIN.x + 0.4,
+    2.6,
+    REGISTER_HUB_ORIGIN.z + 0.8,
   );
   const scratchAuthLupaPos = new THREE.Vector3(
-    LIGHTHOUSE_HUB_ORIGIN.x - 16.2,
-    25.2,
-    LIGHTHOUSE_HUB_ORIGIN.z + 22.8,
+    LIGHTHOUSE_HUB_ORIGIN.x - 13.5,
+    6.8,
+    LIGHTHOUSE_HUB_ORIGIN.z + 19.5,
   );
   const scratchAuthLupaLook = new THREE.Vector3(
-    LIGHTHOUSE_HUB_ORIGIN.x + 0.4,
-    2.4,
-    LIGHTHOUSE_HUB_ORIGIN.z - 1.8,
+    LIGHTHOUSE_HUB_ORIGIN.x + 0.2,
+    4.2,
+    LIGHTHOUSE_HUB_ORIGIN.z - 0.4,
   );
 
   const scratchHeroPos = new THREE.Vector3();
@@ -415,7 +415,7 @@ export function mountIsometricDiorama(
             0.0018,
             currentLighthouseWeight * (1 - currentFaqWeight),
           )
-        : 0.0055;
+        : 0.0022;
     (scene.background as THREE.Color).copy(scratchSkyCol);
 
     renderer.toneMappingExposure = THREE.MathUtils.lerp(1.04, 1.15, nightAmt);
@@ -435,6 +435,7 @@ export function mountIsometricDiorama(
 
     oceanFx.setNightAmount(nightAmt);
     heroShip?.setNightAmount(nightAmt);
+    registrationDesk?.setNightAmount(nightAmt);
     lighthouse?.setNightAmount(nightAmt);
 
     // Subtle twilight toning for Sections 3 & 4 without hiding the lighthouse
@@ -603,13 +604,17 @@ export function mountIsometricDiorama(
         heroEnvironment.update(
           elapsed,
           currentNight,
-          Math.max(0, 1 - currentHarborWeight * 0.9),
+          cameraMode === "onboarding" ? Math.max(0, 1 - currentHarborWeight * 0.9) : 1.0,
         );
         oceanFx.setLightingDirections(
           heroEnvironment.sunDirection,
           heroEnvironment.moonDirection,
         );
         heroShip?.setLightingDirections(
+          heroEnvironment.sunDirection,
+          heroEnvironment.moonDirection,
+        );
+        registrationDesk?.setLightingDirections(
           heroEnvironment.sunDirection,
           heroEnvironment.moonDirection,
         );
@@ -690,11 +695,11 @@ export function mountIsometricDiorama(
   // Yield across rAF micro-stages so scene construction never creates a >50ms long task
   bootRafId = window.requestAnimationFrame(() => {
     if (disposed) return;
-    if (cameraMode === "onboarding") {
-      heroEnvironment = buildHeroEnvironment(reg);
-      scene.add(heroEnvironment.group);
-    } else {
+    heroEnvironment = buildHeroEnvironment(reg);
+    scene.add(heroEnvironment.group);
+    if (cameraMode !== "onboarding") {
       registrationDesk = buildRegistrationDeskDiorama(reg);
+      registrationDesk.setNightAmount(currentNight);
       scene.add(registrationDesk.group);
       applyRealisticPbrStyle([registrationDesk.group], reg);
       if (initialAuthView === "lupa") ensureLighthouse();

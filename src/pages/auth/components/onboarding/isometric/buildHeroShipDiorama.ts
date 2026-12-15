@@ -13,6 +13,12 @@ import {
 } from "./boatYardBuilder";
 import { createWaterReflectionTexture } from "./oceanWaterEffects";
 
+export interface HeroShipOptions {
+  position?: [number, number, number];
+  headingRad?: number;
+  scale?: number;
+}
+
 export interface HeroShipDioramaHandle {
   group: THREE.Group;
   setNightAmount: (nightAmt: number) => void;
@@ -26,13 +32,21 @@ export interface HeroShipDioramaHandle {
  * coiled ropes, marine fenders, two-tier bridge, squid-luring lamp rack, 16 buoys,
  * lattice radar mast) shaded with custom marine weathering, contact AO & night glass glow.
  */
-export function buildHeroShipDiorama(reg: ThemeReactiveMaterials): HeroShipDioramaHandle {
+export function buildHeroShipDiorama(
+  reg: ThemeReactiveMaterials,
+  options: HeroShipOptions = {},
+): HeroShipDioramaHandle {
+  const [px, py, pz] = options.position ?? [1.55, 0, 0.65];
+  const headingRad = options.headingRad ?? 0.16;
+  const shipScale = options.scale ?? 1;
+
   const root = new THREE.Group();
-  root.position.set(1.55, 0, 0.65);
+  root.position.set(px, py, pz);
 
   const boat = new THREE.Group();
   boat.position.y = -0.06;
-  boat.rotation.y = 0.16;
+  boat.rotation.y = headingRad;
+  if (shipScale !== 1) boat.scale.setScalar(shipScale);
   root.add(boat);
 
   // Align Storm Passage ship coordinates (-Z bow, +Z stern) to FishPro (+X bow, -X stern)
