@@ -160,7 +160,7 @@ export function mountIsometricDiorama(
   let currentLighthouseWeight = targetLighthouseWeight;
   let currentFaqWeight = 0;
 
-  const camera = new THREE.PerspectiveCamera(resolveFov(initAspect), initAspect, 0.5, 180);
+  const camera = new THREE.PerspectiveCamera(resolveFov(initAspect), initAspect, 0.5, 650);
 
   // Materials + Photorealistic Adaptive 3D Ocean Shader Surface
   const reg = createMaterialRegistry(initialDark);

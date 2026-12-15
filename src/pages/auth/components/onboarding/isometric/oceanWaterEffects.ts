@@ -137,14 +137,14 @@ vec3 sampleSkyReflection(vec3 refl, float nightAmt, float twilightAmt) {
   float lift = min(0.95, 2.25 * t / (1.0 + 1.35 * t));
   vec2 uv = vec2(u * 0.92 + 0.04, 0.02 + lift * 0.95);
   vec3 clouds = texture2D(uSkyTex, uv).rgb;
-  float puff = smoothstep(0.44, 0.86, clouds.g) * smoothstep(0.02, 0.26, t);
+  float puff = smoothstep(0.38, 0.72, clouds.g) * smoothstep(0.02, 0.24, t);
 
   vec3 dayZenith = vec3(0.008, 0.068, 0.360);
   vec3 dayHorizon = vec3(0.155, 0.385, 0.710);
   vec3 dayRefl = mix(dayHorizon, dayZenith, smoothstep(0.0, 0.50, t));
-  vec3 dayCloud = mix(vec3(0.68, 0.80, 0.92), vec3(1.12, 1.10, 1.04), smoothstep(0.25, 0.88, clouds.r));
-  dayRefl = mix(dayRefl, dayCloud, puff * 0.55);
-  dayRefl += vec3(0.24, 0.22, 0.16) * glint(r, uSunDir, 46.0);
+  vec3 dayCloud = mix(vec3(0.45, 0.58, 0.76), vec3(1.12, 1.10, 1.04), smoothstep(0.25, 0.85, clouds.r));
+  dayRefl = mix(dayRefl, dayCloud, puff * 0.62);
+  dayRefl += vec3(0.18, 0.16, 0.12) * glint(r, uSunDir, 120.0);
 
   vec3 duskRefl = mix(vec3(0.62, 0.28, 0.18), vec3(0.05, 0.06, 0.18), smoothstep(0.0, 0.45, t));
 

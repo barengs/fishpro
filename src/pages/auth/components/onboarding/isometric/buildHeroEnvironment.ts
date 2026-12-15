@@ -33,6 +33,35 @@ float sat(float x) {
   return clamp(x, 0.0, 1.0);
 }
 
+float hash21(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
+}
+
+float noise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+
+float fbmCloud(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    v += a * noise2(p);
+    p = rot * p * 2.04 + vec2(1.7, 9.2);
+    a *= 0.5;
+  }
+  return v / 0.9375;
+}
+
 float glint(vec3 ray, vec3 dir, float sharpness) {
   vec3 d = ray - dir;
   return exp(-dot(d, d) * sharpness);
@@ -43,24 +72,28 @@ void main() {
   float h = max(0.0, d.y);
   float az = atan(d.x, -d.z);
 
-  // Seamless panoramic cloud UVs inspired by Storm Passage's sky projection
+  // Seamless panoramic texture + perspective-projected sculptural FBM cumulus banks
   float u = fract(0.68 + (az + 0.18) * 0.15915494 + 0.11 * sin(az) + 0.03 * sin(2.0 * az));
   float lift = min(0.95, 2.25 * h / (1.0 + 1.35 * h));
   vec2 cloudUv = vec2(u * 0.92 + 0.04, 0.02 + lift * 0.95);
   cloudUv += vec2(uTime * 0.0055, sin(uTime * 0.04 + az * 2.0) * 0.003);
 
   vec3 cloudSampleA = texture2D(uSkyTex, cloudUv).rgb;
-  // Blend wrap seam softly
   if (u > 0.92) {
     vec3 seamSample = texture2D(uSkyTex, cloudUv - vec2(0.92, 0.0)).rgb;
     cloudSampleA = mix(cloudSampleA, seamSample, smoothstep(0.92, 1.0, u));
   }
 
-  // Secondary parallax scud cloud layer drifting gently overhead
-  vec2 scudUv = fract(vec2(0.42, 0.51) + 0.22 * vec2(d.x, d.z) + vec2(uTime * 0.004, -uTime * 0.002));
-  vec3 cloudSampleB = texture2D(uSkyTex, scudUv).rgb;
-  float cloudDensity = sat(cloudSampleA.g * 0.68 + cloudSampleB.b * 0.32);
-  float cloudPuff = smoothstep(0.44, 0.86, cloudDensity) * smoothstep(0.02, 0.22, h);
+  // Domain-warped sunlit coastal cumulus banks stretched smoothly in perspective toward horizon
+  vec2 rawPlane = d.xz / (h + 0.16);
+  vec2 planeUv = rawPlane * vec2(0.32, 0.44) + vec2(uTime * 0.009, -uTime * 0.004);
+  vec2 warp = vec2(fbmCloud(planeUv * 0.65), fbmCloud(planeUv * 0.65 + vec2(5.2, 1.3)));
+  float fbmMain = fbmCloud(planeUv + (warp - 0.5) * 0.45);
+  float fbmLit = fbmCloud(planeUv + (warp - 0.5) * 0.45 + uSunDir.xz * 0.12);
+  float texHighlight = smoothstep(0.15, 0.65, cloudSampleA.g);
+  float cloudDensity = fbmMain * 0.84 + texHighlight * 0.16;
+  float cloudPuff = smoothstep(0.47, 0.66, cloudDensity) * smoothstep(0.014, 0.11, h);
+  float cloudShade = sat(0.42 + 4.0 * (fbmMain - fbmLit));
 
   // Linear-space atmospheric sky gradients:
   // 1) Rich clear tropical azure day sky (cobalt zenith -> vivid azure -> crisp coastal blue horizon)
@@ -69,16 +102,15 @@ void main() {
   vec3 dayHorizon = vec3(0.155, 0.385, 0.710);
   vec3 daySky = mix(dayHorizon, mix(dayMid, dayZenith, smoothstep(0.10, 0.56, h)), smoothstep(0.0, 0.22, h));
 
-  // Distinct bright cumulus clouds with crisp contrast against deep azure sky
+  // Sculptural bright sunlit cumulus clouds (soft blue-grey undersides + crisp white crowns)
   float sunForward = sat(dot(d, uSunDir));
-  vec3 dayCloudColor = mix(vec3(0.68, 0.80, 0.92), vec3(1.14, 1.12, 1.06), smoothstep(0.25, 0.88, cloudSampleA.r));
-  dayCloudColor += vec3(0.16, 0.13, 0.08) * pow(sunForward, 4.0);
-  daySky = mix(daySky, dayCloudColor, cloudPuff * 0.76);
+  vec3 dayCloudColor = mix(vec3(0.40, 0.55, 0.76), vec3(1.10, 1.08, 1.04), cloudShade);
+  dayCloudColor += vec3(0.12, 0.10, 0.06) * pow(sunForward, 6.0);
+  daySky = mix(daySky, dayCloudColor, cloudPuff * 0.90);
 
-  // Localized solar Mie halo (kept tight near sun disc so rest of sky remains vibrant blue)
-  float sunHalo = glint(d, uSunDir, 46.0);
-  float sunCorona = glint(d, uSunDir, 180.0);
-  daySky += vec3(0.24, 0.22, 0.16) * sunHalo + vec3(1.20, 1.08, 0.82) * sunCorona;
+  // Crisp subtle solar corona only (never blows out into a huge misty circle)
+  float sunCorona = glint(d, uSunDir, 520.0);
+  daySky += vec3(0.65, 0.58, 0.42) * sunCorona;
 
   // 2) Warm golden twilight transition
   vec3 duskZenith = vec3(0.045, 0.055, 0.175);
@@ -209,7 +241,7 @@ export function buildHeroEnvironment(reg: ThemeReactiveMaterials): HeroEnvironme
   const sunGroup = new THREE.Group();
   root.add(sunGroup);
 
-  const sunGeo = new THREE.SphereGeometry(1.5, 24, 18);
+  const sunGeo = new THREE.SphereGeometry(1.15, 24, 18);
   const sunMat = new THREE.MeshBasicMaterial({
     color: "#fffbeb",
     transparent: true,
@@ -220,18 +252,18 @@ export function buildHeroEnvironment(reg: ThemeReactiveMaterials): HeroEnvironme
   const sunMesh = new THREE.Mesh(sunGeo, sunMat);
   sunGroup.add(sunMesh);
 
-  const sunGlowTex = createRadialGlowTexture("rgba(255, 251, 235, 0.90)", "rgba(253, 224, 71, 0.25)");
+  const sunGlowTex = createRadialGlowTexture("rgba(255, 251, 235, 0.78)", "rgba(253, 224, 71, 0.16)");
   const sunGlowMat = new THREE.SpriteMaterial({
     map: sunGlowTex,
     transparent: true,
-    opacity: 0.8,
+    opacity: 0.48,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     toneMapped: false,
     fog: false,
   });
   const sunHalo = new THREE.Sprite(sunGlowMat);
-  sunHalo.scale.set(16, 16, 1);
+  sunHalo.scale.set(7.8, 7.8, 1);
   sunGroup.add(sunHalo);
 
   // 3. Textured Moon + Atmospheric Silver Halo
@@ -397,8 +429,8 @@ export function buildHeroEnvironment(reg: ThemeReactiveMaterials): HeroEnvironme
         .set("#fffbeb")
         .lerp(new THREE.Color("#fb923c"), THREE.MathUtils.clamp(nightAmt * 1.5, 0, 1));
       sunMat.opacity = sunProgress * heroVisibility * 0.92;
-      sunGlowMat.opacity = (0.72 + Math.sin(elapsed * 1.3) * 0.06) * sunProgress * heroVisibility;
-      const haloPulse = 15.8 + Math.sin(elapsed * 1.3) * 0.8;
+      sunGlowMat.opacity = (0.44 + Math.sin(elapsed * 1.3) * 0.04) * sunProgress * heroVisibility;
+      const haloPulse = 7.6 + Math.sin(elapsed * 1.3) * 0.4;
       sunHalo.scale.set(haloPulse, haloPulse, 1);
       sunGroup.visible = sunProgress > 0.01;
 
