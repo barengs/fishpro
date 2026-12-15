@@ -16,6 +16,7 @@ import {
   createTimberPlankMaps,
 } from "./portPbrTextures";
 import { buildNusantaraTraditionalBoat } from "./nusantaraBoatBuilder";
+import { createWaterReflectionTexture } from "./oceanWaterEffects";
 
 export interface LighthouseDioramaHandle {
   group: THREE.Group;
@@ -366,33 +367,79 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   rod.position.y = 9.25;
   towerGroup.add(rod);
 
-  // 4. Sweeping Dual Volumetric Beacon Beams
+  // 4. Soft Volumetric Fresnel Lighthouse Beacon Beams + Glowing Lens Bloom
   const beamPivot = new THREE.Group();
   beamPivot.position.y = 7.72;
   towerGroup.add(beamPivot);
 
-  const beamMat = new THREE.MeshBasicMaterial({
-    color: "#fef08a",
+  const beamMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uStrength: { value: 0 },
+      uColor: { value: new THREE.Color("#ffea9f") },
+    },
+    vertexShader: `
+      varying vec3 vBeamWorldPos;
+      varying vec3 vBeamNormal;
+      varying vec2 vBeamUv;
+      void main() {
+        vBeamUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vBeamWorldPos = worldPos.xyz;
+        vBeamNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform float uStrength;
+      uniform vec3 uColor;
+      varying vec3 vBeamWorldPos;
+      varying vec3 vBeamNormal;
+      varying vec2 vBeamUv;
+      void main() {
+        vec3 viewDir = normalize(cameraPosition - vBeamWorldPos);
+        float ndv = clamp(dot(normalize(vBeamNormal), viewDir), 0.0, 1.0);
+        float edgeFade = pow(ndv, 2.6);
+        float axialFade = smoothstep(0.0, 0.07, vBeamUv.y) * pow(clamp(1.0 - vBeamUv.y, 0.0, 1.0), 1.9);
+        float alpha = uStrength * edgeFade * axialFade * 0.44;
+        if (alpha < 0.002) discard;
+        gl_FragColor = vec4(uColor * (0.9 + 0.35 * (1.0 - vBeamUv.y)), alpha);
+      }
+    `,
     transparent: true,
-    opacity: 0.16,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    toneMapped: false,
   });
 
-  const beamConeGeo = new THREE.ConeGeometry(2.6, 15.5, 24, 1, true);
-  beamConeGeo.translate(0, -7.75, 0);
-  beamConeGeo.rotateZ(Math.PI / 2);
+  const beamConeGeo = new THREE.CylinderGeometry(2.85, 0.44, 24.0, 32, 1, true);
+  beamConeGeo.translate(0, 12.0, 0);
+  beamConeGeo.rotateZ(-Math.PI / 2);
 
   const beamRight = new THREE.Mesh(beamConeGeo, beamMat);
-  beamRight.rotation.z = -0.22;
+  beamRight.rotation.z = -0.055;
   beamPivot.add(beamRight);
 
   const beamLeft = new THREE.Mesh(beamConeGeo, beamMat);
   beamLeft.rotation.order = "ZYX";
   beamLeft.rotation.y = Math.PI;
-  beamLeft.rotation.z = -0.22;
+  beamLeft.rotation.z = -0.055;
   beamPivot.add(beamLeft);
+
+  const haloTex = createWaterReflectionTexture(reg);
+  const lanternHaloMat = new THREE.SpriteMaterial({
+    map: haloTex,
+    color: "#ffd97d",
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const lanternHalo = new THREE.Sprite(lanternHaloMat);
+  lanternHalo.position.y = 7.72;
+  lanternHalo.scale.set(4.6, 4.6, 1);
+  towerGroup.add(lanternHalo);
 
   // 5. Weathered Timber Supply Pier & Realistic Coastal Patrol Launch Boat
   const miniPierGeo = new THREE.BoxGeometry(3.25, 0.24, 1.55);
@@ -557,6 +604,7 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
     beaconMat,
     lanternGlassMat,
     beamMat,
+    lanternHaloMat,
     quoteMat,
   );
   reg.disposables.textures.push(quoteDayTex, quoteNightTex);
@@ -564,10 +612,11 @@ export function buildLighthouseDiorama(reg: ThemeReactiveMaterials): LighthouseD
   return {
     group: root,
     setNightAmount(nightAmt: number) {
-      const beamStrength = THREE.MathUtils.smoothstep(nightAmt, 0.25, 0.85);
+      const beamStrength = THREE.MathUtils.smoothstep(nightAmt, 0.2, 0.85);
       beamPivot.visible = beamStrength > 0.01;
-      beamMat.opacity = beamStrength * 0.36;
-      lanternGlassMat.emissiveIntensity = beamStrength * 1.35;
+      beamMat.uniforms.uStrength.value = beamStrength;
+      lanternHaloMat.opacity = beamStrength * 0.58;
+      lanternGlassMat.emissiveIntensity = 0.2 + beamStrength * 1.45;
       keeperBoat.setNightAmount(nightAmt);
     },
     setLightingDirections(sunDir: THREE.Vector3, moonDir: THREE.Vector3) {

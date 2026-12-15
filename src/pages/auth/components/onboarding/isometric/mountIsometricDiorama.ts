@@ -258,13 +258,13 @@ export function mountIsometricDiorama(
     REGISTER_HUB_ORIGIN.z + 0.8,
   );
   const scratchAuthLupaPos = new THREE.Vector3(
-    LIGHTHOUSE_HUB_ORIGIN.x - 13.5,
-    6.8,
-    LIGHTHOUSE_HUB_ORIGIN.z + 19.5,
+    LIGHTHOUSE_HUB_ORIGIN.x - 14.8,
+    7.6,
+    LIGHTHOUSE_HUB_ORIGIN.z + 21.8,
   );
   const scratchAuthLupaLook = new THREE.Vector3(
     LIGHTHOUSE_HUB_ORIGIN.x + 0.2,
-    4.2,
+    4.0,
     LIGHTHOUSE_HUB_ORIGIN.z - 0.4,
   );
 
