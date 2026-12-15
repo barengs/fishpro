@@ -536,7 +536,10 @@ export function mountIsometricDiorama(
           Math.PI;
         heroShip.group.rotation.y = currentYaw + deltaYaw * 0.14;
         heroShip.group.scale.setScalar(0.86);
-        activeShipSpeed = 0.52 + THREE.MathUtils.clamp(Math.abs(targetRouteWeight - currentRouteWeight) * 2.6, 0, 0.42);
+        const arrivalSlowdown = 1 - THREE.MathUtils.smoothstep(roleT, 0.94, 1.0) * 0.85;
+        activeShipSpeed =
+          (0.52 + THREE.MathUtils.clamp(Math.abs(targetRouteWeight - currentRouteWeight) * 2.6, 0, 0.42)) *
+          arrivalSlowdown;
       }
 
       if (seaRoutePath) {

@@ -24,9 +24,9 @@ export function buildSeaRoutePath(
 
   const berthPos = new THREE.Vector3(harborOrigin.x - 12.7, 0, harborOrigin.z - 1.6);
   const lighthouseApproachPos = new THREE.Vector3(
-    lighthouseOrigin.x + 5.8,
+    lighthouseOrigin.x + 9.8,
     0,
-    lighthouseOrigin.z + 2.4,
+    lighthouseOrigin.z + 2.0,
   );
 
   // Smooth forward departure from berth (-Z) curving gently left out to sea toward Lighthouse (#peran)
@@ -35,8 +35,9 @@ export function buildSeaRoutePath(
       berthPos,
       new THREE.Vector3(berthPos.x - 3.2, 0, berthPos.z - 8.5),
       new THREE.Vector3(16.0, 0, -42.0),
-      new THREE.Vector3(-2.0, 0, -36.5),
-      new THREE.Vector3(-15.5, 0, -42.5),
+      new THREE.Vector3(-2.0, 0, -37.0),
+      new THREE.Vector3(-15.5, 0, -40.5),
+      new THREE.Vector3(lighthouseOrigin.x + 3.8, 0, lighthouseOrigin.z + 10.6),
       lighthouseApproachPos,
     ],
     false,
