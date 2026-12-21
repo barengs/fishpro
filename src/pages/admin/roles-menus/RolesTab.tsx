@@ -19,6 +19,8 @@ import { AccessSourceBadge, PermissionChips } from "./RoleAccessBadges";
 import {
   buildEffectiveRoleAccessProfiles,
   doesRoleNameMatch,
+  normalizeCanonicalRoleKey,
+  type CanonicalRoleKey,
 } from "../../rbac/rbacRegistry";
 import {
   menusService,
@@ -29,6 +31,19 @@ import {
   type Role,
   type RoleMenu,
 } from "../../../services/admin";
+
+const ACCESS_TIER_LABELS: Record<CanonicalRoleKey, string> = {
+  superadmin: "Akses Penuh",
+  admin: "Staf Lapangan",
+  regulator: "Pengawasan",
+  owner: "Pemilik Kapal",
+  captain: "Nahkoda",
+  custom: "Terbatas",
+};
+
+function getAccessTierLabel(roleName: string): string {
+  return ACCESS_TIER_LABELS[normalizeCanonicalRoleKey(roleName)];
+}
 
 export function RolesTab() {
   const [, setSearchParams] = useSearchParams();
@@ -209,8 +224,8 @@ export function RolesTab() {
               {profile.canonicalRole === "superadmin"
                 ? `${activeCount} akses sistem`
                 : activeCount > 0
-                  ? `${activeCount} menu diizinkan`
-                  : "Kosong (0 menu)"}
+                  ? `${activeCount} halaman diizinkan`
+                  : "Belum ada akses"}
             </div>
             <div className="text-[11px] text-soft line-clamp-1">
               {profile.summaryModeLabel}
@@ -227,15 +242,7 @@ export function RolesTab() {
       align: "center",
       hideOnMobile: true,
       render: (r) => {
-        const norm = r.name.toLowerCase();
-        const roleLabels: Record<string, string> = {
-          superadmin: "Akses Penuh",
-          admin: "Staf Lapangan",
-          regulator: "Pengawasan",
-          owner: "Pemilik",
-          captain: "Nahkoda",
-        };
-        const customLabel = roleLabels[norm] ?? "Terbatas";
+        const customLabel = getAccessTierLabel(r.name);
 
         return (
           <RoleBadge
@@ -310,30 +317,20 @@ export function RolesTab() {
 
       <DetailModal
         open={isDetailOpen}
-        title={selectedRole?.name || "Detail Peran Pengguna"}
-        subtitle="Definisi master peran, deskripsi wewenang, dan daftar halaman/modul yang dapat diakses."
+        title={
+          selectedRoleProfile?.roleLabel ||
+          selectedRole?.name ||
+          "Detail Peran Pengguna"
+        }
+        subtitle="Ringkasan peran pengguna, tugas utama, dan daftar halaman yang bisa dibuka."
         badge={
           selectedRole ? (
-            (() => {
-              const norm = selectedRole.name.toLowerCase();
-              const roleLabels: Record<string, string> = {
-                superadmin: "Akses Penuh",
-                admin: "Staf Lapangan",
-                regulator: "Pengawasan",
-                owner: "Pemilik Kapal",
-                captain: "Nahkoda",
-              };
-              const customLabel = roleLabels[norm] ?? "Terbatas";
-
-              return (
-                <RoleBadge
-                  role={selectedRole.name}
-                  label={customLabel}
-                  variant="solid"
-                  fixedWidth
-                />
-              );
-            })()
+            <RoleBadge
+              role={selectedRole.name}
+              label={getAccessTierLabel(selectedRole.name)}
+              variant="solid"
+              fixedWidth
+            />
           ) : undefined
         }
         onClose={closeDetail}
@@ -358,7 +355,7 @@ export function RolesTab() {
         }
         fields={[
           {
-            label: "Nama Peran (Role Key)",
+            label: "Kode Peran",
             value: (
               <span className="font-mono font-bold text-strong">
                 {selectedRole?.name}
@@ -366,19 +363,19 @@ export function RolesTab() {
             ),
           },
           {
-            label: "Mode Hak Akses",
+            label: "Pengaturan Akses",
             value: selectedRoleProfile?.summaryModeLabel || "Terbatas",
           },
           {
-            label: "Deskripsi Wewenang",
+            label: "Tugas & Tanggung Jawab",
             value:
               selectedRole?.description ||
               selectedRoleProfile?.description ||
-              "Tidak ada deskripsi wewenang peran.",
+              "Belum ada keterangan tugas untuk peran ini.",
             fullWidth: true,
           },
           {
-            label: `Halaman & Modul yang Dapat Diakses (${
+            label: `Daftar Halaman yang Bisa Diakses (${
               selectedRoleProfile
                 ? selectedRoleProfile.entries.filter((e) => e.canView).length
                 : 0
@@ -397,15 +394,15 @@ export function RolesTab() {
                         key={entry.key}
                         className="p-2.5 px-3 flex flex-col gap-1.5"
                       >
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                            <span className="text-xs font-bold text-strong">
+                        <div className="flex items-start justify-between gap-2 flex-wrap">
+                          <div className="min-w-0 flex-1">
+                            <span className="text-xs font-bold text-strong block">
                               {entry.menuName}
                             </span>
-                            {entry.moduleKey && (
-                              <code className="text-[10.5px] px-1.5 py-0.5 rounded surface-inset text-fco-blue font-mono">
-                                {entry.moduleKey}
-                              </code>
+                            {entry.description && (
+                              <p className="m-0 mt-0.5 text-[11.5px] leading-snug text-soft">
+                                {entry.description}
+                              </p>
                             )}
                           </div>
                           <AccessSourceBadge source={entry.source} compact />
@@ -422,7 +419,7 @@ export function RolesTab() {
                   </div>
                 ) : (
                   <div className="p-3 rounded-lg surface-inset text-xs text-soft">
-                    Belum ada modul atau halaman yang ditetapkan untuk peran ini.
+                    Belum ada halaman yang dibuka untuk peran ini.
                   </div>
                 )}
               </div>
@@ -458,7 +455,7 @@ export function RolesTab() {
           disabled={submitting}
           value={rForm.description || ""}
           onChange={(e) => setRForm({ ...rForm, description: e.target.value })}
-          placeholder="Penjelasan wewenang dan tanggung jawab peran..."
+          placeholder="Jelaskan tugas dan tanggung jawab peran ini dengan singkat..."
         />
       </CrudModal>
 

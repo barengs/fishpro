@@ -20,9 +20,6 @@ export function HeroOceanArt() {
   const isDarkRef = useRef<boolean>(isDark);
   const stagesRef = useRef({ route: 0, harbor: 0, flow: 0, lighthouse: 0, faq: 0 });
 
-  const [isMobileViewport] = useState<boolean>(
-    () => typeof window !== "undefined" && window.innerWidth <= 920,
-  );
   const [webglReady, setWebglReady] = useState<boolean>(true);
   const [sceneMounted, setSceneMounted] = useState<boolean>(false);
   const [stageState, setStageState] = useState<{
@@ -92,17 +89,36 @@ export function HeroOceanArt() {
         });
     };
 
-    // Progressive 3D Loading:
-    // - Desktop (> 920px): load full 3D WebGL immediately
-    // - Mobile (<= 920px): show pixel-exact 3D WebP snapshot for 97-98 Lighthouse performance,
-    //   and upgrade seamlessly to live 3D WebGL on first interaction
+    let rafSchedule = 0;
+    let timerSchedule = 0;
+    let idleSchedule = 0;
+
+    const triggerDeferredMobile = () => {
+      window.removeEventListener("pointerdown", triggerDeferredMobile);
+      window.removeEventListener("touchstart", triggerDeferredMobile);
+      window.removeEventListener("scroll", triggerDeferredMobile);
+      loadDiorama();
+    };
+
+    const isMobileViewport = typeof window !== "undefined" && window.innerWidth <= 920;
     if (!isMobileViewport) {
+      // Desktop loads full 3D WebGL scene immediately
       loadDiorama();
     } else {
-      window.addEventListener("scroll", loadDiorama, { once: true, passive: true });
-      window.addEventListener("pointerdown", loadDiorama, { once: true, passive: true });
-      window.addEventListener("touchstart", loadDiorama, { once: true, passive: true });
-      window.addEventListener("keydown", loadDiorama, { once: true, passive: true });
+      // Mobile yields until hero text paints (or user interacts) so LCP & main-thread TBT stay fast
+      window.addEventListener("pointerdown", triggerDeferredMobile, { once: true, passive: true });
+      window.addEventListener("touchstart", triggerDeferredMobile, { once: true, passive: true });
+      window.addEventListener("scroll", triggerDeferredMobile, { once: true, passive: true });
+      rafSchedule = window.requestAnimationFrame(() => {
+        const idleWin = window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        };
+        if (typeof idleWin.requestIdleCallback === "function") {
+          idleSchedule = idleWin.requestIdleCallback(() => loadDiorama(), { timeout: 650 });
+        } else {
+          timerSchedule = window.setTimeout(() => loadDiorama(), 220);
+        }
+      });
     }
 
     const onHmr = (ev: Event) => {
@@ -122,11 +138,13 @@ export function HeroOceanArt() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("scroll", loadDiorama);
-      window.removeEventListener("pointerdown", loadDiorama);
-      window.removeEventListener("touchstart", loadDiorama);
-      window.removeEventListener("keydown", loadDiorama);
+      if (rafSchedule) window.cancelAnimationFrame(rafSchedule);
+      if (timerSchedule) window.clearTimeout(timerSchedule);
+      if (idleSchedule && "cancelIdleCallback" in window) window.cancelIdleCallback(idleSchedule);
       if (revealRaf) window.cancelAnimationFrame(revealRaf);
+      window.removeEventListener("pointerdown", triggerDeferredMobile);
+      window.removeEventListener("touchstart", triggerDeferredMobile);
+      window.removeEventListener("scroll", triggerDeferredMobile);
       window.removeEventListener("resize", onResize);
       if (import.meta.hot) {
         window.removeEventListener("fishpro:diorama-hmr", onHmr);
@@ -134,7 +152,7 @@ export function HeroOceanArt() {
       handleRef.current = null;
       instance?.dispose();
     };
-  }, [webglReady, isMobileViewport]);
+  }, [webglReady]);
 
   useEffect(() => {
     const computeStages = () => {
@@ -203,7 +221,7 @@ export function HeroOceanArt() {
       window.removeEventListener("scroll", computeStages);
       window.removeEventListener("resize", computeStages);
     };
-  }, [webglReady, isMobileViewport]);
+  }, [webglReady]);
 
   return (
     <div
@@ -212,21 +230,10 @@ export function HeroOceanArt() {
       aria-hidden="true"
     >
       {webglReady ? (
-        <>
-          {isMobileViewport && !sceneMounted && (
-            <img
-              className="hero-3d-poster"
-              src={isDark ? "/images/hero-3d-mobile-night.webp" : "/images/hero-3d-mobile-day.webp"}
-              alt=""
-              fetchPriority="high"
-              decoding="sync"
-            />
-          )}
-          <canvas
-            ref={canvasRef}
-            className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
-          />
-        </>
+        <canvas
+          ref={canvasRef}
+          className={`hero-isometric-canvas ${sceneMounted ? "is-ready" : ""}`}
+        />
       ) : (
         <IsometricFallbackSvg
           isDark={isDark}

@@ -116,10 +116,10 @@ function MatrixCheckbox({
       aria-label={ariaLabel}
       disabled={disabled}
       onClick={onChange}
-      className={`w-[18px] h-[18px] rounded-[4px] inline-flex items-center justify-center border transition-colors shrink-0 ${
+      className={`w-[18px] h-[18px] rounded-[4px] inline-flex items-center justify-center border-[1.5px] transition-colors shrink-0 ${
         active
           ? "bg-[#2563EB] border-[#2563EB] text-white"
-          : "bg-white dark:bg-[#0f1729] border-[#CBD5E1] dark:border-slate-600 hover:border-[#2563EB]"
+          : "bg-white dark:bg-[#0f1729] border-[#94A3B8] dark:border-slate-500 hover:border-[#2563EB] dark:hover:border-blue-400"
       } ${disabled ? "opacity-60 cursor-default" : "cursor-pointer"}`}
     >
       {indeterminate ? (
@@ -206,6 +206,7 @@ function RoleAccessMatrixModalContent({
     return draft.filter(
       (item) =>
         item.menuName.toLowerCase().includes(q) ||
+        (item.capabilities.view || "").toLowerCase().includes(q) ||
         (item.moduleKey || "").toLowerCase().includes(q) ||
         item.scopeLabel.toLowerCase().includes(q) ||
         (item.url || "").toLowerCase().includes(q),
@@ -418,13 +419,13 @@ function RoleAccessMatrixModalContent({
                 className="m-0 text-base sm:text-lg font-bold tracking-tight text-[#0f172a] dark:text-[#e8edf7] truncate"
               >
                 {isSuperAdmin
-                  ? `Akses sistem: ${profile.roleLabel}`
+                  ? `Akses penuh: ${profile.roleLabel}`
                   : `Atur akses: ${profile.roleLabel}`}
               </h2>
               <p className="m-0 mt-0.5 text-xs sm:text-[13px] text-[#64748b] dark:text-[#98a6c0]">
                 {isSuperAdmin
-                  ? "Super Admin memiliki kendali penuh otomatis ke seluruh menu sistem."
-                  : "Pilih menu yang bisa dibuka, lalu centang tindakan yang diizinkan."}
+                  ? "Super Admin otomatis bisa membuka dan mengelola seluruh halaman di sistem."
+                  : `Pilih halaman yang boleh dibuka oleh ${profile.roleLabel}, lalu centang tindakan yang diizinkan.`}
               </p>
             </div>
           </div>
@@ -507,7 +508,7 @@ function RoleAccessMatrixModalContent({
         >
           <div className="min-w-[540px]">
             {/* Sticky Column Labels */}
-            <div className="sticky top-0 z-10 grid grid-cols-[minmax(200px,1fr)_68px_68px_68px_68px] sm:grid-cols-[minmax(240px,1fr)_82px_82px_82px_82px] items-center px-5 sm:px-6 py-2.5 bg-white dark:bg-[#0f1729] border-b border-[#e5e7eb] dark:border-[#1f2a42] text-xs font-semibold text-[#64748b] dark:text-[#98a6c0]">
+            <div className="sticky top-0 z-10 grid grid-cols-[minmax(200px,1fr)_68px_68px_68px_68px] sm:grid-cols-[minmax(240px,1fr)_82px_82px_82px_82px] items-center px-5 sm:px-6 py-2.5 bg-white dark:bg-[#0f1729] border-b border-[#cbd5e1] dark:border-[#263554] text-xs font-semibold text-[#64748b] dark:text-[#98a6c0]">
               <div>Menu</div>
               <div className="text-center">Akses</div>
               <div className="text-center">Tambah</div>
@@ -520,7 +521,7 @@ function RoleAccessMatrixModalContent({
                 Tidak ada menu yang cocok dengan pencarian &ldquo;{search}&rdquo;.
               </div>
             ) : (
-              <div className="divide-y divide-[#eef1f6] dark:divide-[#1a243b]">
+              <div className="divide-y divide-[#cbd5e1] dark:divide-[#263554]">
                 {groupedBuckets.map((group) => {
                   const groupEnabled = group.items.filter(
                     (i) => i.enabled,
@@ -534,7 +535,7 @@ function RoleAccessMatrixModalContent({
                   return (
                     <div key={group.id}>
                       {/* Group Header Row */}
-                      <div className="px-5 sm:px-6 py-3 bg-[#f8fafc]/80 dark:bg-[#131d33]/70 flex items-center gap-2.5">
+                      <div className="px-5 sm:px-6 py-3 bg-[#f1f5f9]/85 dark:bg-[#131d33]/80 border-b border-[#e2e8f0] dark:border-[#22304c] flex items-center gap-2.5">
                         <MatrixCheckbox
                           checked={groupAllEnabled}
                           indeterminate={groupIndeterminate}
@@ -551,7 +552,7 @@ function RoleAccessMatrixModalContent({
                       </div>
 
                       {/* Group Menu Rows */}
-                      <div className="divide-y divide-[#f1f5f9] dark:divide-[#182238]">
+                      <div className="divide-y divide-[#e2e8f0] dark:divide-[#22304c]">
                         {group.items.map((item) => {
                           const canCreateSupported = Boolean(
                             item.capabilities.create,
@@ -572,6 +573,11 @@ function RoleAccessMatrixModalContent({
                                 <div className="text-[13.5px] font-medium text-[#1e293b] dark:text-[#e2e8f0] truncate">
                                   {item.menuName}
                                 </div>
+                                {item.capabilities.view && (
+                                  <p className="text-[11.5px] leading-snug text-[#64748b] dark:text-[#94a3b8] line-clamp-1 mt-0.5">
+                                    {item.capabilities.view}
+                                  </p>
+                                )}
                               </div>
 
                               {/* Akses (can_view) */}
@@ -602,7 +608,7 @@ function RoleAccessMatrixModalContent({
                                   />
                                 ) : (
                                   <span
-                                    className="text-xs text-[#cbd5e1] dark:text-slate-600 select-none"
+                                    className="text-xs text-[#94a3b8] dark:text-slate-500 select-none"
                                     aria-hidden="true"
                                   >
                                     –
@@ -623,7 +629,7 @@ function RoleAccessMatrixModalContent({
                                   />
                                 ) : (
                                   <span
-                                    className="text-xs text-[#cbd5e1] dark:text-slate-600 select-none"
+                                    className="text-xs text-[#94a3b8] dark:text-slate-500 select-none"
                                     aria-hidden="true"
                                   >
                                     –
@@ -647,7 +653,7 @@ function RoleAccessMatrixModalContent({
                                   />
                                 ) : (
                                   <span
-                                    className="text-xs text-[#cbd5e1] dark:text-slate-600 select-none"
+                                    className="text-xs text-[#94a3b8] dark:text-slate-500 select-none"
                                     aria-hidden="true"
                                   >
                                     –

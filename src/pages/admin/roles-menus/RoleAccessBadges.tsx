@@ -80,22 +80,22 @@ const SOURCE_CONFIG: Record<
   { label: string; className: string }
 > = {
   rbac: {
-    label: "Aturan RBAC",
+    label: "Diatur Super Admin",
     className:
       "bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20",
   },
   default_fallback: {
-    label: "Bawaan",
+    label: "Bawaan Sistem",
     className:
       "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20",
   },
   default_portal: {
-    label: "Bawaan Portal",
+    label: "Bawaan Peran",
     className:
       "bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-400/25",
   },
   superadmin_all: {
-    label: "Kendali Sistem",
+    label: "Otomatis Penuh",
     className:
       "bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20",
   },

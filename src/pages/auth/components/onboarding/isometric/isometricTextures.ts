@@ -94,8 +94,17 @@ export function createGridTexture(
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
 
+    // Subtle weathered concrete grain & tonal variation for realistic PBR stone/wharf slabs
+    for (let i = 0; i < 1400; i++) {
+      const gx = ((i * 73) % 509);
+      const gy = ((i * 137) % 509);
+      const radius = 1 + (i % 3);
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.035)" : "rgba(15,23,42,0.04)";
+      ctx.fillRect(gx, gy, radius, radius);
+    }
+
     ctx.strokeStyle = minorLine;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1;
     const minorStep = size / 4;
     for (let i = 1; i < 4; i++) {
       const p = i * minorStep;
@@ -108,7 +117,7 @@ export function createGridTexture(
     }
 
     ctx.strokeStyle = majorLine;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 1.75;
     ctx.strokeRect(0, 0, size, size);
   }
 

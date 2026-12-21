@@ -28,7 +28,7 @@ function getRoleAccessStatusLabel(
   isSuperAdmin: boolean,
   activeCount: number,
 ): string {
-  if (isSuperAdmin) return "Kendali Sistem";
+  if (isSuperAdmin) return "Otomatis Penuh";
   return activeCount > 0 ? "Aktif" : "Belum Diatur";
 }
 
@@ -181,7 +181,7 @@ export function RoleMenusTab() {
     },
     {
       key: "mode",
-      header: "Status & Mode Akses",
+      header: "Status Akses",
       flex: 1.5,
       minWidth: 160,
       align: "center",
@@ -210,8 +210,8 @@ export function RoleMenusTab() {
         if (isSuperAdmin) {
           return (
             <span className="text-xs text-soft">
-              Seluruh {activeEntries.length} halaman tata kelola &amp; modul
-              operasional (otomatis oleh sistem)
+              Seluruh {activeEntries.length} halaman dan fitur sistem (otomatis
+              aktif)
             </span>
           );
         }
@@ -284,7 +284,7 @@ export function RoleMenusTab() {
   return (
     <div>
       <PageToolbar
-        searchPlaceholder="Cari peran (admin, regulator, owner, nahkoda)..."
+        searchPlaceholder="Cari peran atau nama halaman..."
         searchValue={search}
         onSearchChange={setSearch}
       />

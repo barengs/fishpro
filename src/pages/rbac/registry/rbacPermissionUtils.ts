@@ -169,13 +169,17 @@ export function formatMenuSelectorLabel(menu: {
   const cleanName = (menu.name || "").trim() || "Menu Tanpa Nama";
   const moduleKey = menu.url ? resolveRbacModuleKey(menu.url) : null;
   if (moduleKey) {
-    return `${cleanName} · modul: ${moduleKey}`;
+    const modLabel = RBAC_MODULE_MAP.get(moduleKey)?.label;
+    if (!modLabel || modLabel.toLowerCase() === cleanName.toLowerCase()) {
+      return cleanName;
+    }
+    return `${cleanName} · ${modLabel}`;
   }
   const fixedRoute = menu.url
     ? FIXED_ROUTE_MAP.get(normalizeMenuPath(menu.url))
     : undefined;
   if (fixedRoute) {
-    return `${cleanName} · Portal ${fixedRoute.category}`;
+    return `${cleanName} · Halaman ${fixedRoute.category}`;
   }
   return cleanName;
 }
@@ -222,7 +226,7 @@ export function describeMenuCapabilities(menu: {
     return {
       moduleKey,
       moduleLabel: mod.label,
-      scopeLabel: `Modul ${mod.key}`,
+      scopeLabel: mod.label,
       capabilities: mod.capabilities,
     };
   }
@@ -234,7 +238,7 @@ export function describeMenuCapabilities(menu: {
     return {
       moduleKey: null,
       moduleLabel: fixedRoute.label,
-      scopeLabel: `Portal ${fixedRoute.category}`,
+      scopeLabel: `Halaman ${fixedRoute.category}`,
       capabilities: fixedRoute.capabilities || DEFAULT_CAPABILITIES,
     };
   }

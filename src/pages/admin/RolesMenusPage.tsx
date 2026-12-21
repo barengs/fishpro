@@ -47,8 +47,8 @@ export function RolesMenusPage() {
           Manajemen Peran & Hak Akses
         </h1>
         <p className="m-0 text-sm text-soft mt-1">
-          Pengaturan peran pengguna (roles), hak akses menu dinamis, dan akun
-          resmi administrator serta regulator.
+          Atur peran pengguna, halaman yang boleh dibuka tiap peran, serta akun
+          petugas dan pengawas.
         </p>
 
         {/* Style 1: Underline Tab Bar (GitHub / Vercel style) */}

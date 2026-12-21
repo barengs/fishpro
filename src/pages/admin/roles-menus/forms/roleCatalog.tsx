@@ -90,7 +90,7 @@ function buildSuperAdminChoice(
     badgeRole: "superadmin",
     description:
       description?.trim() ||
-      "Wewenang penuh tata kelola kuota nasional, ledger blockchain, konfigurasi sistem, serta manajemen peran & hak akses.",
+      "Kendali penuh pengelolaan kuota nasional, catatan transaksi, pengaturan sistem, serta peran dan hak akses.",
     icon: <ShieldCheck size={22} strokeWidth={2} aria-hidden="true" />,
     accentClass:
       "bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/25",

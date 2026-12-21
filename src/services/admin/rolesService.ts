@@ -2,6 +2,57 @@ import { apiClient, API_ENDPOINTS } from "../api";
 import type { PaginatedResponse } from "../types";
 import type { CreateRolePayload, Role, UserRole } from "./types";
 
+const MAX_PAGINATION_PAGES = 50;
+
+function appendOrUpdatePageParam(baseUrl: string, page: number): string {
+  const [pathAndQuery, hash = ""] = baseUrl.split("#");
+  const [path, query = ""] = pathAndQuery.split("?");
+  const params = new URLSearchParams(query);
+  params.set("page", String(page));
+  const qs = params.toString();
+  return `${path}${qs ? `?${qs}` : ""}${hash ? `#${hash}` : ""}`;
+}
+
+function resolveNextPageNumber(
+  nextUrl: string | null,
+  currentPage: number,
+): number | null {
+  if (!nextUrl) return null;
+  const match = /[?&]page=(\d+)/i.exec(nextUrl);
+  if (match) {
+    const parsed = Number.parseInt(match[1], 10);
+    if (Number.isFinite(parsed) && parsed > currentPage) {
+      return parsed;
+    }
+    return null;
+  }
+  return currentPage + 1;
+}
+
+async function fetchAllPages<T>(initialUrl: string): Promise<T[]> {
+  const collected: T[] = [];
+  let currentUrl: string | null = initialUrl;
+  let currentPage = 1;
+
+  for (let i = 0; i < MAX_PAGINATION_PAGES && currentUrl; i += 1) {
+    const data: PaginatedResponse<T> | T[] =
+      await apiClient<PaginatedResponse<T> | T[]>(currentUrl);
+    if (Array.isArray(data)) {
+      collected.push(...data);
+      break;
+    }
+    if (Array.isArray(data.results)) {
+      collected.push(...data.results);
+    }
+    const nextPage = resolveNextPageNumber(data.next, currentPage);
+    if (nextPage === null) break;
+    currentPage = nextPage;
+    currentUrl = appendOrUpdatePageParam(initialUrl, nextPage);
+  }
+
+  return collected;
+}
+
 export const rolesService = {
   /**
    * GET /api/admin/roles/ - Daftar semua peran
@@ -10,8 +61,7 @@ export const rolesService = {
     const url = search
       ? `${API_ENDPOINTS.ADMIN.ROLES}?search=${encodeURIComponent(search)}`
       : API_ENDPOINTS.ADMIN.ROLES;
-    const data = await apiClient<PaginatedResponse<Role> | Role[]>(url);
-    return Array.isArray(data) ? data : data.results || [];
+    return fetchAllPages<Role>(url);
   },
 
   /**
@@ -85,10 +135,7 @@ export const userRolesService = {
    * GET /api/admin/user-roles/ - Daftar semua hubungan pengguna-peran
    */
   async getAll(): Promise<UserRole[]> {
-    const data = await apiClient<PaginatedResponse<UserRole> | UserRole[]>(
-      API_ENDPOINTS.ADMIN.USER_ROLES,
-    );
-    return Array.isArray(data) ? data : data.results || [];
+    return fetchAllPages<UserRole>(API_ENDPOINTS.ADMIN.USER_ROLES);
   },
 
   /**

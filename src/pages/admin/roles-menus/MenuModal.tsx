@@ -88,7 +88,7 @@ function MenuFormContent({
         id="mn-preset-route"
         optional
         searchable
-        searchPlaceholder="Cari rute halaman frontend..."
+        searchPlaceholder="Cari halaman aplikasi..."
         disabled={submitting}
         value={isRegisteredFrontendRoute(form.url || "") ? form.url || "" : ""}
         onChange={(e) => {
@@ -102,7 +102,7 @@ function MenuFormContent({
           }));
         }}
         options={routePresetOptions}
-        hint="Menjamin URL menu terhubung langsung ke halaman frontend yang tersedia."
+        hint="Memastikan tautan menu mengarah ke halaman aplikasi yang tersedia."
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -132,8 +132,9 @@ function MenuFormContent({
         <div className="flex items-start gap-2 p-2.5 px-3 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs border border-amber-200 dark:border-amber-500/20">
           <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
           <span>
-            URL <code className="font-mono font-semibold">{form.url}</code> belum
-            terdaftar di router frontend dan dapat mengarah ke halaman 404.
+            Tautan <code className="font-mono font-semibold">{form.url}</code> belum
+            terdaftar di daftar halaman aplikasi sehingga berisiko membuka halaman
+            kosong (404).
           </span>
         </div>
       )}
@@ -194,7 +195,7 @@ export function MenuModal({
     <CrudModal
       open={open}
       title={editingMenu ? "Ubah Menu" : "Tambah Menu Baru"}
-      subtitle="Konfigurasi URL dan urutan menu navigasi frontend."
+      subtitle="Atur tautan dan urutan tampilan menu aplikasi."
       onClose={onClose}
       hideFooter
     >

@@ -41,7 +41,13 @@ export interface DeduplicatedMenuOption<
 export interface RegisteredMenuRoute {
   url: string;
   label: string;
-  category: "Modul RBAC" | "Admin" | "Staf" | "Regulator" | "Pemilik" | "Nahkoda";
+  category:
+    | "Fitur Operasional"
+    | "Admin"
+    | "Staf"
+    | "Regulator"
+    | "Pemilik"
+    | "Nahkoda";
   icon: string;
   isRbacManaged: boolean;
   capabilities?: ModuleCapabilityDescriptions;

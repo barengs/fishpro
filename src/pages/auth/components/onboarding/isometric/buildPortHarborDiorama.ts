@@ -8,6 +8,8 @@ import {
 
 export interface PortHarborDioramaHandle {
   group: THREE.Group;
+  setNightAmount: (nightAmt: number) => void;
+  setLightingDirections: (sunDir: THREE.Vector3, moonDir: THREE.Vector3) => void;
   update: (elapsed: number, flowStage?: number) => void;
 }
 
@@ -22,6 +24,12 @@ export function buildPortHarborDiorama(reg: ThemeReactiveMaterials): PortHarborD
 
   return {
     group: root,
+    setNightAmount(nightAmt: number) {
+      structures.vessel2.setNightAmount(nightAmt);
+    },
+    setLightingDirections(sunDir: THREE.Vector3, moonDir: THREE.Vector3) {
+      structures.vessel2.setLightingDirections(sunDir, moonDir);
+    },
     update(elapsed: number, flowStage?: number) {
       animatePortHarborDiorama(elapsed, structures, crew, flowStage);
     },
