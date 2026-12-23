@@ -35,6 +35,13 @@ export interface UserPermittedMenu {
   can_delete?: boolean;
 }
 
+export interface RoleAvatarPayload {
+  role: string;
+  label: string;
+  bg_hex: string;
+  svg: string;
+}
+
 export interface LoginResponse {
   token: string;
   refresh_token?: string;
@@ -46,6 +53,7 @@ export interface LoginResponse {
   auto_lock_minutes?: number;
   avatar?: string | null;
   avatar_url?: string | null;
+  role_avatar?: RoleAvatarPayload | null;
   profile?: UserProfile;
   menus?: UserPermittedMenu[];
 }
@@ -75,6 +83,7 @@ export interface RegisterResponse {
   user_id: number;
   username: string;
   role: string;
+  role_avatar?: RoleAvatarPayload | null;
   profile?: UserProfile;
 }
 
@@ -86,6 +95,7 @@ export interface StoredUser {
   is_superuser?: boolean;
   avatar?: string | null;
   avatar_url?: string | null;
+  role_avatar?: RoleAvatarPayload | null;
   profile?: UserProfile;
   menus?: UserPermittedMenu[];
 }
@@ -156,6 +166,7 @@ export interface ProfileResponse {
   roles?: string[];
   is_superuser?: boolean;
   auto_lock_minutes?: number;
+  role_avatar?: RoleAvatarPayload | null;
   profile: UserProfile;
   menus?: UserPermittedMenu[];
 }

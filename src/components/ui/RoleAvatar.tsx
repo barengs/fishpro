@@ -12,6 +12,8 @@ export interface RoleAvatarProps {
   role?: string | null;
   /** Optional custom profile image URL; falls back to role SVG when absent or broken */
   avatarUrl?: string | null;
+  /** Optional backend-provided SVG markup (`role_avatar.svg`) */
+  avatarSvg?: string | null;
   /** Optional user name for image alt / accessible label */
   name?: string;
   /** Size preset matching layout & profile contexts */
@@ -341,9 +343,27 @@ function renderRoleIllustration(key: RoleAvatarKey, clipId: string): ReactNode {
   }
 }
 
+function getStoredRoleAvatarSvg(roleKey: RoleAvatarKey): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const raw = window.localStorage.getItem("user");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw) as {
+      role_avatar?: { role?: string; svg?: string } | null;
+    };
+    const ra = parsed?.role_avatar;
+    if (!ra || typeof ra.svg !== "string") return "";
+    if (ra.role && ra.role.toLowerCase() !== roleKey) return "";
+    return ra.svg.trim();
+  } catch {
+    return "";
+  }
+}
+
 export function RoleAvatar({
   role,
   avatarUrl,
+  avatarSvg,
   name,
   size = "sm",
   className = "",
@@ -356,8 +376,13 @@ export function RoleAvatar({
   const roleKey = resolveRoleAvatarKey(role);
   const meta = ROLE_AVATAR_META[roleKey];
   const normalizedUrl = typeof avatarUrl === "string" ? avatarUrl.trim() : "";
-  const showCustomImage =
-    Boolean(normalizedUrl) && failedUrl !== normalizedUrl;
+  const explicitSvg = typeof avatarSvg === "string" ? avatarSvg.trim() : "";
+  const backendSvg = explicitSvg || getStoredRoleAvatarSvg(roleKey);
+  const svgDataUri = backendSvg
+    ? `data:image/svg+xml;utf8,${encodeURIComponent(backendSvg)}`
+    : "";
+  const activeSrc = normalizedUrl || svgDataUri;
+  const showImage = Boolean(activeSrc) && failedUrl !== activeSrc;
 
   const accessibleLabel = name
     ? `Avatar ${name} (${meta.label})`
@@ -369,12 +394,12 @@ export function RoleAvatar({
       style={{ backgroundColor: meta.bgHex }}
       title={decorative ? undefined : accessibleLabel}
     >
-      {showCustomImage ? (
+      {showImage ? (
         <img
-          src={normalizedUrl}
+          src={activeSrc}
           alt={decorative ? "" : accessibleLabel}
           className="w-full h-full object-cover"
-          onError={() => setFailedUrl(normalizedUrl)}
+          onError={() => setFailedUrl(activeSrc)}
         />
       ) : (
         <svg

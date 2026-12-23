@@ -79,6 +79,7 @@ export const authService = {
           role: detectedRole,
           roles: data.roles || [detectedRole],
           is_superuser: Boolean(data.is_superuser || detectedRole === "superadmin"),
+          role_avatar: data.role_avatar ?? null,
           profile: syncedProfile,
           menus: data.menus || [],
         }),
@@ -112,6 +113,7 @@ export const authService = {
           username: data.username,
           role: data.role,
           roles: [data.role],
+          role_avatar: data.role_avatar ?? null,
           profile: data.profile,
         }),
       );
@@ -229,6 +231,9 @@ export const authService = {
         JSON.stringify({
           ...stored,
           ...(res.roles !== undefined ? { roles: res.roles } : {}),
+          ...(res.role_avatar !== undefined
+              ? { role_avatar: res.role_avatar }
+              : {}),
           ...(res.is_superuser !== undefined
             ? { is_superuser: Boolean(res.is_superuser) }
             : {}),
@@ -273,6 +278,9 @@ export const authService = {
         JSON.stringify({
           ...stored,
           ...(res.roles !== undefined ? { roles: res.roles } : {}),
+          ...(res.role_avatar !== undefined
+              ? { role_avatar: res.role_avatar }
+              : {}),
           ...(res.is_superuser !== undefined
             ? { is_superuser: Boolean(res.is_superuser) }
             : {}),
